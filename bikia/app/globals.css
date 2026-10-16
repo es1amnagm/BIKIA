@@ -1,0 +1,1492 @@
+/* start tokens */
+:root {
+    --bg: #0b0d0b;
+    --card: #121614;
+    --line: rgba(255, 255, 255, .09);
+    --ink: #eef0ea;
+    --mut: #9aa39a;
+    --g: #7fb35a;
+    --neon: #6FCF3F;
+    --neon-soft: #8fe05e;
+    --err: #ff8f7a
+}
+
+* {
+    box-sizing: border-box
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased
+}
+
+/* start a11y */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0)
+}
+
+/* start stage */
+.stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--bg)
+}
+
+.canvas-wrap {
+    position: absolute;
+    inset: 0
+}
+
+.canvas-wrap canvas {
+    display: block
+}
+
+.html-portal {
+    position: absolute;
+    inset: 0;
+    pointer-events: none
+}
+
+.photo-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #0b0d0b
+}
+
+.photo-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/images/scrap-yard.jpg) center 62%/cover no-repeat;
+    filter: brightness(.84) contrast(1.1) saturate(1.06)
+}
+
+.photo-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(120% 72% at 18% -12%, rgba(16, 20, 32, .55) 0%, rgba(16, 20, 32, 0) 56%),
+        radial-gradient(80% 42% at 86% 6%, rgba(8, 10, 16, .45) 0%, rgba(8, 10, 16, 0) 60%),
+        linear-gradient(180deg, rgba(10, 12, 18, .48) 0%, rgba(20, 22, 24, .12) 40%, rgba(12, 14, 15, .2) 70%, rgba(14, 12, 10, .38) 100%),
+        linear-gradient(90deg, rgba(5, 7, 6, .72) 0%, rgba(5, 7, 6, .3) 30%, rgba(5, 7, 6, .05) 55%, rgba(5, 7, 6, 0) 70%)
+}
+
+.vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(5, 7, 6, .55) 0%, rgba(5, 7, 6, .22) 30%, transparent 58%), radial-gradient(120% 90% at 60% 50%, transparent 60%, rgba(0, 0, 0, .3))
+}
+
+/* start brand */
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px
+}
+
+.brand-mark {
+    position: relative;
+    display: block;
+    width: 210px;
+    aspect-ratio: 860 / 450;
+    background: url("/images/bikia-onecolor.svg") center / contain no-repeat
+}
+
+/* start brand light */
+.brand-run {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none
+}
+
+.brand-run path {
+    stroke: #eaffd8;
+    stroke-width: 5;
+    stroke-dasharray: 15 85;
+    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px rgba(111, 207, 63, .75));
+    animation: bikia-run 4s linear infinite
+}
+
+/* seamless loop */
+@keyframes bikia-run {
+    to {
+        stroke-dashoffset: -100
+    }
+}
+
+.brand-tag {
+    color: var(--neon);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    line-height: 1.5;
+    text-transform: uppercase
+}
+
+/* start hero */
+.hero {
+    position: absolute;
+    left: clamp(24px, 6vw, 96px);
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: min(32vw, calc(50vw - 310px));
+    z-index: 2;
+    transition: opacity 1.2s ease .3s, transform 1.2s ease .3s
+}
+
+.hero.is-hidden {
+    opacity: 0;
+    transform: translateY(-46%)
+}
+
+.hero-brand {
+    margin-bottom: 30px
+}
+
+.hero h1 {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(38px, 4.4vw, 68px);
+    line-height: 1.06;
+    letter-spacing: -.02em
+}
+
+.hero h1 .hl {
+    display: block;
+    color: #fff
+}
+
+.hero h1 .hl2 {
+    display: block;
+    color: #68A854
+}
+
+/* start login */
+.login-anchor {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(380px, 92vw);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .9s ease;
+    max-height: calc(100dvh - 16px)
+}
+
+.login-anchor.is-in {
+    opacity: 1;
+    pointer-events: auto
+}
+
+.login-anchor.is-out {
+    opacity: 0;
+    transition-duration: .5s;
+    pointer-events: none
+}
+
+.login-card {
+    position: relative;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: 26px 24px 22px;
+    border-radius: 4px;
+    background: radial-gradient(130% 90% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a);
+    border: 1px solid rgba(0, 0, 0, .55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 0 0 9px rgba(0, 0, 0, .32), inset 0 20px 46px rgba(0, 0, 0, .62), inset 0 -16px 38px rgba(0, 0, 0, .55), inset 0 0 64px rgba(0, 0, 0, .4);
+    transform: translateY(8px);
+    transition: transform 1s cubic-bezier(.2, .7, .2, 1)
+}
+
+.is-in .login-card {
+    transform: none
+}
+
+/* start form */
+.lf-panel {
+    position: relative;
+    width: 340px;
+    padding: 20px 8px 12px
+}
+
+.lf-panel .lf {
+    position: relative;
+    z-index: 1
+}
+
+/* accent */
+.lf {
+    --acc: var(--neon)
+}
+
+.lf-panel .lf h2 {
+    font-weight: 500;
+    letter-spacing: .01em
+}
+
+.lf-panel .lf-sub {
+    margin-bottom: 14px
+}
+
+.lf h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    text-align: center
+}
+
+.lf-sub {
+    margin: 6px 0 18px;
+    text-align: center;
+    color: var(--mut);
+    font-size: 15px
+}
+
+.lf-field {
+    margin-bottom: 12px
+}
+
+.lf-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #c6cbc2
+}
+
+.lf-input,
+.lf-pw {
+    position: relative
+}
+
+.lf-ic {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: #7c857c;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    transition: color .2s
+}
+
+.lf-ic svg {
+    width: 18px;
+    height: 18px
+}
+
+.lf-input:focus-within .lf-ic,
+.lf-pw:focus-within .lf-ic {
+    color: var(--neon)
+}
+
+.lf input[type=email],
+.lf input[type=text],
+.lf input[type=password] {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 42px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(10, 14, 12, .55);
+    color: var(--ink);
+    font: inherit;
+    font-size: 17px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s
+}
+
+.lf input::placeholder {
+    color: #6f786f
+}
+
+.lf input:hover {
+    border-color: rgba(255, 255, 255, .2)
+}
+
+.lf input:focus-visible {
+    border-color: var(--neon);
+    background: rgba(10, 14, 12, .72);
+    box-shadow: 0 0 0 3px rgba(111, 207, 63, .22)
+}
+
+.lf input[aria-invalid=true] {
+    border-color: var(--err)
+}
+
+.lf input:disabled {
+    opacity: .6
+}
+
+.lf input:-webkit-autofill,
+.lf input:-webkit-autofill:hover,
+.lf input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    box-shadow: 0 0 0 1000px #0d1012 inset;
+    caret-color: var(--ink);
+    transition: background-color 999999s ease-in-out 0s
+}
+
+.lf-pw input {
+    padding-right: 64px
+}
+
+.lf-pw button {
+    position: absolute;
+    right: 6px;
+    top: 5px;
+    height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--neon);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer
+}
+
+.lf-pw button:hover {
+    color: var(--neon-soft)
+}
+
+.lf-pw button:focus-visible,
+.lf a:focus-visible,
+.lf-check input:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px
+}
+
+.lf-err {
+    display: block;
+    margin-top: 5px;
+    color: var(--err);
+    font-size: 13px
+}
+
+.lf-alert {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255, 120, 90, .1);
+    border: 1px solid rgba(255, 120, 90, .35);
+    color: #ffb3a3;
+    font-size: 14px
+}
+
+.lf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 16px;
+    font-size: 14px
+}
+
+.lf-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #c6cbc2;
+    min-height: 32px
+}
+
+.lf-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--acc)
+}
+
+.lf a {
+    color: var(--neon);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center
+}
+
+.lf a:hover {
+    color: var(--neon-soft)
+}
+
+/* start buttons */
+.lf-submit {
+    --btn-radius: 10px;
+    --btn-font: 17px;
+    --btn-padding: 0 1.1rem;
+    width: 100%;
+    height: 48px
+}
+
+.lf-signup {
+    margin: 14px 0 0;
+    text-align: center;
+    color: #c6cbc2;
+    font-size: 14px
+}
+
+.lf-signup a {
+    color: var(--neon-soft)
+}
+
+.lf-google {
+    --btn-radius: 8px;
+    --btn-font: 15px;
+    --btn-padding: 0 1rem;
+    width: 100%;
+    height: 44px;
+    margin-top: 10px
+}
+
+.spin {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(238, 242, 240, .3);
+    border-top-color: #eef2f0;
+    animation: sp .8s linear infinite
+}
+
+@keyframes sp {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+/* start overlays */
+.skip-wrap {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    z-index: 3
+}
+
+.skip-wrap button {
+    --btn-radius: 999px;
+    --btn-font: 15px;
+    --btn-padding: 13px 24px
+}
+
+.boot {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 14px;
+    justify-items: center;
+    background: var(--bg);
+    transition: opacity 1.4s ease;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--mut)
+}
+
+.boot i {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--g), transparent);
+    animation: ld 1.6s ease-in-out infinite
+}
+
+@keyframes ld {
+    50% {
+        opacity: .2
+    }
+}
+
+.boot.is-gone {
+    opacity: 0;
+    pointer-events: none
+}
+
+.cover {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    color: var(--mut);
+    font-size: 13px;
+    letter-spacing: .12em
+}
+
+.cover.is-on {
+    opacity: 1;
+    pointer-events: auto
+}
+
+/* start dashboard */
+.dash {
+    min-height: 100dvh;
+    padding: 28px clamp(20px, 5vw, 64px);
+    animation: fi 1s ease
+}
+
+@keyframes fi {
+    from {
+        opacity: 0
+    }
+}
+
+.dash header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px
+}
+
+.dash h1 {
+    font-weight: 300;
+    font-size: clamp(34px, 5vw, 56px);
+    margin: 0
+}
+
+.dash-sub {
+    color: var(--mut)
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 32px
+}
+
+.dash-grid div {
+    padding: 22px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--line)
+}
+
+.dash-grid span {
+    display: block;
+    color: var(--mut);
+    font-size: 13px
+}
+
+.dash-grid b {
+    font-size: 34px;
+    font-weight: 300
+}
+
+/* start static panel */
+.login-anchor.login-static {
+    width: min(440px, 92vw);
+    max-height: calc(100dvh - 24px);
+    transition: none
+}
+
+.login-anchor.login-static .login-card {
+    transform: none;
+    transition: none
+}
+
+.login-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center
+}
+
+.login-inner > .lf {
+    width: 100%;
+    max-width: 380px;
+    flex-shrink: 0
+}
+
+.hero.hero-static {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 0 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    transition: none;
+    flex-shrink: 0
+}
+
+.hero.hero-static .hero-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px
+}
+
+.hero.hero-static .brand {
+    align-items: center;
+    text-align: center
+}
+
+.hero.hero-static h1 {
+    font-size: clamp(24px, 4.6vw, 34px);
+    line-height: 1.1
+}
+
+/* compact: full-screen login container, no photo bg, no scroll */
+.stage.is-compact .photo-bg,
+.stage.is-compact .vignette {
+    display: none
+}
+
+.stage.is-compact .login-anchor.login-static {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-height: none;
+    transform: none
+}
+
+.stage.is-compact .login-anchor.login-static .login-card {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain
+}
+
+.stage.is-compact .login-inner {
+    min-height: 100%;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left))
+}
+
+.stage.is-compact .brand-mark {
+    width: clamp(100px, 20vh, 176px)
+}
+
+.stage.is-compact .hero.hero-static {
+    margin-bottom: clamp(10px, 2vh, 16px);
+    padding-bottom: clamp(10px, 2vh, 16px)
+}
+
+.stage.is-compact .hero.hero-static .hero-brand {
+    margin-bottom: clamp(8px, 1.6vh, 14px)
+}
+
+.stage.is-compact .hero.hero-static h1 {
+    font-size: clamp(22px, 4.2vh, 30px)
+}
+
+.stage.is-compact .lf h2 {
+    font-size: 24px
+}
+
+.stage.is-compact .lf-sub {
+    margin: 4px 0 12px
+}
+
+.stage.is-compact .lf-field {
+    margin-bottom: 10px
+}
+
+.stage.is-compact .lf-row {
+    margin: 4px 0 12px
+}
+
+/* start responsive */
+
+/* mobile */
+@media (max-width:640px) {
+    .hero-brand {
+        margin-bottom: 16px
+    }
+
+    .brand-mark {
+        width: 156px
+    }
+
+    .hero h1 {
+        font-size: 30px;
+        line-height: 1.06
+    }
+
+    .vignette {
+        background: linear-gradient(180deg, rgba(5, 7, 6, .6) 0%, transparent 40%)
+    }
+
+    .login-card {
+        padding: 20px 18px
+    }
+
+    /* safe area */
+    .skip-wrap {
+        bottom: max(20px, env(safe-area-inset-bottom))
+    }
+}
+
+/* short screen */
+@media (max-height:760px) and (min-width:641px) {
+    .hero-brand {
+        margin-bottom: 20px
+    }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion:reduce) {
+    * {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important
+    }
+}
+
+/* =====================================================================
+   Additions: account screens, guest access, tablet/phone refinements
+   ===================================================================== */
+
+/* ---- sign-in form: guest button, notices, spacing inside the 3D container ---- */
+.lf-sub.is-ok {
+    color: var(--neon-soft)
+}
+
+.lf-guest {
+    --btn-radius: 10px;
+    --btn-font: 15px;
+    --btn-padding: 0 1rem;
+    --btn-bg: transparent;
+    --btn-ink: #c6cbc2;
+    --btn-line: rgba(255, 255, 255, .16);
+    width: 100%;
+    height: 46px;
+    margin-top: 12px
+}
+
+/* the container door is a fixed-size surface: tighten vertical rhythm (type sizes unchanged) so the extra button fits */
+.lf-panel {
+    padding: 14px 8px 10px
+}
+
+.lf-panel .lf h2 {
+    font-size: 24px
+}
+
+.lf-panel .lf-sub {
+    margin: 4px 0 10px
+}
+
+.lf-panel .lf-field {
+    margin-bottom: 8px
+}
+
+.lf-panel .lf-field label {
+    margin-bottom: 4px
+}
+
+.lf-panel .lf input[type=email],
+.lf-panel .lf input[type=text],
+.lf-panel .lf input[type=password] {
+    height: 42px
+}
+
+.lf-panel .lf-pw button {
+    top: 3px
+}
+
+.lf-panel .lf-row {
+    margin: 2px 0 10px
+}
+
+.lf-panel .lf-submit {
+    height: 44px
+}
+
+.lf-panel .lf-signup {
+    margin-top: 8px
+}
+
+.lf-panel .lf-guest {
+    height: 38px;
+    margin-top: 8px
+}
+
+/* ---- shared by the account screens ---- */
+.lf-hint {
+    display: block;
+    margin-top: 5px;
+    color: var(--mut);
+    font-size: 13px
+}
+
+.lf-gap {
+    margin-top: 6px
+}
+
+.lf-rules {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 13px;
+    color: var(--mut)
+}
+
+.lf-rules li::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    border: 1px solid currentColor
+}
+
+.lf-rules li.ok {
+    color: var(--neon-soft)
+}
+
+.lf-rules li.ok::before {
+    background: currentColor
+}
+
+.lf-done {
+    text-align: center
+}
+
+.lf-done h2:focus {
+    outline: none
+}
+
+.lf-done-ic {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--neon);
+    background: rgba(111, 207, 63, .1);
+    border: 1px solid rgba(111, 207, 63, .35)
+}
+
+.lf-done-ic.is-warn {
+    color: #ffb3a3;
+    background: rgba(255, 120, 90, .1);
+    border-color: rgba(255, 120, 90, .35)
+}
+
+.lf-done .lf-sub {
+    margin: 10px 0 0;
+    line-height: 1.5
+}
+
+.lf-done .lf-sub b {
+    color: var(--ink);
+    font-weight: 600;
+    overflow-wrap: anywhere
+}
+
+.lf-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+    justify-items: stretch
+}
+
+.lf-actions form {
+    display: contents
+}
+
+.lf-actions a.lf-linkbtn,
+.lf-linkbtn {
+    justify-self: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--neon);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center
+}
+
+.lf-linkbtn:hover {
+    color: var(--neon-soft)
+}
+
+.lf-linkbtn:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+    border-radius: 6px
+}
+
+.lf-wait {
+    display: grid;
+    place-items: center;
+    padding: 18px 0 6px
+}
+
+.lf-wait .spin {
+    width: 22px;
+    height: 22px
+}
+
+.lf-actions a[class*="button"],
+.lf-actions button[class*="button"] {
+    width: 100%
+}
+
+/* ---- account pages (/register, /forgot-password, /reset-password) ---- */
+.auth-page {
+    position: relative;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    isolation: isolate
+}
+
+.auth-page .photo-bg,
+.auth-page .vignette {
+    position: fixed
+}
+
+.auth-card {
+    position: relative;
+    z-index: 2;
+    width: min(460px, 100%);
+    padding: 28px 28px 24px;
+    border-radius: 4px;
+    background: radial-gradient(130% 90% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a);
+    border: 1px solid rgba(0, 0, 0, .55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 0 0 9px rgba(0, 0, 0, .32), inset 0 20px 46px rgba(0, 0, 0, .62), inset 0 -16px 38px rgba(0, 0, 0, .55), inset 0 0 64px rgba(0, 0, 0, .4);
+    animation: auth-in .55s cubic-bezier(.2, .7, .2, 1) both
+}
+
+@keyframes auth-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px)
+    }
+}
+
+.auth-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 6px
+}
+
+.auth-brand:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 4px
+}
+
+.auth-brand .brand {
+    align-items: center;
+    text-align: center
+}
+
+.auth-brand .brand-mark {
+    width: 150px
+}
+
+.auth-card .lf {
+    animation: auth-in .45s .05s cubic-bezier(.2, .7, .2, 1) both
+}
+
+.auth-card .lf-signup {
+    margin-top: 16px
+}
+
+/* ---- dashboard: guest state ---- */
+.dash header {
+    flex-wrap: wrap;
+    gap: 12px
+}
+
+.dash-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px
+}
+
+.dash-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(111, 207, 63, .4);
+    background: rgba(111, 207, 63, .1);
+    color: var(--neon-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase
+}
+
+.guest-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(111, 207, 63, .06)
+}
+
+.guest-banner p {
+    margin: 0;
+    color: #c6cbc2;
+    flex: 1 1 280px
+}
+
+.guest-banner b {
+    color: var(--ink)
+}
+
+.dash-lock {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 22px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px dashed rgba(255, 255, 255, .18);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s, background .2s
+}
+
+.dash-lock:hover {
+    border-color: rgba(104, 168, 84, .6);
+    background: #151a16
+}
+
+.dash-lock:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px
+}
+
+.dash-lock span {
+    display: block;
+    color: var(--mut);
+    font-size: 13px
+}
+
+.dash-lock b {
+    display: block;
+    margin: 6px 0 2px;
+    color: var(--neon);
+    line-height: 1
+}
+
+.dash-lock i {
+    display: block;
+    color: var(--mut);
+    font-size: 13px;
+    font-style: normal
+}
+
+.gate {
+    padding: 0;
+    width: min(400px, calc(100% - 32px));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    background: linear-gradient(180deg, #131713, #0a0d0a);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6)
+}
+
+.gate::backdrop {
+    background: rgba(5, 7, 6, .72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px)
+}
+
+.gate[open] {
+    animation: auth-in .28s ease both
+}
+
+.gate-body {
+    padding: 26px 24px 18px;
+    text-align: center
+}
+
+.gate-body h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600
+}
+
+.gate-body p {
+    margin: 10px 0 0;
+    color: var(--mut);
+    font-size: 15px;
+    line-height: 1.5
+}
+
+/* ---- touch devices in the flat (non-3D) layouts: 44px targets ---- */
+@media (pointer: coarse) {
+
+    .stage.is-compact .lf a,
+    .auth-card .lf a,
+    .stage.is-compact .lf-check {
+        min-height: 44px
+    }
+
+    .stage.is-compact .lf-pw button,
+    .auth-card .lf-pw button {
+        height: 40px;
+        top: 3px
+    }
+}
+
+/* ---- phones: account pages become flat full-screen layouts like the compact sign-in ---- */
+@media (max-width: 640px) {
+    .auth-page {
+        align-items: start;
+        background: radial-gradient(130% 70% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a)
+    }
+
+    .auth-page .photo-bg,
+    .auth-page .vignette {
+        display: none
+    }
+
+    .auth-card {
+        padding: 8px 4px 16px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        align-self: center
+    }
+
+    .auth-brand .brand-mark {
+        width: clamp(110px, 18vh, 150px)
+    }
+}
+
+/* ---- tablets (portrait iPad, small windows) on the flat layout: a real card over the photo instead of a stretched phone screen ---- */
+@media (min-width: 641px) and (min-height: 521px) {
+
+    .stage.is-compact .photo-bg,
+    .stage.is-compact .vignette {
+        display: block
+    }
+
+    .stage.is-compact .login-anchor.login-static {
+        inset: auto;
+        left: 50%;
+        top: 50%;
+        width: min(540px, calc(100% - 48px));
+        max-height: calc(100dvh - 48px);
+        transform: translate(-50%, -50%)
+    }
+
+    .stage.is-compact .login-anchor.login-static .login-card {
+        width: 100%;
+        height: auto;
+        max-height: calc(100dvh - 48px);
+        padding: 36px 40px 30px;
+        border: 1px solid rgba(0, 0, 0, .55);
+        border-radius: 4px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 0 0 9px rgba(0, 0, 0, .32), inset 0 20px 46px rgba(0, 0, 0, .62), inset 0 -16px 38px rgba(0, 0, 0, .55), inset 0 0 64px rgba(0, 0, 0, .4)
+    }
+
+    .stage.is-compact .login-inner {
+        min-height: 0;
+        padding: 0
+    }
+
+    .stage.is-compact .brand-mark {
+        width: 190px
+    }
+
+    .stage.is-compact .hero.hero-static {
+        margin-bottom: 22px;
+        padding-bottom: 22px
+    }
+
+    .stage.is-compact .hero.hero-static h1 {
+        font-size: 36px
+    }
+
+    .stage.is-compact .lf h2 {
+        font-size: 28px
+    }
+
+    .stage.is-compact .lf-sub {
+        font-size: 16px;
+        margin: 6px 0 18px
+    }
+
+    .stage.is-compact .lf-field {
+        margin-bottom: 14px
+    }
+
+    .stage.is-compact .lf input[type=email],
+    .stage.is-compact .lf input[type=text],
+    .stage.is-compact .lf input[type=password] {
+        height: 52px
+    }
+
+    .stage.is-compact .lf-pw button {
+        top: 8px
+    }
+
+    .stage.is-compact .lf-submit {
+        height: 54px
+    }
+
+    .stage.is-compact .lf-guest {
+        height: 50px
+    }
+
+    .auth-card {
+        padding: 36px 40px 30px
+    }
+
+    .auth-card .lf h2 {
+        font-size: 28px
+    }
+
+    .auth-brand .brand-mark {
+        width: 180px
+    }
+}
+
+/* ---- phones held sideways: use the width instead of stacking everything ---- */
+@media (max-height: 520px) and (orientation: landscape) {
+    .stage.is-compact .login-inner {
+        flex-direction: row;
+        align-items: center;
+        gap: clamp(20px, 4vw, 44px)
+    }
+
+    .stage.is-compact .hero.hero-static {
+        flex: 0 1 36%;
+        width: auto;
+        max-width: 300px;
+        margin: 0;
+        padding: 0 clamp(16px, 3vw, 32px) 0 0;
+        border-bottom: 0;
+        border-right: 1px solid var(--line)
+    }
+
+    .stage.is-compact .login-inner>.lf {
+        flex: 1 1 52%;
+        max-width: 400px
+    }
+
+    .stage.is-compact .brand-mark {
+        width: clamp(96px, 26vh, 140px)
+    }
+
+    .stage.is-compact .lf-sub {
+        display: none
+    }
+
+    .stage.is-compact .lf h2 {
+        font-size: 22px
+    }
+
+    .stage.is-compact .lf input[type=email],
+    .stage.is-compact .lf input[type=text],
+    .stage.is-compact .lf input[type=password] {
+        height: 42px
+    }
+
+    .stage.is-compact .lf-pw button {
+        top: 3px
+    }
+
+    .stage.is-compact .lf-submit {
+        height: 44px
+    }
+
+    .stage.is-compact .lf-guest {
+        height: 42px;
+        margin-top: 8px
+    }
+
+    .auth-page {
+        align-items: start
+    }
+
+    .auth-card {
+        align-self: center;
+        padding: 18px 28px 20px
+    }
+
+    .auth-brand {
+        margin-bottom: 12px;
+        padding-bottom: 12px
+    }
+
+    .auth-brand .brand-mark {
+        width: 96px
+    }
+}
+
+/* keep focused inputs clear of the on-screen keyboard when the page scrolls to reveal them */
+.lf input {
+    scroll-margin-block: 96px
+}
+
+.lf-actions a[class*="button"] {
+    text-decoration: none
+}
+
+
+/* =====================================================================
+   Welcome heading vs. the interior neon tube
+   The panel used to be centred on the door, so any error message made it taller, moved its top edge up and
+   pushed the heading into the tube. It now hangs from a fixed top edge (same resting position as before):
+   errors take the subtitle's place or sit on the label row, and nothing above the form can move.
+   ===================================================================== */
+.lf-anchor {
+    position: relative;
+    width: 340px;
+    height: 0
+}
+
+.lf-anchor .lf-panel {
+    position: absolute;
+    left: 0;
+    top: -198px
+}
+
+.lf-panel .lf-field {
+    position: relative
+}
+
+.lf-panel .lf-err {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    max-width: calc(100% - 64px);
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: right
+}
+
+.lf-panel .lf-sub.has-alert {
+    display: none
+}
+
+.lf-panel .lf-alert {
+    margin: 4px 0 10px;
+    padding: 5px 9px;
+    font-size: 12.5px;
+    line-height: 1.35
+}
+
+/* ---- Skip intro: tablets / touch screens that play the 3D intro (wider than the flat layout's 900px) ---- */
+.skip-wrap {
+    z-index: 30
+}
+
+.skip-wrap button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent
+}
+
+.skip-ic {
+    display: none
+}
+
+@media (pointer: coarse) and (min-width: 901px) {
+    .skip-wrap {
+        right: max(28px, env(safe-area-inset-right));
+        bottom: max(28px, env(safe-area-inset-bottom))
+    }
+
+    .skip-wrap button {
+        --btn-bg: rgba(10, 12, 11, .55);
+        --btn-line: rgba(255, 255, 255, .22);
+        --btn-padding: 0 26px;
+        --btn-font: 16px;
+        min-height: 52px;
+        min-width: 140px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        gap: 8px
+    }
+
+    .skip-ic {
+        display: inline-block;
+        flex: none
+    }
+}
+
+
+/* =====================================================================
+   Account forms on the container's long side wall (Create Account / Forgot password)
+   A riveted steel data plate: dark painted metal, inset edge, corner rivets. The anchor is zero-height and the plate is
+   centred on it, so the plate grows evenly around the middle of the wall when a message appears.
+   ===================================================================== */
+.lf-side-anchor {
+    position: relative;
+    width: 440px;
+    height: 0
+}
+
+.lf-side {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateY(-50%);
+    width: 440px;
+    box-sizing: border-box;
+    padding: 28px 34px 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, .65);
+    background:
+        radial-gradient(circle at 13px 13px, #3a423a 0 3px, #0b0e0b 4px, transparent 5px),
+        radial-gradient(circle at calc(100% - 13px) 13px, #3a423a 0 3px, #0b0e0b 4px, transparent 5px),
+        radial-gradient(circle at 13px calc(100% - 13px), #3a423a 0 3px, #0b0e0b 4px, transparent 5px),
+        radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #3a423a 0 3px, #0b0e0b 4px, transparent 5px),
+        linear-gradient(180deg, rgba(17, 23, 17, .94), rgba(8, 11, 8, .96));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 0 0 7px rgba(0, 0, 0, .3), inset 0 14px 30px rgba(0, 0, 0, .45)
+}
+
+.lf-side .lf {
+    animation: none
+}

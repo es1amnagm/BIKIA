@@ -1,3 +1,2 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = { reactStrictMode: false, transpilePackages: ['three'] };
+const nextConfig = { reactStrictMode: false, transpilePackages: ['three'], experimental: { agentUpgrade: 'security' } };
 export default nextConfig;

@@ -6,6 +6,7 @@ import ratelimiter from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import authRouter from './features/auth/authRoutes.js';
 import invitationRoutes from './features/invitation/invitationRoutes.js';
+import listingRoutes from './features/listings/listingRoutes.js';
 dotenv.config();
 
 const app = express();
@@ -35,6 +36,7 @@ app.get('/api/health', (req, res) => {
 // Routes
 app.use('/api/auth', authRouter);
 app.use('/api/invitations', invitationRoutes);
+app.use('/api/listings', listingRoutes);
 
 
 

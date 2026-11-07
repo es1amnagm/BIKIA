@@ -287,10 +287,8 @@ function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, 
         <Html transform occlude={[left, right]} portal={portal} distanceFactor={2.4} zIndexRange={[10, 0]} position={[0, 0, 0.08]}>
           {/* zero-height anchor: growth goes downward, so errors can't push the heading */}
           <div className="lf-anchor">
-            <div className="lf-panel" inert={!interactive}
-              style={{ opacity: formVisible ? 1 : 0, visibility: formVisible ? 'visible' : 'hidden', pointerEvents: interactive ? 'auto' : 'none',
-                // hidden panels stop being painted: visibility flips after the fade-out, at once on the way in
-                transition: `opacity .35s ease, visibility 0s linear ${formVisible ? '0s' : '.35s'}` }}>
+            {/* hidden panels stop being painted: visibility flips after the fade-out, at once on the way in */}
+            <div className="lf-panel" inert={!interactive} style={{ opacity: formVisible ? 1 : 0, visibility: formVisible ? 'visible' : 'hidden', pointerEvents: interactive ? 'auto' : 'none', transition: `opacity .35s ease, visibility 0s linear ${formVisible ? '0s' : '.35s'}` }}>
               <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
             </div>
           </div>
@@ -351,9 +349,7 @@ function Lighting() {
     <>
       <fogExp2 attach="fog" args={['#7f8a90', 0.013]} />
       <hemisphereLight args={['#b4c2cf', '#4a463d', 1.2]} />
-      <directionalLight position={[9, 10, 8]} intensity={3.0} color="#f0e9d8" castShadow shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-near={1} shadow-camera-far={45}
-        shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
+      <directionalLight position={[9, 10, 8]} intensity={3.0} color="#f0e9d8" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-near={1} shadow-camera-far={45} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
       <Environment resolution={256} frames={1} environmentIntensity={0.85}>
         <Lightformer form="rect" intensity={1.6} color="#d9dde0" position={[0, 9, 6]} scale={[22, 8, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={0.9} color="#9fb1c4" position={[-9, 4, 5]} scale={[10, 6, 1]} target={[0, 0, 0]} />
@@ -370,9 +366,7 @@ export default function IndustrialScene({ onReady, ...form }) {
   // up to 1.75x pixel density (1.25x on small screens) for sharp edges on weak GPUs
   const dpr = useMemo(() => [1, window.innerWidth < 768 ? 1.25 : 1.75], []);
   return (
-    <Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 0.1, far: 500, position: [0, 4, 16] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => { gl.toneMappingExposure = 1.05; onReady(); }}>
+    <Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 0.1, far: 500, position: [0, 4, 16] }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.toneMappingExposure = 1.05; onReady(); }}>
       <Lighting />
       <CraneStructure />
       <HangingLoad {...form} />

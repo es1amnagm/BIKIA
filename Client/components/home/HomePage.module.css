@@ -22,7 +22,6 @@
     overflow: hidden;
 }
 
-/* reserve the scrollbar width so showing it never shifts the page */
 :global(html:has(header[data-surface="clear"]) body) { padding-right: var(--sbw, 15px); }
 
 :global(html:has(header[data-surface="clear"]) body) .hero { margin-right: calc(-1 * var(--sbw, 15px)); }
@@ -150,7 +149,6 @@
 
 /* start phones */
 /* start mobile */
-/* mobile: width up to 640px */
 @media (max-width: 640px) {
     .shade {
         background: linear-gradient(180deg, rgba(8, 11, 8, .6) 0%, rgba(8, 11, 8, .5) 30%, rgba(8, 11, 8, .82) 70%, rgba(11, 13, 11, 1) 100%);
@@ -170,7 +168,6 @@
 /* end mobile */
 
 /* start mobile landscape */
-/* phone landscape: height up to 520px */
 @media (max-height: 520px) and (orientation: landscape) {
     .hero { min-height: 560px; }
     .copy { padding-top: 96px; }
@@ -185,7 +182,6 @@
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 /* start reduced motion */
-/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     .photo, .copy > * { animation: none; }
 }

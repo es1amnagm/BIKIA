@@ -188,9 +188,7 @@ export default function LoginExperience({ initialView = 'login' }) {
       </div>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
-          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
-            onNavigate={containerForms ? (to) => request(to, true) : undefined}
-            sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push('/dashboard'); router.refresh(); }} />
+          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal} onNavigate={containerForms ? (to) => request(to, true) : undefined} sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push('/dashboard'); router.refresh(); }} />
           {/* portal node for drei <Html> */}
           <div ref={portal} className="html-portal" />
         </div>

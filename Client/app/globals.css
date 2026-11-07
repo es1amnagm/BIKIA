@@ -179,7 +179,6 @@ html:has(header[data-surface="clear"])::-webkit-scrollbar {
 
 [id] {
     scroll-margin-top: calc(var(--nav-h) + 8px)
-        /* anchors clear the fixed navbar */
 }
 
 html[lang="ar"] body {
@@ -279,7 +278,6 @@ html[lang="ar"] * {
     background: url("/images/bikia-onecolor.svg") center / contain no-repeat
 }
 
-/* Arabic wordmark; colour set per context */
 html[lang="ar"] .brand-mark {
     aspect-ratio: 2 / 1;
     zoom: 1.15;
@@ -312,7 +310,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     animation: bikia-run 4s linear infinite
 }
 
-/* Arabic run chases the traced edges */
 .brand-run-ar path {
     stroke: var(--brand-stroke);
     stroke-width: 10;
@@ -321,14 +318,12 @@ html[lang="ar"] .brand-run-ar { display: block }
     animation: bikia-run 18s linear infinite
 }
 
-/* keeps the pale green in light theme */
 [data-theme="light"] .brand-run path,
 [data-theme="light"] .brand-run-ar path {
     stroke: #eaffd8;
     filter: drop-shadow(0 0 5px #68A854) drop-shadow(0 0 12px rgba(111, 207, 63, .75))
 }
 
-/* seamless loop */
 @keyframes bikia-run {
     to {
         stroke-dashoffset: -100
@@ -441,7 +436,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     z-index: 1
 }
 
-/* accent */
 .lf {
     --acc: var(--neon)
 }
@@ -846,7 +840,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     outline-offset: 2px
 }
 
-/* physical spacing: input rules outrank these; tel is forced ltr */
 .lf[dir=rtl] .lf-phone input {
     padding: 0 12px 0 14px
 }
@@ -1258,7 +1251,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     font-size: 14px
 }
 
-/* tel inputs are ltr: keep physical padding */
 .stage.is-compact .login-card.is-account .lf-register[dir=rtl] .lf-phone input {
     padding: 0 5px 0 8px
 }
@@ -1378,7 +1370,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* end flat create account */
 /* end flat layout */
-
 
 /* start notices */
 .lf-sub.is-ok {
@@ -1515,7 +1506,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end account fields */
 
 /* start touch */
-/* touch devices (coarse pointer) */
 @media (pointer: coarse) {
 
     .stage.is-compact .lf a,
@@ -1532,7 +1522,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end touch */
 
 /* start mobile landscape */
-/* phone landscape: height up to 520px */
 @media (max-height: 520px) and (orientation: landscape) {
     .stage.is-compact .login-inner {
         flex-direction: row;
@@ -1647,7 +1636,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 /* start touch tablet */
-/* touch tablets: width 901px and up */
 @media (pointer: coarse) and (min-width: 901px) {
     .skip-wrap {
         right: max(28px, env(safe-area-inset-right));
@@ -1813,7 +1801,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end side */
 
 /* start mobile photo */
-/* phones: width up to 768px, or short touch screens */
 @media (max-width: 768px),
 (max-height: 520px) and (pointer: coarse) {
     .stage.is-compact .photo-bg {
@@ -1839,7 +1826,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end mobile photo */
 
 /* start short photo */
-/* short touch screens: height up to 520px */
 @media (max-height: 520px) and (pointer: coarse) {
     .stage .photo-bg::before {
         background-position: center 62%
@@ -1886,7 +1872,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end home link */
 
 /* start auth language */
-/* no navbar on auth pages: the switch carries its own accent tokens */
 .auth-lang {
     --lime-a: #cff77a;
     --lime-b: #98e442;
@@ -1912,7 +1897,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     pointer-events: none
 }
 
-/* light theme: dark switch */
 [data-theme="light"] .stage:not(.is-3d) .auth-lang {
     --dock-ink: #142014;
     --dock-mut: rgba(20, 32, 20, .68);
@@ -1923,7 +1907,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end auth language */
 
 /* start motion */
-/* users without a reduced-motion preference */
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth
@@ -2195,10 +2178,8 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* end light theme */
 
-
 /* start responsive */
 /* start mobile */
-/* mobile: width up to 768px */
 @media (max-width:768px) {
     .hero-brand {
         margin-bottom: 16px
@@ -2221,7 +2202,6 @@ html[lang="ar"] .brand-run-ar { display: block }
         padding: 20px 18px
     }
 
-    /* safe area */
     .skip-wrap {
         bottom: max(20px, env(safe-area-inset-bottom))
     }
@@ -2230,7 +2210,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end mobile */
 
 /* start short screen */
-/* short desktop windows: height up to 760px */
 @media (max-height:760px) and (min-width:769px) {
     .hero-brand {
         margin-bottom: 20px
@@ -2240,7 +2219,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end short screen */
 
 /* start reduced motion */
-/* reduced-motion preference */
 @media (prefers-reduced-motion:reduce) {
     * {
         transition-duration: .01ms !important;

@@ -1,11 +1,12 @@
-export const CATEGORIES = ['metals', 'plastics', 'paper', 'glass', 'leather', 'wood','others'];
-export const CONDITIONS = ['new', 'used', 'scrap'];
 export const LISTING_TYPES = ['fixed', 'dynamic'];
 export const SORTS = ['newest', 'price-asc', 'price-desc'];
 export const DEFAULT_SORT = 'newest';
 export const PRICE_MIN = 0;
 export const PRICE_MAX = 500000;
 export const PRICE_STEP = 100;
+
+const API = process.env.LISTINGS_API_URL || 'http://127.0.0.1:4000/api/listings';
+const EMPTY_OPTIONS = { categories: [], conditions: [], priceMax: 0 };
 
 const text = (value, max) => {
   if (Array.isArray(value)) value = value[0];
@@ -27,30 +28,42 @@ export function parseFilters(params = {}) {
 
   return {
     q: text(q, 80),
-    category: oneOf(category, CATEGORIES),
+    category: text(category, 60),
     type: oneOf(type, LISTING_TYPES),
     minPrice: Math.min(lo, hi),
     maxPrice: Math.max(lo, hi),
-    country: text(country, 60).toLowerCase(),
-    city: text(city, 60).toLowerCase(),
-    condition: oneOf(condition, CONDITIONS),
+    country: text(country, 60),
+    city: text(city, 60),
+    condition: text(condition, 80),
     sort: oneOf(sort, SORTS) || DEFAULT_SORT,
   };
 }
 
-export function isFiltered(f) {
+export function isFiltered(f, ceiling = PRICE_MAX) {
   return Boolean(
     f.q ||
     f.category ||
     f.type ||
     f.minPrice > PRICE_MIN ||
-    f.maxPrice < PRICE_MAX ||
+    f.maxPrice < ceiling ||
     f.country ||
     f.city ||
     f.condition ||
     f.sort !== DEFAULT_SORT
   );
 }
+
+export async function getFilterOptions() {
+  try {
+    const r = await fetch(`${API}/filters`, { cache: 'no-store' });
+    if (!r.ok) return EMPTY_OPTIONS;
+    const body = await r.json();
+    return body.data ?? EMPTY_OPTIONS;
+  } catch {
+    return EMPTY_OPTIONS;
+  }
+}
+
 export async function searchListings({
   q = '',
   category = '',
@@ -62,5 +75,32 @@ export async function searchListings({
   condition = '',
   sort = DEFAULT_SORT,
 } = {}) {
-  return [];
+  const p = new URLSearchParams();
+  if (q) p.set('q', q);
+  if (category) p.set('categoryId', category);
+  if (type) p.set('type', type);
+  if (minPrice > PRICE_MIN) p.set('minPrice', String(minPrice));
+  if (maxPrice < PRICE_MAX) p.set('maxPrice', String(maxPrice));
+  if (country) p.set('governorate', country);
+  if (city) p.set('city', city);
+  if (condition) p.set('condition', condition);
+  if (sort) p.set('sort', sort);
+
+  try {
+    const r = await fetch(`${API}?${p}`, { cache: 'no-store' });
+    if (!r.ok) return [];
+    const body = await r.json();
+    return (body.data ?? []).map((listing) => ({
+      id: listing.id,
+      href: '/listings',
+      title: listing.title,
+      category: listing.category,
+      location: listing.location,
+      quantity: listing.quantity,
+      price: listing.price.toLocaleString('en-US'),
+      unit: listing.unit,
+    }));
+  } catch {
+    return [];
+  }
 }

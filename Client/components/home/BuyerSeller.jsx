@@ -38,18 +38,7 @@ export default function BuyerSeller({ images }) {
         <div className={styles.tabs} role="tablist" aria-label={t('h.bs.tabs')} style={{ '--i': ORDER.indexOf(role) }} onKeyDown={onKeyDown}>
           <span className={styles.thumb} aria-hidden />
           {ORDER.map((r) => (
-            <button
-              key={r}
-              ref={(el) => { tabs.current[r] = el; }}
-              type="button"
-              role="tab"
-              id={`bs-tab-${r}`}
-              aria-selected={role === r}
-              aria-controls={`bs-panel-${r}`}
-              tabIndex={role === r ? 0 : -1}
-              className={styles.tab}
-              onClick={() => setRole(r)}
-            >
+            <button key={r} ref={(el) => { tabs.current[r] = el; }} type="button" role="tab" id={`bs-tab-${r}`} aria-selected={role === r} aria-controls={`bs-panel-${r}`} tabIndex={role === r ? 0 : -1} className={styles.tab} onClick={() => setRole(r)}>
               <HomeIcon name={ROLES[r].icon} size={18} />{t(`h.bs.${r}`)}
             </button>
           ))}
@@ -58,14 +47,7 @@ export default function BuyerSeller({ images }) {
         {/* the taller panel sets the height, so the page never shifts */}
         <div className={styles.panels}>
           {ORDER.map((r) => (
-            <ol
-              key={r}
-              id={`bs-panel-${r}`}
-              role="tabpanel"
-              aria-labelledby={`bs-tab-${r}`}
-              className={`${styles.panel} ${r === 'buyer' ? styles.fromSide : styles.fromBelow}`}
-              data-active={role === r || undefined}
-            >
+            <ol key={r} id={`bs-panel-${r}`} role="tabpanel" aria-labelledby={`bs-tab-${r}`} className={`${styles.panel} ${r === 'buyer' ? styles.fromSide : styles.fromBelow}`} data-active={role === r || undefined}>
               {ROLES[r].steps.map((s, i) => (
                 <li key={s.id} className={styles.step} style={{ '--n': i }}>
                   <span className={styles.num}>0{i + 1}</span>

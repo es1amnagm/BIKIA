@@ -11,13 +11,7 @@ export default async function HomePage() {
       <section className={styles.hero}>
         <picture>
           <source type="image/webp" srcSet="/images/scrap-yard-768.webp 768w, /images/scrap-yard.webp 1376w" sizes="100vw" />
-          <img
-            className={styles.photo}
-            src="/images/scrap-yard.jpg"
-            width="1376" height="768"
-            alt={t('home.imageAlt')}
-            fetchPriority="high" decoding="async"
-          />
+          <img className={styles.photo} src="/images/scrap-yard.jpg" width="1376" height="768" alt={t('home.imageAlt')} fetchPriority="high" decoding="async" />
         </picture>
         <div className={styles.shade} aria-hidden />
 

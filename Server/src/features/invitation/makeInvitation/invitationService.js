@@ -70,7 +70,6 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
         };
     }
 
-
     const token = randomBytes(32).toString("hex");
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const expiresAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
@@ -82,7 +81,7 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
             expiresAt,
             companyId,
             invitedById,
-            roleId: role.id,
+            roleId: existingRole.id,
         },
         include: { role: true },
     });

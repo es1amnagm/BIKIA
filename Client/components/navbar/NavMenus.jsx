@@ -36,18 +36,7 @@ function Menu({ id, open, onToggle, label, icon, triggerClass, children, panelCl
   }, [open]);
   return (
     <div className={styles.menuWrap} data-dropdown ref={wrap}>
-      <FlairButton
-        type="button"
-        id={`${id}-trigger`}
-        className={`${styles.bubble} ${triggerClass || ''}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-label={label}
-        data-open={open || undefined}
-        onClick={() => onToggle(open ? null : id)}
-        onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}
-      >
+      <FlairButton type="button" id={`${id}-trigger`} className={`${styles.bubble} ${triggerClass || ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} data-open={open || undefined} onClick={() => onToggle(open ? null : id)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}>
         <Icon name={icon} />
         {extra}
         <span className={`${styles.tip} ${tipEnd ? styles.tipEnd : ''}`} aria-hidden>{label}</span>

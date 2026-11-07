@@ -10,7 +10,7 @@
 
     --dock-panel: color-mix(in srgb, var(--lime-b) 20%, var(--dock-bg));
     --dock-panel-edge: color-mix(in srgb, var(--lime-b) 34%, transparent);
-    --accent: var(--lime-a); /* active page: text + icon + underline */
+    --accent: var(--lime-a);
     --dock-ink: #eaf3e4;
     --dock-mut: rgba(234, 243, 228, .74);
     --tint: rgba(255, 255, 255, .1);
@@ -29,8 +29,7 @@
     background: var(--dock-bg);
     color: var(--dock-ink);
     box-shadow: var(--dock-shadow);
-    --logo-filter: brightness(2.5) saturate(1.15); /* the logo sits on a dark bar */
-    /* colour eases; the blur is scroll-driven and must not lag */
+    --logo-filter: brightness(2.5) saturate(1.15);
     transition: color .35s ease, background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
 }
 
@@ -66,12 +65,10 @@
     filter: var(--logo-filter);
 }
 
-/* Arabic wordmark sits a little smaller */
 :global(html[lang="ar"]) .logo :global(.brand-mark) {
     zoom: 1.25;
 }
 
-/* reserve the scrollbar width while the bar is clear */
 .bar[data-surface='clear'] {
     padding-right: var(--sbw, 15px);
 }
@@ -110,7 +107,7 @@
     transition: color .2s ease, background-color .2s ease;
 }
 
-.navLink::after { /* the animated underline */
+.navLink::after {
     content: "";
     position: absolute;
     inset-inline: 14px;
@@ -145,7 +142,6 @@
     outline-offset: 3px;
 }
 
-/* icon glow follows surface and theme */
 .navLink svg,
 .bubble svg { transition: filter .35s ease; }
 
@@ -201,17 +197,16 @@
     --btn-padding: 0 22px;
     --btn-font: 14px;
     height: 40px;
-    backdrop-filter: none !important; /* .button blurs the bar behind it */
+    backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     color: var(--dock-ink);
     font: inherit;
-    font-weight: 800 !important; /* .button forces 600 later in the cascade */
+    font-weight: 800 !important;
     transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), background-color .2s ease, box-shadow .25s ease;
 }
 /* end login */
 
 /* start tablet login */
-/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .navLogin {
         display: none;
@@ -259,7 +254,6 @@
 .bubble:focus-visible .tipEnd { transform: translateY(0); }
 
 /* start touch */
-/* touch devices without hover */
 @media (hover: none) { .tip { display: none; } }
 /* end touch */
 
@@ -390,7 +384,6 @@
 .sheetAccount { display: none; }
 
 /* start tablet sheet */
-/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .nav,
     .wideOnly { display: none; }
@@ -500,7 +493,6 @@
 /* end tablet sheet */
 
 /* start small mobile */
-/* small phones: width up to 380px */
 @media (max-width: 380px) {
     .logo :global(.brand-mark) { width: 68px; }
     .langSwitch { width: 68px; }
@@ -516,11 +508,10 @@
 /* end small mobile */
 
 /* start bar tint */
-/* the panel rides --bar-fade with the scroll */
 .bar[data-surface="clear"],
 .bar[data-surface="glass"] {
-    background: transparent; /* the tint sits on ::before so opacity can ramp it */
-    box-shadow: none; /* same for the shadow */
+    background: transparent;
+    box-shadow: none;
     -webkit-backdrop-filter: blur(calc(var(--bar-fade, 0) * 14px)) saturate(calc(1 + var(--bar-fade, 0) * .35));
     backdrop-filter: blur(calc(var(--bar-fade, 0) * 14px)) saturate(calc(1 + var(--bar-fade, 0) * .35));
 }
@@ -534,13 +525,12 @@
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
     opacity: var(--bar-fade, 0);
-    transition: background-color .35s ease, box-shadow .35s ease; /* the theme swap eases; opacity stays scroll-driven */
+    transition: background-color .35s ease, box-shadow .35s ease;
 }
 
 .bar[data-surface="clear"] { border-block-end-color: transparent; }
 .bar[data-surface="glass"] { border-block-end-color: var(--glass-line); }
 
-/* light glass applies from the start: nothing swaps at the flip */
 :global([data-theme="light"]) .bar[data-surface="clear"],
 :global([data-theme="light"]) .bar[data-surface="glass"] {
     --glass-bg: rgba(255, 255, 255, .6);
@@ -557,7 +547,6 @@
     --dock-panel-edge: color-mix(in srgb, var(--neon) 55%, transparent);
 }
 
-/* light: the fill is soft neon, its ink stays dark */
 :global([data-theme="light"]) .bar[data-surface="glass"],
 :global([data-theme="light"]) .bar[data-surface="solid"] {
     --dock-accent-glow: rgba(143, 224, 94, .45);
@@ -575,7 +564,7 @@
     --tint: rgba(20, 32, 20, .08);
     --tint-soft: rgba(20, 32, 20, .07);
     --tint-line: rgba(20, 32, 20, .14);
-    --logo-filter: brightness(1.75) saturate(1.1); /* a clear green on the light glass */
+    --logo-filter: brightness(1.75) saturate(1.1);
 }
 
 :global([data-theme="light"]) .bar[data-surface="glass"] .tip { background: #0f3b26; color: #eaf3e4; }
@@ -739,7 +728,6 @@
 /* end sheet notifs */
 
 /* start tablet notifs */
-/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .sheetLink[aria-expanded="true"] .sheetChevron { transform: rotate(180deg); }
     .sheetNotif[data-open] { display: block; padding: 0 4px 8px; }
@@ -750,7 +738,6 @@
 /* end tablet notifs */
 
 /* start reduced motion */
-/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     .bar, .bar::before, .navLink, .navLink::after, .navLink svg, .navLink span, .bubble, .bubble svg, .langThumb, .panel, .sheet, .sheetChevron { transition: none; }
 }

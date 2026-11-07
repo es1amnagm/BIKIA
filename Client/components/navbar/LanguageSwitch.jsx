@@ -18,18 +18,7 @@ export default function LanguageSwitch() {
     <div className={styles.langSwitch} role="radiogroup" aria-label={t('nav.language')} data-lang={lang} onKeyDown={onKeyDown}>
       <span className={styles.langThumb} aria-hidden />
       {OPTIONS.map(([code, label, name]) => (
-        <button
-          key={code}
-          ref={(el) => { refs.current[code] = el; }}
-          type="button"
-          role="radio"
-          aria-checked={lang === code}
-          aria-label={t(name)}
-          tabIndex={lang === code ? 0 : -1}
-          lang={code}
-          className={styles.langBtn}
-          onClick={() => setLang(code)}
-        >
+        <button key={code} ref={(el) => { refs.current[code] = el; }} type="button" role="radio" aria-checked={lang === code} aria-label={t(name)} tabIndex={lang === code ? 0 : -1} lang={code} className={styles.langBtn} onClick={() => setLang(code)}>
           {label}
         </button>
       ))}

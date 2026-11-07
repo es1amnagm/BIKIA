@@ -38,9 +38,7 @@ export function EmailField({ id, label, value, onChange, onBlur, error, disabled
       <label htmlFor={id}>{label}</label>
       <div className="lf-input">
         <Icon>{FIELD_ICONS.mail}</Icon>
-        <input ref={inputRef} id={id} name={name} type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
-          placeholder="email@gmail.com" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-          aria-invalid={!!error} aria-describedby={desc} />
+        <input ref={inputRef} id={id} name={name} type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="email@gmail.com" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-invalid={!!error} aria-describedby={desc} />
       </div>
       {error ? (
         <span id={`${id}-err`} className="lf-err" aria-live="polite" title={error}>{error}</span>
@@ -59,9 +57,7 @@ export function TextField({ id, label, value, onChange, onBlur, error, disabled,
       <label htmlFor={id}>{label}</label>
       <div className="lf-input">
         <Icon>{FIELD_ICONS[icon]}</Icon>
-        <input ref={inputRef} id={id} name={name} type={type} inputMode={inputMode} autoComplete={autoComplete} autoCapitalize={autoCapitalize}
-          placeholder={placeholder} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-          aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
+        <input ref={inputRef} id={id} name={name} type={type} inputMode={inputMode} autoComplete={autoComplete} autoCapitalize={autoCapitalize} placeholder={placeholder} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
       </div>
       <FieldError id={id} error={error} />
     </div>
@@ -111,27 +107,21 @@ export function PhoneField({ id, label, value, onChange, onBlur, error, disabled
     <div className="lf-field">
       <label htmlFor={`${id}-n`}>{label}</label>
       <div className="lf-input lf-phone" ref={box}>
-        <button type="button" className="lf-dial" disabled={disabled} onClick={() => setOpen((o) => !o)}
-          aria-haspopup="listbox" aria-expanded={open} aria-label={`${t('auth.countryCode')}: ${selected.name} ${selected.code}`}>
+        <button type="button" className="lf-dial" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={`${t('auth.countryCode')}: ${selected.name} ${selected.code}`}>
           <span>{selected.code}</span>
           <span className="lf-dial-caret" aria-hidden>
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
           </span>
         </button>
-        <input ref={inputRef} id={`${id}-n`} name="tel" type="tel" inputMode="tel" autoComplete="tel" placeholder="100 123 4567"
-          disabled={disabled} value={rest} onChange={typeNum} onBlur={onBlur}
-          aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
+        <input ref={inputRef} id={`${id}-n`} name="tel" type="tel" inputMode="tel" autoComplete="tel" placeholder="100 123 4567" disabled={disabled} value={rest} onChange={typeNum} onBlur={onBlur} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
 
         {open && (
           <div className="lf-country">
-            <input ref={search} type="text" className="lf-country-search" placeholder={t('auth.countrySearch')} value={q}
-              onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+            <input ref={search} type="text" className="lf-country-search" placeholder={t('auth.countrySearch')} value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
             <ul className="lf-country-list" role="listbox">
               {results.length === 0 && <li className="lf-country-empty">{t('auth.countryEmpty')}</li>}
               {results.map((d) => (
-                <li key={`${d.name}-${d.code}`} role="option" aria-selected={d.code === dial} tabIndex={0}
-                  className={d.code === dial ? 'is-active' : ''}
-                  onClick={() => pick(d.code)} onKeyDown={(e) => { if (e.key === 'Enter') pick(d.code); }}>
+                <li key={`${d.name}-${d.code}`} role="option" aria-selected={d.code === dial} tabIndex={0} className={d.code === dial ? 'is-active' : ''} onClick={() => pick(d.code)} onKeyDown={(e) => { if (e.key === 'Enter') pick(d.code); }}>
                   <span>{d.name}</span><span className="lf-country-code">{d.code}</span>
                 </li>
               ))}
@@ -148,9 +138,7 @@ export function TextAreaField({ id, label, value, onChange, onBlur, error, disab
   return (
     <div className="lf-field">
       <label htmlFor={id}>{label}</label>
-      <textarea ref={inputRef} id={id} name={name} rows={rows} placeholder={placeholder} disabled={disabled} value={value}
-        onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className="lf-textarea"
-        aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
+      <textarea ref={inputRef} id={id} name={name} rows={rows} placeholder={placeholder} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className="lf-textarea" aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
       <FieldError id={id} error={error} />
     </div>
   );
@@ -162,8 +150,7 @@ export function SelectField({ id, label, value, onChange, onBlur, error, disable
       <label htmlFor={id}>{label}</label>
       <div className="lf-input lf-select">
         <Icon>{FIELD_ICONS[icon]}</Icon>
-        <select ref={inputRef} id={id} name={name} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-          aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} data-empty={value ? undefined : ''}>
+        <select ref={inputRef} id={id} name={name} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} data-empty={value ? undefined : ''}>
           {placeholder && <option value="" disabled>{placeholder}</option>}
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -186,9 +173,7 @@ export function PasswordField({ id, label, value, onChange, onBlur, error, disab
       <label htmlFor={id}>{label}</label>
       <div className="lf-pw">
         <Icon>{FIELD_ICONS.lock}</Icon>
-        <input ref={inputRef} id={id} name={autoComplete === 'new-password' ? 'new-password' : 'password'} type={show ? 'text' : 'password'} autoComplete={autoComplete}
-          placeholder="••••••••" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-          aria-invalid={!!error} aria-describedby={desc} />
+        <input ref={inputRef} id={id} name={autoComplete === 'new-password' ? 'new-password' : 'password'} type={show ? 'text' : 'password'} autoComplete={autoComplete} placeholder="••••••••" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} aria-invalid={!!error} aria-describedby={desc} />
         <button type="button" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? t('auth.hideLabel') : t('auth.showLabel')}>{show ? t('auth.hide') : t('auth.show')}</button>
       </div>
       {rules && (

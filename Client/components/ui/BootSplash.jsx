@@ -25,7 +25,6 @@ export default function BootSplash() {
   return (
     <div className="route-load" role="status" aria-label="Loading">
       <BikiaLogo />
-      <video src="/videos/loading.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden />
     </div>
   );
 }

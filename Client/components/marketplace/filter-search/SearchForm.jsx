@@ -7,7 +7,7 @@ import styles from './filter.module.css';
 export default function SearchForm({ t, f, ceiling }) {
   const maxActive = f.maxPrice < ceiling;
   return (
-    <NavForm className={styles.search} action="/listings" role="search" aria-label={t('listings.searchLabel')} key={f.q}>
+    <NavForm className={styles.search} action="/listings" role="search" aria-label={t('listings.searchLabel')} logName="listings.search" key={f.q}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input type="search" name="q" defaultValue={f.q} maxLength={80} placeholder={t('listings.placeholder')} aria-label={t('listings.searchLabel')} />
       {f.category && <input type="hidden" name="category" value={f.category} />}

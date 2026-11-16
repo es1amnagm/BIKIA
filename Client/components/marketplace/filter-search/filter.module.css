@@ -1,9 +1,17 @@
 /* start search */
-.search {
+.searchRow {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 32px;
+}
+
+.search {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
     padding-block: 4px;
     padding-inline: 20px 4px;
     border: 1px solid var(--field-line);
@@ -56,7 +64,11 @@
 }
 
 .toggleInput {
-    position: absolute;
+    /* fixed, not absolute: clicking the label focuses it, and a fixed element is
+       already inside the viewport, so focus never scrolls the page to the top */
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
     width: 1px;
     height: 1px;
     margin: -1px;
@@ -68,8 +80,24 @@
 }
 
 .toggleBtn {
-    display: none;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--field-line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .18s ease, opacity .18s ease;
 }
+
+.toggleBtn:hover { border-color: var(--neon); }
+.toggleInput:checked + .toggleBtn { display: none; }
 
 .sidePanel {
     position: sticky;
@@ -83,6 +111,31 @@
     box-shadow: var(--card-shadow);
     max-height: calc(100vh - var(--nav-h) - 32px);
     overflow-y: auto;
+    opacity: 1;
+    transition: max-height .22s ease, opacity .18s ease, padding .22s ease, border-color .22s ease;
+}
+
+/* the checkbox lives in the header next to the search now, so the collapse
+   follows it through the whole body instead of a sibling combinator */
+:global(body:has(#filters-toggle:not(:checked))) .sidePanel {
+    max-height: 0;
+    padding-block: 0;
+    border-color: transparent;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.panelHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; direction: ltr; }
+.panelHeading .filtersTitle { margin: 0; direction: inherit; }
+:global(html[dir="rtl"]) .panelHeading .filtersTitle { direction: rtl; text-align: right; }
+/* the X is a FlairButton (FilterClose.jsx); these vars only shape it into a circle */
+.closeFilters { --btn-radius: 50%; --btn-bg: transparent; --btn-padding: 0; --btn-ink: var(--ink); flex: none; width: 38px; height: 38px; }
+.closeFilters:focus-visible,
+.toggleBtn:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+
+@media (min-width: 901px) {
+    :global(body:has(#filters-toggle:not(:checked))) .sidePanel { position: absolute; inset-inline: 0; top: 50px; z-index: 2; }
 }
 /* end sidebar */
 
@@ -422,37 +475,13 @@
 @media (max-width: 900px) {
     .sidePanel {
         position: static;
-        display: none;
         max-height: none;
         overflow: visible;
         margin-top: 12px;
         border-start-start-radius: 20px;
         border-end-start-radius: 20px;
     }
-
-    .toggleBtn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-        padding: 0 18px;
-        border: 1px solid var(--field-line);
-        border-radius: 999px;
-        background: var(--card);
-        color: var(--ink);
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: border-color .2s ease;
-    }
-
-    .toggleBtn:hover {
-        border-color: var(--neon);
-    }
-
-    .toggleInput:checked ~ .sidePanel {
-        display: block;
-    }
+    :global(body:has(#filters-toggle:not(:checked))) .sidePanel { max-height: 0; margin-top: 0; }
 }
 /* end tablet */
 

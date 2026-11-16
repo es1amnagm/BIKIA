@@ -6,7 +6,14 @@ export default async function AuctionsPage() {
   const t = await getT();
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>{t('auctions.title')}</h1>
+      <h1 className={styles.title}>{t('auctions.title').split(' ').map((word, index) => (
+        index === 0 ? word + ' ' : (
+          <span key={index} className={styles.highlight}>
+            {word}
+          </span>
+        )
+      ))}</h1>
+
       <p className={styles.sub}>{t('auctions.sub')}</p>
       <div className={styles.empty} role="status">
         <h2>{t('auctions.empty')}</h2>

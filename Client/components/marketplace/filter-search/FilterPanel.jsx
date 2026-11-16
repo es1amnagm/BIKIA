@@ -2,21 +2,19 @@ import Link from 'next/link';
 import { LISTING_TYPES, PRICE_STEP, SORTS } from '@/lib/listings/listings';
 import NavForm from '../NavForm';
 import PriceRange from './PriceRange';
+import FilterClose from './FilterClose';
 import styles from './filter.module.css';
 
 /** The sidebar: one GET form, so every change lands in the URL. */
 export default function FilterPanel({ t, f, options, ceiling }) {
   return (
     <aside className={styles.sidebar} aria-label={t('listings.filters')}>
-      <input type="checkbox" id="filters-toggle" className={styles.toggleInput} />
-      <label htmlFor="filters-toggle" className={styles.toggleBtn}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 5h18l-7 8v5l-4 2v-7z" /></svg>
-        {t('listings.filters')}
-      </label>
-
       <div className={styles.sidePanel}>
-        <NavForm className={styles.filters} action="/listings" key={JSON.stringify(f)}>
+        <div className={styles.panelHeading}>
           <h2 className={styles.filtersTitle}>{t('listings.filters')}</h2>
+          <FilterClose label={t('listings.closeFilters')} />
+        </div>
+        <NavForm className={styles.filters} action="/listings" logName="listings.filters" key={JSON.stringify(f)}>
           {f.q && <input type="hidden" name="q" value={f.q} />}
 
           <div className={styles.fGroup}>

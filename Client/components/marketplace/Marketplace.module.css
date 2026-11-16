@@ -19,12 +19,21 @@
     padding-inline-start: 0;
 }
 
+/* with the filters closed the flush edge would leave the content glued to the
+   screen edge, so the normal page padding comes back */
+.pageFlush:has(:global(#filters-toggle:not(:checked))) {
+    padding-inline-start: clamp(20px, 5vw, 64px);
+}
+
 .title {
     margin: 0;
-    font-size: clamp(32px, 5vw, 52px);
+    font-size: 36px;
     font-weight: 800;
     line-height: 1.1;
-    color: var(--ink-strong);
+    color: var(--white);
+}
+.highlight {
+  color: var(--neon);
 }
 
 .sub {
@@ -44,10 +53,21 @@
     gap: 0 clamp(20px, 3vw, 40px);
 }
 
+.layout:has(:global(#filters-toggle:not(:checked))) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "side" "results";
+}
+
+.layout:has(:global(#filters-toggle:not(:checked))) .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .head {
     grid-area: head;
     min-width: 0;
+    width: 100%;
     max-width: 1200px;
+    margin-inline: auto;
 }
 /* end layout */
 
@@ -55,7 +75,9 @@
 .results {
     grid-area: results;
     min-width: 0;
+    width: 100%;
     max-width: 1200px;
+    margin-inline: auto;
 }
 
 .results > .empty {
@@ -65,7 +87,7 @@
 
 /* start focus */
 .clear:focus-visible,
-.card a:focus-visible {
+.detailsLink:focus-visible {
     outline: 2px solid var(--neon);
     outline-offset: 3px;
 }
@@ -74,42 +96,62 @@
 /* start listings */
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(35%, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
     margin: 16px 0 0;
     padding: 0;
     list-style: none;
 }
 
-.card a {
+.card { min-width: 0; }
+
+.cardContent {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     height: 100%;
-    padding: 20px;
+    padding: 0 0 14px;
+    overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 20px;
-    background:
-        radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--neon) 12%, transparent), transparent 60%),
-        var(--card);
+    border-radius: 18px;
+    background: var(--card);
     color: var(--ink);
-    text-decoration: none;
     transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-.card a:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--neon) 55%, var(--line));
-    box-shadow: 0 16px 30px -24px color-mix(in srgb, var(--neon) 60%, transparent);
-}
+.cardContent:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--neon) 55%, var(--line)); box-shadow: 0 16px 30px -24px color-mix(in srgb, var(--neon) 60%, transparent); }
+
+.cardImage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--field-bg-soft); }
+.cardImage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cardImagePlaceholder { display: grid; place-items: center; height: 100%; color: var(--mut); font-size: 13px; background: radial-gradient(ellipse at 70% 20%, color-mix(in srgb, var(--neon) 18%, transparent), transparent 65%), var(--field-bg-soft); }
+.favoriteButton { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); cursor: pointer; backdrop-filter: blur(8px); }
+.favoriteButton[aria-pressed="true"] { color: #e25461; }
+.cardBody { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 2px 14px 0; }
+.detailsLink { margin-top: auto; padding-top: 10px; align-self: flex-end; color: var(--accent-text); font-weight: 700; text-decoration: none; }
+.detailsLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rating { display: flex; align-items: center; gap: 6px; color: #d99a28; font-size: 13px; }
+.ratingCount { color: var(--mut); }
+.detailsBack { display: inline-block; margin-bottom: 20px; color: var(--accent-text); font-weight: 700; text-decoration: none; }
+.detailCard { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: clamp(24px, 4vw, 48px); max-width: 1180px; margin: 0 auto; padding: clamp(20px, 4vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+.detailMedia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; }
+.detailMedia img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--field-bg-soft); }
+.detailBody { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.detailBody h1 { font-size: clamp(28px, 4vw, 44px); }
+.detailSection { width: 100%; padding-top: 12px; border-top: 1px solid var(--line); }
+.detailSection h2 { margin: 0 0 8px; font-size: 17px; }
+.detailSection p { margin: 0; color: var(--mut); line-height: 1.65; white-space: pre-wrap; }
+.detailFacts { display: grid; width: 100%; margin: 0; }
+.detailFacts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.detailFacts dt { color: var(--mut); }
+.detailFacts dd { margin: 0; text-align: end; }
 
 .cardCat {
     align-self: flex-start;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--neon) 14%, transparent);
     color: var(--neon-soft);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: .02em;
     text-transform: uppercase;
@@ -121,7 +163,7 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
     margin: 0;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.35;
 }
 
@@ -149,7 +191,7 @@
 }
 
 .cardPrice b {
-    font-size: 20px;
+    font-size: 18px;
     color: var(--ink-strong);
 }
 
@@ -205,6 +247,7 @@
             "side"
             "results";
     }
+    .layout:has(:global(#filters-toggle:not(:checked))) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* end tablet */
 
@@ -213,6 +256,8 @@
     .grid {
         grid-template-columns: 1fr;
     }
+    .layout:has(:global(#filters-toggle:not(:checked))) .grid { grid-template-columns: 1fr; }
+    .detailCard { grid-template-columns: 1fr; }
 }
 /* end mobile */
 /* end responsive */

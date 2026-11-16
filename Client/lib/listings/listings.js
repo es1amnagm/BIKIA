@@ -21,6 +21,33 @@ const oneOf = (value, list) => {
   const v = text(value, 40);
   return list.includes(v) ? v : '';
 };
+
+const listingImages = (listing) => {
+  const source = listing.images ?? listing.photos ?? [];
+  const images = (Array.isArray(source) ? source : [source])
+    .map((image) => typeof image === 'string' ? image : image?.url ?? image?.imageUrl)
+    .filter((image) => typeof image === 'string' && image.length > 0);
+  if (images.length) return images;
+  const cover = listing.coverImage ?? listing.imageUrl ?? listing.image;
+  const coverUrl = typeof cover === 'string' ? cover : cover?.url ?? cover?.imageUrl;
+  return coverUrl ? [coverUrl] : [];
+};
+
+const normalizeListing = (listing) => ({
+  ...listing,
+  id: listing.id,
+  href: `/listings/${listing.id}`,
+  title: listing.title ?? '',
+  category: listing.category?.name ?? listing.category ?? '',
+  type: typeof listing.type === 'string' ? listing.type.trim().toLowerCase() : listing.type,
+  location: listing.location ?? [listing.city, listing.governorate ?? listing.country].filter(Boolean).join(', '),
+  quantity: listing.quantity ?? '',
+  price: Number(listing.price ?? 0).toLocaleString('en-US'),
+  unit: listing.unit ?? '',
+  images: listingImages(listing),
+  rating: Number(listing.rating ?? listing.averageRating ?? 0),
+  ratingCount: Number(listing.ratingCount ?? listing.reviewsCount ?? 0),
+});
 export function parseFilters(params = {}) {
   const { q, category, type, minPrice, maxPrice, country, city, condition, sort } = params;
   const lo = Math.min(Math.max(amount(minPrice) ?? PRICE_MIN, PRICE_MIN), PRICE_MAX);
@@ -90,17 +117,31 @@ export async function searchListings({
     const r = await fetch(`${API}?${p}`, { cache: 'no-store' });
     if (!r.ok) return [];
     const body = await r.json();
-    return (body.data ?? []).map((listing) => ({
-      id: listing.id,
-      href: '/listings',
-      title: listing.title,
-      category: listing.category,
-      location: listing.location,
-      quantity: listing.quantity,
-      price: listing.price.toLocaleString('en-US'),
-      unit: listing.unit,
-    }));
+    return (body.data ?? []).map(normalizeListing);
   } catch {
     return [];
+  }
+}
+
+export async function getListingById(id) {
+  try {
+    const response = await fetch(`${API}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (response.ok) {
+      const body = await response.json();
+      const listing = body.data ?? body;
+      if (listing) return normalizeListing(listing);
+    }
+  } catch {
+    /* fall through to the list below */
+  }
+  // while the single-listing endpoint is missing, the details come from the list
+  try {
+    const response = await fetch(API, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const body = await response.json();
+    const listing = (body.data ?? []).find((item) => String(item.id) === String(id));
+    return listing ? normalizeListing(listing) : null;
+  } catch {
+    return null;
   }
 }

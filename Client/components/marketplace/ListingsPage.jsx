@@ -9,9 +9,12 @@ import {
   parseFilters,
   searchListings,
 } from '@/lib/listings/listings';
+import PriceRange from './filter-search/PriceRange';
 import FilterPanel from './filter-search/FilterPanel';
 import ActiveFilters from './filter-search/ActiveFilters';
 import SearchForm from './filter-search/SearchForm';
+import ListingCard from './ListingCard';
+import filterStyles from './filter-search/filter.module.css';
 import styles from './Marketplace.module.css';
 
 const toHref = (f, ceiling = PRICE_MAX) => {
@@ -82,10 +85,23 @@ export default async function ListingsPage({ params }) {
     <main className={`${styles.page} ${styles.pageFlush}`}>
       <div className={styles.layout}>
         <header className={styles.head}>
-          <h1 className={styles.title}>{t('listings.title')}</h1>
+          <h1 className={styles.title}>{t('listings.title').split(' ').map((word, index) => (
+            index === 0 ? word + ' ' : (
+              <span key={index} className={styles.highlight}>
+                {word}
+              </span>
+            )
+          ))}</h1>
           <p className={styles.sub}>{t('listings.sub')}</p>
 
-          <SearchForm t={t} f={f} ceiling={ceiling} />
+          <div className={filterStyles.searchRow}>
+            <SearchForm t={t} f={f} ceiling={ceiling} />
+            <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} defaultChecked />
+            <label htmlFor="filters-toggle" className={filterStyles.toggleBtn}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 5h18l-7 8v5l-4 2v-7z" /></svg>
+              {t('listings.filters')}
+            </label>
+          </div>
         </header>
 
         <FilterPanel t={t} f={f} options={options} ceiling={ceiling} />
@@ -95,22 +111,7 @@ export default async function ListingsPage({ params }) {
 
           {results.length > 0 ? (
             <ul className={styles.grid}>
-              {results.map((l) => (
-                <li key={l.id} className={styles.card}>
-                  <Link href={l.href}>
-                    <span className={styles.cardCat}>{l.category}</span>
-                    <h2>{l.title}</h2>
-                    <p className={styles.cardMeta}>
-                      <span>{l.location}</span>
-                      <span>{l.quantity}</span>
-                    </p>
-                    <div className={styles.cardPrice}>
-                      <b>{l.price} EGP</b>
-                      <span>/ {l.unit}</span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
+              {results.map((l) => <ListingCard key={l.id} listing={l} labels={{ favorite: t('listings.favorite'), removeFavorite: t('listings.removeFavorite'), noImage: t('listings.noImage'), noRatings: t('listings.noRatings'), viewDetails: t('listings.viewDetails') }} />)}
             </ul>
           ) : (
             <div className={styles.empty} role="status">

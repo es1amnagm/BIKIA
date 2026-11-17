@@ -53,6 +53,17 @@
     flex: none; 
     height: 44px;
 }
+
+.createBtn {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    flex: none;
+    height: 54px;
+}
 /* end search */
 
 /* start sidebar */
@@ -80,23 +91,16 @@
 }
 
 .toggleBtn {
-    display: inline-flex;
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
     flex: none;
-    align-items: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 0 16px;
-    border: 1px solid var(--field-line);
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color .18s ease, opacity .18s ease;
+    height: 54px;
 }
 
-.toggleBtn:hover { border-color: var(--neon); }
 .toggleInput:checked + .toggleBtn { display: none; }
 
 .sidePanel {
@@ -131,8 +135,7 @@
 :global(html[dir="rtl"]) .panelHeading .filtersTitle { direction: rtl; text-align: right; }
 /* the X is a FlairButton (FilterClose.jsx); these vars only shape it into a circle */
 .closeFilters { --btn-radius: 50%; --btn-bg: transparent; --btn-padding: 0; --btn-ink: var(--ink); flex: none; width: 38px; height: 38px; }
-.closeFilters:focus-visible,
-.toggleBtn:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+.closeFilters:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
 
 @media (min-width: 901px) {
     :global(body:has(#filters-toggle:not(:checked))) .sidePanel { position: absolute; inset-inline: 0; top: 50px; z-index: 2; }
@@ -486,6 +489,16 @@
 /* end tablet */
 
 /* start mobile */
+@media (max-width: 700px) {
+    .searchRow {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+    }
+    .search { grid-column: 1 / -1; }
+    .createBtn { grid-column: 1; justify-self: start; height: 44px; --btn-padding: 0 18px; }
+    .toggleBtn { grid-column: 3; justify-self: end; height: 44px; --btn-padding: 0 18px; }
+}
 @media (max-width: 520px) {
     .search button { padding: 0 16px; }
     .sidePanel { padding: 16px; }

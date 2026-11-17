@@ -3,6 +3,7 @@ import { DIRS, THEME_COOKIE } from '@/lib/i18n/config';
 import { getLang, getTheme } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth/server/guard';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
+import { LoginGateProvider } from '@/components/auth/LoginGate';
 import Navbar from '@/components/navbar/Navbar';
 import BootSplash from '@/components/ui/BootSplash';
 
@@ -32,8 +33,10 @@ export default async function RootLayout({ children }) {
       <body>
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
-          <Navbar authenticated={signedIn} />
-          {children}
+          <LoginGateProvider authenticated={signedIn}>
+            <Navbar authenticated={signedIn} />
+            {children}
+          </LoginGateProvider>
         </PreferencesProvider>
       </body>
     </html>

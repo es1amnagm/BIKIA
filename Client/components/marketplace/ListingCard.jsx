@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FAVORITES_EVENT, readFavorites, writeFavorites } from '@/lib/listings/favorites';
+import { useLoginGate } from '@/components/auth/LoginGate';
 import { logAction } from '@/lib/log';
 import styles from './Marketplace.module.css';
 
 function FavoriteButton({ listing, label, removeLabel }) {
+  const gate = useLoginGate();
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ function FavoriteButton({ listing, label, removeLabel }) {
   }, [listing.id]);
 
   const toggle = () => {
+    if (gate && !gate.requireLogin('favorite')) return;
     const favorites = readFavorites();
     const exists = favorites.some((item) => String(item.id) === String(listing.id));
     writeFavorites(exists ? favorites.filter((item) => String(item.id) !== String(listing.id)) : [...favorites, listing]);
@@ -39,6 +42,8 @@ export default function ListingCard({ listing, labels }) {
   return (
     <li className={styles.card}>
       <article className={styles.cardContent}>
+        {/* the whole card opens the listing; the favourite button and the details link sit above this */}
+        <Link href={listing.href} className={styles.cardHit} aria-label={listing.title} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })} />
         <div className={styles.cardImage}>
           {listing.images?.[0] ? <img src={listing.images[0]} alt={listing.title} loading="lazy" /> : <div className={styles.cardImagePlaceholder}>{labels.noImage}</div>}
           <FavoriteButton listing={listing} label={labels.favorite} removeLabel={labels.removeFavorite} />

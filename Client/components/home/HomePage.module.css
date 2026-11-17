@@ -111,18 +111,7 @@
     min-height: 52px
 }
 
-.secondary {
-    --btn-padding: 0 28px;
-    --btn-font: 16px;
-    --btn-radius: 10px;
-    --btn-bg: rgba(8, 11, 8, .3);
-    --btn-line: rgba(255, 255, 255, .3);
-    --btn-ink: var(--ink);
-    min-height: 52px
-}
-
-.primary:focus-visible,
-.secondary:focus-visible {
+.primary:focus-visible {
     outline: 2px solid var(--neon);
     outline-offset: 3px;
 }

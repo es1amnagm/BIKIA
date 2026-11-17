@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
-import { searchListings } from '@/lib/listings/listings';
+import { getFilterOptions, searchListings } from '@/lib/listings/listings';
 import { STATS, STATS_ARE_DEMO } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
 import CountUp from './CountUp';
@@ -13,12 +13,12 @@ import styles from './HomeSections.module.css';
 
 /* start config */
 const MATERIALS = [
-  { id: 'metal', image: '/images/home/metal.png', href: '/listings?category=metals' },
-  { id: 'plastic', image: '/images/home/plastic.webp', href: '/listings?category=plastics' },
-  { id: 'paper', image: '/images/home/paper.png', href: '/listings?category=paper' },
-  { id: 'wood', image: '/images/home/wood.jpg', href: '/listings?category=wood' },
-  { id: 'leather', image: '/images/home/leather.jpg', href: '/listings?category=leather' },
-  { id: 'glass', image: '/images/home/glass.jpg', href: '/listings?category=glass' },
+  { id: 'metal', name: 'Metals', image: '/images/home/metal.png' },
+  { id: 'plastic', name: 'Plastic', image: '/images/home/plastic.webp' },
+  { id: 'paper', name: 'Paper & Cardboard', image: '/images/home/paper.png' },
+  { id: 'wood', name: 'Wood', image: '/images/home/wood.jpg' },
+  { id: 'leather', name: 'Leather', image: '/images/home/leather.jpg' },
+  { id: 'glass', name: 'Glass', image: '/images/home/glass.jpg' },
 ];
 const STEPS = [
   { id: 's1', icon: 'search' },
@@ -75,6 +75,12 @@ export async function StatsSection() {
 /** B: explore materials */
 export async function MaterialsSection() {
   const t = await getT();
+  const { categories } = await getFilterOptions();
+  // the listings page filters by category id, so the name is resolved to the real id
+  const hrefFor = (name) => {
+    const match = categories.find((c) => !c.parentCategoryId && c.name?.toLowerCase() === name.toLowerCase());
+    return match ? `/listings?category=${encodeURIComponent(match.id)}` : '/listings';
+  };
   return (
     <section className={`${styles.section} ${styles.alt}`} aria-labelledby="mat-title">
       <div className={styles.container}>
@@ -90,8 +96,8 @@ export async function MaterialsSection() {
                   <span className={styles.matText}>{t(`h.mat.${m.id}.text`)}</span>
                 </span>
                 {/* the card opens from anywhere, but the only control on it is the arrow button */}
-                <a href={m.href} className={styles.matHit} tabIndex={-1} aria-hidden />
-                <FlairButton href={m.href} className={styles.matGo} aria-label={t('h.mat.browse')}>
+                <a href={hrefFor(m.name)} className={styles.matHit} tabIndex={-1} aria-hidden />
+                <FlairButton href={hrefFor(m.name)} className={styles.matGo} aria-label={t('h.mat.browse')}>
                   <HomeIcon name="arrow" size={20} className={styles.flip} />
                 </FlairButton>
               </div>

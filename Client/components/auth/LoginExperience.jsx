@@ -32,7 +32,7 @@ const hasWebGL = () => {
 /* end webgl */
 
 /* start component */
-export default function LoginExperience({ initialView = 'login' }) {
+export default function LoginExperience({ initialView = 'login', nextPath = '/dashboard' }) {
   const router = useRouter();
   const { lang, dir, t } = usePreferences();
   const portal = useRef(null), ready = useRef(false), reduced = useRef(false), skipTapped = useRef(false);
@@ -57,7 +57,7 @@ export default function LoginExperience({ initialView = 'login' }) {
   useEffect(() => {
     reduced.current = sceneState.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setReducedMo(reduced.current);
-    router.prefetch('/dashboard');
+    router.prefetch(nextPath);
     return killTimelines;
   }, [router]);
 
@@ -101,7 +101,7 @@ export default function LoginExperience({ initialView = 'login' }) {
     setPhase('exiting');
     setTimeout(() => setFormHidden(true), mode === 'webgl' && !reduced.current ? 120 : 0);
     // push + refresh: the root layout (and with it Navbar's `authenticated`) is re-rendered server-side
-    const goDashboard = () => { router.push('/dashboard'); router.refresh(); };
+    const goDashboard = () => { router.push(nextPath); router.refresh(); };
     if (mode !== 'webgl' || reduced.current) { setCovered(true); setTimeout(goDashboard, 700); return; }
     playExit(() => setCovered(true), goDashboard);
   }, [mode, router]);
@@ -188,7 +188,7 @@ export default function LoginExperience({ initialView = 'login' }) {
       </div>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
-          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal} onNavigate={containerForms ? (to) => request(to, true) : undefined} sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push('/dashboard'); router.refresh(); }} />
+          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal} onNavigate={containerForms ? (to) => request(to, true) : undefined} sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push(nextPath); router.refresh(); }} />
           {/* portal node for drei <Html> */}
           <div ref={portal} className="html-portal" />
         </div>

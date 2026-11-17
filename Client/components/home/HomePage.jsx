@@ -21,7 +21,6 @@ export default async function HomePage() {
           <p className={styles.lead}>{t('home.lead')}</p>
           <div className={styles.actions}>
             <FlairButton href="#about" className={styles.primary}>{t('home.explore')}</FlairButton>
-            <FlairButton href="/login" className={styles.secondary}>{t('home.login')}</FlairButton>
           </div>
         </div>
       </section>

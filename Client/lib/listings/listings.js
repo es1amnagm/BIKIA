@@ -1,3 +1,5 @@
+export const CATEGORIES = ['metals', 'plastics', 'paper', 'glass', 'leather', 'wood', 'others'];
+export const CONDITIONS = ['new', 'used', 'scrap'];
 export const LISTING_TYPES = ['fixed', 'dynamic'];
 export const SORTS = ['newest', 'price-asc', 'price-desc'];
 export const DEFAULT_SORT = 'newest';

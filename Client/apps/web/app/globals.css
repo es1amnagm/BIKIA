@@ -897,6 +897,24 @@ html[lang="ar"] .brand-run-ar { display: block }
     color: var(--mut)
 }
 
+.dash-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px
+}
+
+.dash-link {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-ink: var(--ink);
+    --btn-bg: transparent;
+    height: 46px
+}
+
 .dash-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

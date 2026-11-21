@@ -41,19 +41,23 @@ export default function AuctionCard({ auction, state, endsOn }) {
         <span className={`${styles.badge} ${styles[state]}`}>{t(`auc.state.${state}`)}</span>
         {reserveNotMet(auction) && state !== 'upcoming' && <span className={styles.reserve}>{t('auc.reserveNotMet')}</span>}
       </div>
+
       <div className={styles.body}>
         <span className={styles.cat}>{auction.category}</span>
-        <h3>{auction.title}</h3>
+        <h3> {auction.title} </h3>
         <p className={styles.meta}>{auction.location} · {auction.quantity} {auction.unit}</p>
+
         <div className={styles.priceRow}>
           <span>{t('auc.currentBid')}</span>
           <b>{money(auction.currentBid)} {t('auc.unit.egp')}</b>
         </div>
+
         <div className={styles.bidRow}>
           <span>{auction.bids} {t('auc.bids')}</span>
           <span>{t('auc.minBid')}: {money(nextBid(auction))}</span>
         </div>
         <p className={styles.timer}>{timer}</p>
+
       </div>
     </article>
   );

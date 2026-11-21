@@ -545,3 +545,119 @@
 
 /* end mobile */
 /* end responsive */
+
+/* start actions */
+.actionRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+.inspectBtn,
+.buyBtn {
+    --btn-radius: 999px;
+    --btn-padding: 0 24px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-ink: var(--ink);
+    --btn-bg: transparent;
+    height: 48px;
+}
+
+/* end actions */
+
+/* start overlays */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, .72);
+    backdrop-filter: blur(4px);
+}
+
+.detailVideo {
+    display: block;
+    width: 100%;
+    border-radius: 16px;
+    background: var(--field-bg-soft);
+}
+
+.buyPanel {
+    display: grid;
+    gap: 14px;
+    width: min(440px, 100%);
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+}
+
+.buyPanel h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.buyItem {
+    margin: 0;
+    color: var(--mut);
+}
+
+.buyField {
+    display: grid;
+    gap: 8px;
+    color: var(--mut);
+    font-size: 14px;
+}
+
+.buyField input,
+.buyField textarea {
+    padding: 0 14px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    background: var(--field-bg-soft);
+    color: var(--ink);
+    font: inherit;
+}
+
+.buyField input {
+    height: 46px;
+}
+
+.buyField textarea {
+    min-height: 84px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+.buyError {
+    margin: 0;
+    color: #ff6b6b;
+    font-size: 14px;
+}
+
+.buyTotal {
+    margin: 0;
+}
+
+.buyTotal b {
+    color: var(--neon);
+}
+
+.buyDone {
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.6;
+}
+
+.buyActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* end overlays */

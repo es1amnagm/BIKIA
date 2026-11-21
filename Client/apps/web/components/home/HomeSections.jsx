@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
+import { getSession } from '@/lib/auth/server/guard';
 import { getFilterOptions, searchListings } from '@bikia/catalog/listings';
 import { STATS, STATS_ARE_DEMO } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
@@ -221,16 +222,26 @@ export async function AuctionsSection() {
 
 export async function CtaSection() {
   const t = await getT();
+  const session = await getSession().catch(() => null);
   return (
     <section className={styles.ctaSection} aria-labelledby="cta-title">
       <Reveal className={styles.cta}>
         <span className={`${styles.ctaOrb} ${styles.ctaOrbA}`} aria-hidden />
         <span className={`${styles.ctaOrb} ${styles.ctaOrbB}`} aria-hidden />
         <h2 id="cta-title">{t('h.cta.title')}</h2>
-        <p>{t('h.cta.text')}</p>
+        <p>{t(session ? 'h.cta.textMember' : 'h.cta.text')}</p>
         <div className={styles.ctaActions}>
-          <FlairButton href="/register" className={styles.btnLime}>{t('h.cta.primary')}<HomeIcon name="arrow" size={18} className={styles.flip} /></FlairButton>
-          <FlairButton href="/listings" className={styles.btnGhost}>{t('h.cta.secondary')}</FlairButton>
+          {session ? (
+            <>
+              <FlairButton href="/listings/new" className={styles.btnLime}>{t('listings.create')}<HomeIcon name="arrow" size={18} className={styles.flip} /></FlairButton>
+              <FlairButton href="/auctions/new" className={styles.btnGhost}>{t('auc.create')}</FlairButton>
+            </>
+          ) : (
+            <>
+              <FlairButton href="/register" className={styles.btnLime}>{t('h.cta.primary')}<HomeIcon name="arrow" size={18} className={styles.flip} /></FlairButton>
+              <FlairButton href="/listings" className={styles.btnGhost}>{t('h.cta.secondary')}</FlairButton>
+            </>
+          )}
         </div>
       </Reveal>
     </section>

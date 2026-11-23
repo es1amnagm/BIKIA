@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import CreateAuctionForm from '@/components/marketplace/auctions/create/CreateAuctionForm';
+import AuctionWizard from '@/components/marketplace/auctions/create/AuctionWizard';
 import { getSession } from '@/lib/auth/server/guard';
 import { getT } from '@/lib/i18n/server';
 
@@ -13,5 +13,5 @@ export async function generateMetadata() {
 export default async function Page() {
   const session = await getSession().catch(() => null);
   if (!session) redirect('/login?next=/auctions/new');
-  return <CreateAuctionForm />;
+  return <AuctionWizard />;
 }

@@ -5,11 +5,10 @@ import {
   DEFAULT_SORT,
   PRICE_MIN,
   PRICE_MAX,
-  getFilterOptions,
   isFiltered,
   parseFilters,
-  searchListings,
 } from '@bikia/catalog/listings';
+import { getFilterOptions, searchListings } from '@/lib/listings/backend';
 import PriceRange from './filter-search/PriceRange';
 import FilterPanel from './filter-search/FilterPanel';
 import FilterToggle from './filter-search/FilterToggle';

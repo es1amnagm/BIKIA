@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import FlairButton from '@bikia/ui/FlairButton';
 import { DIRS } from '@bikia/i18n/config';
+import { publicAuction } from '@bikia/catalog/auctions';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { buildDemoAuction } from '@/lib/auctions/demo';
+import { writeDemoRecord } from '@/lib/demo/client';
 import {
   STEPS,
   STEP_COUNT,
@@ -26,7 +29,6 @@ import StepSchedule from './StepSchedule';
 import StepReview from './StepReview';
 
 const BODY = [StepMaterial, StepQuantity, StepPricing, StepSchedule, StepReview];
-const SAVE_MS = 700;
 
 const Arrow = () => (
   <svg className={s.arrow} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -40,7 +42,7 @@ const Check = () => (
   </svg>
 );
 
-export default function AuctionWizard() {
+export default function AuctionWizard({ creatorId }) {
   const { t, lang } = usePreferences();
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState(1);
@@ -52,13 +54,11 @@ export default function AuctionWizard() {
   const [sending, setSending] = useState(false);
   const topRef = useRef(null);
   const bodyRef = useRef(null);
-  const saveTimer = useRef(null);
   const formRef = useRef(form);
   formRef.current = form;
 
   useEffect(
     () => () => {
-      clearTimeout(saveTimer.current);
       formRef.current.images.forEach((image) => URL.revokeObjectURL(image.url));
     },
     [],
@@ -106,7 +106,7 @@ export default function AuctionWizard() {
   };
 
   const submit = () => {
-    if (sending) return undefined;
+    if (sending) return;
     const problem = validateAll(form);
     if (problem) {
       setFromReview(true);
@@ -117,15 +117,19 @@ export default function AuctionWizard() {
     }
     setSending(true);
     setBanner('');
-    const payload = buildAuctionPayload(form);
-    logAction('auctions.create', payload);
-    saveTimer.current = setTimeout(() => {
-      setSending(false);
+    try {
+      const payload = buildAuctionPayload(form);
+      const auction = buildDemoAuction(payload, { actorId: creatorId });
+      writeDemoRecord('auction', auction.id, auction);
+      logAction('auctions.create', { id: auction.id, title: auction.title });
       setDone(STEP_COUNT);
-      setSubmitted(payload);
+      setSubmitted(publicAuction(auction));
       scrollTop();
-    }, SAVE_MS);
-    return undefined;
+    } catch {
+      setBanner('auc.new.err.submit');
+    } finally {
+      setSending(false);
+    }
   };
 
   const reset = () => {
@@ -218,6 +222,7 @@ export default function AuctionWizard() {
             </dl>
             <div className={a.successActions}>
               <FlairButton type="button" className={s.primary} onClick={reset}>{t('auc.ok.again')}</FlairButton>
+              <Link href={`/auctions/${submitted.id}`} className={s.prev}>{t('auc.ok.view')}</Link>
               <Link href="/auctions" className={s.prev}>{t('auc.new.back')}</Link>
             </div>
           </section>

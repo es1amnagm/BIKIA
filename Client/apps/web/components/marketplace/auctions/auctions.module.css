@@ -57,6 +57,7 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
 /* end page */
 
 /* start toolbar */
@@ -114,6 +115,7 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
 /* end toolbar */
 
 /* start fields */
@@ -141,9 +143,18 @@
     font-size: 15px;
 }
 
-.field:hover { border-color: var(--field-line-hover); }
-.field:focus { outline: 0; border-color: var(--neon); }
-.field[aria-invalid="true"] { border-color: var(--err); }
+.field:hover {
+    border-color: var(--field-line-hover);
+}
+
+.field:focus {
+    outline: 0;
+    border-color: var(--neon);
+}
+
+.field[aria-invalid="true"] {
+    border-color: var(--err);
+}
 
 .selectWrap {
     position: relative;
@@ -179,6 +190,7 @@
     font-size: 13px;
     font-weight: 600;
 }
+
 /* end fields */
 
 /* start sections */
@@ -212,10 +224,12 @@
     padding: 0;
     list-style: none;
 }
+
 /* end sections */
 
 /* start card */
 .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -266,21 +280,21 @@
     backdrop-filter: blur(6px);
 }
 
-.live { background: #2f7d32; }
-.ending { background: #b4531d; }
-.upcoming { background: #2c5d8f; }
-.ended { background: rgba(8, 11, 8, .6); color: var(--mut); }
+.live {
+    background: #2f7d32;
+}
 
-.reserve {
-    position: absolute;
-    inset-block-start: 10px;
-    inset-inline-end: 10px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(180, 83, 29, .85);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 700;
+.ending {
+    background: #b4531d;
+}
+
+.upcoming {
+    background: #2c5d8f;
+}
+
+.ended {
+    background: rgba(8, 11, 8, .6);
+    color: var(--mut);
 }
 
 .body {
@@ -335,6 +349,16 @@
     font-size: 17px;
 }
 
+.price {
+    color: var(--neon);
+}
+
+.currency {
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 500;
+}
+
 .bidRow {
     display: flex;
     justify-content: space-between;
@@ -348,11 +372,40 @@
     padding: 8px 10px;
     border-radius: 10px;
     background: var(--field-bg-soft);
-    color: var(--ink);
-    font-size: 13px;
+    color: var(--neon-soft);
+    font-size: 16px;
     font-weight: 700;
     text-align: center;
 }
+
+.cardHit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 18px;
+}
+
+.cardHit:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: -2px;
+}
+
+.detailsLink {
+    position: relative;
+    z-index: 2;
+    align-self: flex-end;
+    margin-top: 2px;
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.detailsLink:hover {
+    text-decoration: underline;
+    color: var(--accent-text);
+    text-underline-offset: 3px;
+}
+
 /* end card */
 
 /* start skeleton */
@@ -387,6 +440,7 @@
     width: 100%;
     height: 34px;
 }
+
 /* end skeleton */
 
 /* start empty */
@@ -410,6 +464,7 @@
     color: var(--mut);
     line-height: 1.6;
 }
+
 /* end empty */
 
 /* start form */
@@ -438,7 +493,7 @@
     background: var(--card);
 }
 
-.form > .fGroup:first-child,
+.form>.fGroup:first-child,
 .details,
 .formActions {
     grid-column: 1 / -1;
@@ -500,6 +555,7 @@
     color: var(--mut);
     line-height: 1.6;
 }
+
 /* end form */
 
 /* start focus */
@@ -507,10 +563,13 @@
 .back:focus-visible,
 .clear:focus-visible,
 .cancel:focus-visible,
+.cardHit:focus-visible,
+.detailsLink:focus-visible,
 .field:focus-visible {
     outline: 2px solid var(--neon);
     outline-offset: 3px;
 }
+
 /* end focus */
 
 /* start responsive */
@@ -525,4 +584,5 @@
         --btn-padding: 0 18px;
     }
 }
+
 /* end responsive */

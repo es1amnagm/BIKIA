@@ -7,7 +7,7 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import FlairButton from '@bikia/ui/FlairButton';
 import s from './LoginGate.module.css';
 
-const BODY_KEY = { favorite: 'auth.gate.favorite', create: 'auth.gate.create', buy: 'auth.gate.buy', inspect: 'auth.gate.inspect', generic: 'auth.gate.generic' };
+const BODY_KEY = { favorite: 'auth.gate.favorite', create: 'auth.gate.create', buy: 'auth.gate.buy', inspect: 'auth.gate.inspect', bid: 'auth.gate.bid', generic: 'auth.gate.generic' };
 const CLOSE_MS = 200;
 
 const Ctx = createContext(null);

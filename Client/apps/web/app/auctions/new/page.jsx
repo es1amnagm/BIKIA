@@ -13,5 +13,5 @@ export async function generateMetadata() {
 export default async function Page() {
   const session = await getSession().catch(() => null);
   if (!session) redirect('/login?next=/auctions/new');
-  return <AuctionWizard />;
+  return <AuctionWizard creatorId={session.sub} />;
 }

@@ -1,0 +1,115 @@
+import Link from 'next/link';
+import {
+  auctionOutcome,
+  isActive,
+  nextBid,
+  publicAuction,
+  rankAuctionParticipants,
+} from '@bikia/catalog/auctions';
+import AuctionBidAction from './AuctionBidAction';
+import AuctionInspectionAction from './AuctionInspectionAction';
+import AuctionSellerChoices from './AuctionSellerChoices';
+import AuctionSettlementAction from './AuctionSettlementAction';
+import AuctionCountdown from '../AuctionCountdown';
+import sharedStyles from '../auctions.module.css';
+import styles from './AuctionDetails.module.css';
+
+const CONDITIONS = ['new', 'used', 'scrap'];
+
+function formatDateTime(lang, value) {
+  return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+}
+
+export default function AuctionDetails({
+  auction,
+  state,
+  lang,
+  t,
+  viewerDeposit,
+  viewerSettlement,
+  viewerInspection,
+  sellerDecision,
+  canChooseSellerAction,
+  sellerAuction,
+}) {
+  const money = (value) => Number(value).toLocaleString(lang);
+  const ranking = rankAuctionParticipants(auction);
+  const active = isActive(state);
+  const outcome = auctionOutcome(auction);
+  const visibleAuction = publicAuction(auction);
+  const condition = CONDITIONS.includes(auction.condition) ? t(`listings.cond.${auction.condition}`) : auction.condition;
+  const startsOn = formatDateTime(lang, auction.startAt);
+  const endsOn = formatDateTime(lang, auction.endAt);
+  const facts = [
+    [t('auc.details.type'), t('auc.details.typeValue')],
+    [t('auc.details.seller'), auction.sellerCompany],
+    [t('auc.details.lot'), t('auc.details.lotValue')],
+    [t('listings.filter.condition'), condition],
+    [t('auc.details.startsAt'), startsOn],
+    [t('auc.details.endsAt'), endsOn],
+    [t('auc.startingPrice'), `${money(auction.startingPrice)} ${t('auc.unit.egp')}`],
+    [t('auc.details.increment'), `${money(auction.increment)} ${t('auc.unit.egp')}`],
+  ];
+  const soldAmount = auction.settlement?.soldAmount ?? auction.currentBid;
+  const soldLabel = auction.settlement?.status === 'second-offer-accepted'
+    ? 'auc.outcome.soldFallback'
+    : 'auc.outcome.sold';
+  const outcomeLabel = outcome === 'sold'
+    ? `${t(soldLabel)} ${money(soldAmount)} ${t('auc.unit.egp')}`
+    : outcome === 'awaiting-payment'
+      ? t('auc.settlement.awaiting')
+      : outcome === 'second-offer'
+        ? t('auc.settlement.secondOffer')
+        : t('auc.outcome.unsold');
+  const outcomeClass = outcome === 'sold'
+    ? styles.outcomeSold
+    : outcome === 'awaiting-payment' || outcome === 'second-offer'
+      ? styles.outcomePending
+      : styles.outcomeUnsold;
+
+  return (
+    <main className={sharedStyles.page}>
+      <Link href="/auctions" className={styles.detailsBack}>← {t('auctions.title')}</Link>
+      <article className={styles.detailCard}>
+        <div className={styles.detailMedia}>
+          {auction.image ? <img src={auction.image} alt={auction.title} /> : <span className={sharedStyles.noImage}>{t('auc.noImage')}</span>}
+          <span className={`${sharedStyles.badge} ${sharedStyles[state]}`}>{t(`auc.state.${state}`)}</span>
+        </div>
+
+        <div className={styles.detailBody}>
+          <span className={sharedStyles.cat}>{auction.category}</span>
+          <h1 className={sharedStyles.title}>{auction.title}</h1>
+          <p className={styles.detailMeta}>{auction.location} · {auction.quantity} {auction.unit}</p>
+          <div className={styles.detailPrice}>
+            <span>{t('auc.currentBid')}</span>
+            <strong>{money(auction.currentBid)} {t('auc.unit.egp')}</strong>
+            <div className={styles.bidSummary}>
+              <small>{t('auc.details.companies')}: {ranking.length}</small>
+              {active && <small>{t('auc.minBid')}: {money(nextBid(auction))} {t('auc.unit.egp')}</small>}
+            </div>
+          </div>
+          <AuctionCountdown auction={visibleAuction} state={state} endsOn={endsOn} />
+          <dl className={styles.detailFacts}>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          {auction.description && <section className={styles.detailSection}><h2>{t('auc.details.description')}</h2><p>{auction.description}</p></section>}
+          {auction.quantityNotes && <section className={styles.detailSection}><h2>{t('auc.details.notes')}</h2><p>{auction.quantityNotes}</p></section>}
+          {(state === 'upcoming' || active) && <div className={styles.inspectAction}><AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} /></div>}
+          {active && (
+            <div className={styles.bidAction}>
+              <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} />
+            </div>
+          )}
+          {viewerSettlement && <AuctionSettlementAction auction={visibleAuction} viewer={viewerSettlement} />}
+        </div>
+      </article>
+
+      {outcome !== 'open' && (
+        <div className={`${styles.outcome} ${outcomeClass}`}>
+          <strong>{outcomeLabel}</strong>
+        </div>
+      )}
+      {(canChooseSellerAction || sellerDecision) && (
+        <AuctionSellerChoices auction={sellerAuction} decision={sellerDecision} canChoose={canChooseSellerAction} />
+      )}
+    </main>
+  );
+}

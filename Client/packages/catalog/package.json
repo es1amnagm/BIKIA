@@ -5,6 +5,7 @@
     "type": "module",
     "exports": {
         "./auctions": "./auctions.js",
+        "./inspections": "./inspections.js",
         "./listings": "./listings.js",
         "./orders": "./orders.js"
     }

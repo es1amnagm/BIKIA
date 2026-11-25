@@ -38,7 +38,14 @@ export default function RequestList({ requests, view }) {
     setBusyId(request.id);
     setFailure({ id: '', code: '' });
     try {
-      const response = await fetch(`/api/purchase-requests/${request.id}/${action}`, { method: 'POST' });
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          requestId: request.id,
+        }),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         setFailure({ id: request.id, code: payload.code ?? 'unavailableService' });

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { getLang, getT } from '@/lib/i18n/server';
-import { AUCTION_SORTS, DEFAULT_AUCTION_SORT } from '@bikia/catalog/auctions';
-import { getAuctionCategories } from '@/lib/auctions/mock';
+import { AUCTION_SORTS, DEFAULT_AUCTION_SORT, auctionCategories } from '@bikia/catalog/auctions';
+import { listAuctions } from '@/lib/auctions/backend';
 import FlairButton from '@bikia/ui/FlairButton';
 import NavForm from '../shared/NavForm';
 import CreateAuctionButton from './CreateAuctionButton';
@@ -16,7 +16,7 @@ const SORT_KEY = { ending: 'auc.sort.ending', newest: 'auc.sort.newest', 'price-
 export default async function AuctionsPage({ filters }) {
   const t = await getT();
   const lang = await getLang();
-  const categories = getAuctionCategories();
+  const categories = auctionCategories(await listAuctions());
   const filtered = Boolean(filters.state || filters.category || filters.sort !== DEFAULT_AUCTION_SORT);
 
   return (

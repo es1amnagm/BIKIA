@@ -8,86 +8,88 @@ import styles from './filter.module.css';
 export default function FilterPanel({ t, f, options, ceiling }) {
   return (
     <aside className={styles.sidebar} aria-label={t('listings.filters')}>
-      <div className={styles.sidePanel}>
-        <div className={styles.panelHeading}>
-          <h2 className={styles.filtersTitle}>{t('listings.filters')}</h2>
-          <FilterClose label={t('listings.closeFilters')} />
-        </div>
-        <NavForm className={styles.filters} action="/listings" logName="listings.filters" key={JSON.stringify(f)}>
-          {f.q && <input type="hidden" name="q" value={f.q} />}
-
-          <div className={styles.fGroup}>
-            <label className={styles.fLabel} htmlFor="f-category">{t('listings.category')}</label>
-            <div className={styles.selectWrap}>
-              <select id="f-category" name="category" className={styles.field} defaultValue={f.category}>
-                <option value="">{t('listings.cat.all')}</option>
-                {options.categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.parentCategoryId ? `— ${c.name}` : c.name}
-                  </option>
-                ))}
-              </select>
-              <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
-            </div>
+      <div className={styles.filterCollapse}>
+        <div className={styles.sidePanel}>
+          <div className={styles.panelHeading}>
+            <h2 className={styles.filtersTitle}>{t('listings.filters')}</h2>
+            <FilterClose label={t('listings.closeFilters')} />
           </div>
+          <NavForm className={styles.filters} action="/listings" logName="listings.filters" key={JSON.stringify(f)}>
+            {f.q && <input type="hidden" name="q" value={f.q} />}
 
-          <fieldset className={styles.fGroup}>
-            <legend className={styles.fLabel}>{t('listings.filter.type')}</legend>
-            <div className={`${styles.radioRow} ${styles.radioRowInline}`}>
-              <label>
-                <input type="radio" name="type" value="" defaultChecked={f.type === ''} />
-                {t('listings.filter.any')}
-              </label>
-              {LISTING_TYPES.map((type) => (
-                <label key={type}>
-                  <input type="radio" name="type" value={type} defaultChecked={f.type === type} />
-                  {t(`listings.type.${type}`)}
+            <div className={styles.fGroup}>
+              <label className={styles.fLabel} htmlFor="f-category">{t('listings.category')}</label>
+              <div className={styles.selectWrap}>
+                <select id="f-category" name="category" className={styles.field} defaultValue={f.category}>
+                  <option value="">{t('listings.cat.all')}</option>
+                  {options.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.parentCategoryId ? `— ${c.name}` : c.name}
+                    </option>
+                  ))}
+                </select>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </div>
+            </div>
+
+            <fieldset className={styles.fGroup}>
+              <legend className={styles.fLabel}>{t('listings.filter.type')}</legend>
+              <div className={`${styles.radioRow} ${styles.radioRowInline}`}>
+                <label>
+                  <input type="radio" name="type" value="" defaultChecked={f.type === ''} />
+                  {t('listings.filter.any')}
                 </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.fGroup}>
-            <legend className={styles.fLabel}>{t('listings.filter.price')}</legend>
-            <PriceRange key={`${f.minPrice}-${f.maxPrice}`} min={f.minPrice} max={Math.min(f.maxPrice, ceiling)} ceiling={ceiling} step={PRICE_STEP} minLabel={t('listings.filter.minPrice')} maxLabel={t('listings.filter.maxPrice')} />
-          </fieldset>
-
-          <div className={styles.fGroup}>
-            <label className={styles.fLabel} htmlFor="f-condition">{t('listings.filter.condition')}</label>
-            <div className={styles.selectWrap}>
-              <select id="f-condition" name="condition" className={styles.field} defaultValue={f.condition}>
-                <option value="">{t('listings.filter.any')}</option>
-                {options.conditions.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                {LISTING_TYPES.map((type) => (
+                  <label key={type}>
+                    <input type="radio" name="type" value={type} defaultChecked={f.type === type} />
+                    {t(`listings.type.${type}`)}
+                  </label>
                 ))}
-              </select>
-              <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </div>
+            </fieldset>
+
+            <fieldset className={styles.fGroup}>
+              <legend className={styles.fLabel}>{t('listings.filter.price')}</legend>
+              <PriceRange key={`${f.minPrice}-${f.maxPrice}`} min={f.minPrice} max={Math.min(f.maxPrice, ceiling)} ceiling={ceiling} step={PRICE_STEP} minLabel={t('listings.filter.minPrice')} maxLabel={t('listings.filter.maxPrice')} />
+            </fieldset>
+
+            <div className={styles.fGroup}>
+              <label className={styles.fLabel} htmlFor="f-condition">{t('listings.filter.condition')}</label>
+              <div className={styles.selectWrap}>
+                <select id="f-condition" name="condition" className={styles.field} defaultValue={f.condition}>
+                  <option value="">{t('listings.filter.any')}</option>
+                  {options.conditions.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </div>
             </div>
-          </div>
 
-          <fieldset className={styles.fGroup}>
-            <legend className={styles.fLabel}>{t('listings.filter.location')}</legend>
-            <input className={styles.field} type="text" name="country" defaultValue={f.country} maxLength={60} placeholder={t('listings.filter.countryPh')} aria-label={t('listings.filter.country')} />
-            <input className={styles.field} type="text" name="city" defaultValue={f.city} maxLength={60} placeholder={t('listings.filter.cityPh')} aria-label={t('listings.filter.city')} />
-          </fieldset>
+            <fieldset className={styles.fGroup}>
+              <legend className={styles.fLabel}>{t('listings.filter.location')}</legend>
+              <input className={styles.field} type="text" name="country" defaultValue={f.country} maxLength={60} placeholder={t('listings.filter.countryPh')} aria-label={t('listings.filter.country')} />
+              <input className={styles.field} type="text" name="city" defaultValue={f.city} maxLength={60} placeholder={t('listings.filter.cityPh')} aria-label={t('listings.filter.city')} />
+            </fieldset>
 
-          <div className={styles.fGroup}>
-            <label className={styles.fLabel} htmlFor="f-sort">{t('listings.filter.sort')}</label>
-            <div className={styles.selectWrap}>
-              <select id="f-sort" name="sort" className={styles.field} defaultValue={f.sort}>
-                {SORTS.map((s) => (
-                  <option key={s} value={s}>{t(`listings.sort.${s}`)}</option>
-                ))}
-              </select>
-              <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            <div className={styles.fGroup}>
+              <label className={styles.fLabel} htmlFor="f-sort">{t('listings.filter.sort')}</label>
+              <div className={styles.selectWrap}>
+                <select id="f-sort" name="sort" className={styles.field} defaultValue={f.sort}>
+                  {SORTS.map((s) => (
+                    <option key={s} value={s}>{t(`listings.sort.${s}`)}</option>
+                  ))}
+                </select>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </div>
             </div>
-          </div>
 
-          <div className={styles.fActions}>
-            <button type="submit" className={styles.apply}>{t('listings.filter.apply')}</button>
-            <Link href="/listings" className={styles.reset}>{t('listings.filter.clear')}</Link>
-          </div>
-        </NavForm>
+            <div className={styles.fActions}>
+              <button type="submit" className={styles.apply}>{t('listings.filter.apply')}</button>
+              <Link href="/listings" className={styles.reset}>{t('listings.filter.clear')}</Link>
+            </div>
+          </NavForm>
+        </div>
       </div>
     </aside>
   );

@@ -3,7 +3,7 @@ import path from 'node:path';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth/server/guard';
-import { getFilterOptions, searchListings } from '@bikia/catalog/listings';
+import { getFilterOptions, searchListings } from '@/lib/listings/backend';
 import { STATS, STATS_ARE_DEMO } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
 import CountUp from './CountUp';

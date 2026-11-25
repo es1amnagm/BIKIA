@@ -41,7 +41,14 @@ export default function PayPanel({ request }) {
     setBusy(true);
     setError('');
     try {
-      const response = await fetch(`/api/purchase-requests/${request.id}/pay`, { method: 'POST' });
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'pay',
+          requestId: request.id,
+        }),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         setError(payload.code ?? 'unavailableService');

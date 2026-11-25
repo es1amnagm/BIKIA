@@ -17,6 +17,7 @@
     max-width: none;
     margin-inline: 0;
     padding-inline-start: 0;
+    transition: padding-inline-start .32s ease;
 }
 
 /* with the filters closed the flush edge would leave the content glued to the
@@ -53,11 +54,12 @@
         "side head"
         "side results";
     gap: 0 clamp(20px, 3vw, 40px);
+    transition: grid-template-columns .32s ease, gap .32s ease;
 }
 
 .layout:has(:global(#filters-toggle:not(:checked))) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "side" "results";
+    grid-template-columns: 0px minmax(0, 1fr);
+    gap: 0 0px;
 }
 
 .layout:has(:global(#filters-toggle:not(:checked))) .grid {
@@ -215,95 +217,6 @@
 
 .ratingCount {
     color: var(--mut);
-}
-
-.detailsBack {
-    display: inline-block;
-    margin-bottom: 20px;
-    color: var(--accent-text);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.detailCard {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
-    gap: clamp(24px, 4vw, 48px);
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: clamp(20px, 4vw, 40px);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    background: var(--card);
-}
-
-.detailMedia {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 12px;
-}
-
-.detailMedia img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 16px;
-    background: var(--field-bg-soft);
-}
-
-.detailBody {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    min-width: 0;
-}
-
-.detailBody h1 {
-    font-size: clamp(28px, 4vw, 44px);
-}
-
-.detailSection {
-    width: 100%;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-}
-
-.detailSection h2 {
-    margin: 0 0 8px;
-    font-size: 17px;
-}
-
-.detailSection p {
-    margin: 0;
-    color: var(--mut);
-    line-height: 1.65;
-    white-space: pre-wrap;
-}
-
-.detailFacts {
-    display: grid;
-    width: 100%;
-    margin: 0;
-}
-
-.detailFacts div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
-}
-
-.detailFacts dt {
-    color: var(--mut);
-}
-
-.detailFacts dd {
-    margin: 0;
-    text-align: end;
 }
 
 .cardCat {
@@ -521,6 +434,11 @@
             "results";
     }
 
+    .layout:has(:global(#filters-toggle:not(:checked))) {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
     .layout:has(:global(#filters-toggle:not(:checked))) .grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -537,127 +455,17 @@
     .layout:has(:global(#filters-toggle:not(:checked))) .grid {
         grid-template-columns: 1fr;
     }
-
-    .detailCard {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* end mobile */
 /* end responsive */
 
-/* start actions */
-.actionRow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    width: 100%;
+/* start reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .pageFlush,
+    .layout {
+        transition: none;
+    }
 }
+/* end reduced motion */
 
-.inspectBtn,
-.buyBtn {
-    --btn-radius: 999px;
-    --btn-padding: 0 24px;
-    --btn-font: 15px;
-    --btn-weight: 800;
-    --btn-line: var(--neon);
-    --btn-ink: var(--ink);
-    --btn-bg: transparent;
-    height: 48px;
-}
-
-/* end actions */
-
-/* start overlays */
-.overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    background: rgba(0, 0, 0, .72);
-    backdrop-filter: blur(4px);
-}
-
-.detailVideo {
-    display: block;
-    width: 100%;
-    border-radius: 16px;
-    background: var(--field-bg-soft);
-}
-
-.buyPanel {
-    display: grid;
-    gap: 14px;
-    width: min(440px, 100%);
-    padding: 26px;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: var(--card);
-}
-
-.buyPanel h2 {
-    margin: 0;
-    font-size: 22px;
-}
-
-.buyItem {
-    margin: 0;
-    color: var(--mut);
-}
-
-.buyField {
-    display: grid;
-    gap: 8px;
-    color: var(--mut);
-    font-size: 14px;
-}
-
-.buyField input,
-.buyField textarea {
-    padding: 0 14px;
-    border: 1px solid var(--field-line);
-    border-radius: 12px;
-    background: var(--field-bg-soft);
-    color: var(--ink);
-    font: inherit;
-}
-
-.buyField input {
-    height: 46px;
-}
-
-.buyField textarea {
-    min-height: 84px;
-    padding: 12px 14px;
-    resize: vertical;
-}
-
-.buyError {
-    margin: 0;
-    color: #ff6b6b;
-    font-size: 14px;
-}
-
-.buyTotal {
-    margin: 0;
-}
-
-.buyTotal b {
-    color: var(--neon);
-}
-
-.buyDone {
-    margin: 0;
-    color: var(--mut);
-    line-height: 1.6;
-}
-
-.buyActions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-/* end overlays */

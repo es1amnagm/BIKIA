@@ -1,4 +1,4 @@
-import { getListingById } from '@bikia/catalog/listings';
+import { getListingById } from '@/lib/listings/backend';
 import {
   PAYMENT_WINDOW_MS,
   REQUEST_STATUS,

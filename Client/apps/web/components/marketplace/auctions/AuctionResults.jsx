@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { auctionState, filterAuctions, isActive } from '@bikia/catalog/auctions';
-import { fetchAuctions } from '@/lib/auctions/mock';
+import { listAuctions } from '@/lib/auctions/backend';
 import AuctionCard from './AuctionCard';
 import styles from './auctions.module.css';
 
@@ -12,7 +12,7 @@ const SECTIONS = [
 
 export default async function AuctionResults({ filters, t, lang, filtered }) {
   const now = Date.now();
-  const all = await fetchAuctions(now);
+  const all = await listAuctions(now);
   const visible = filterAuctions(all, filters, now);
   const endsOn = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 

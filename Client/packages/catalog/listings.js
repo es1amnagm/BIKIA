@@ -7,7 +7,8 @@ export const PRICE_MIN = 0;
 export const PRICE_MAX = 500000;
 export const PRICE_STEP = 100;
 
-const API = process.env.LISTINGS_API_URL || 'http://127.0.0.1:4000/api/listings';
+const BACKEND = (process.env.BACKEND_API_URL || 'http://127.0.0.1:3000/api').replace(/\/+$/, '');
+const API = `${BACKEND}/listings`;
 const EMPTY_OPTIONS = { categories: [], conditions: [], priceMax: 0 };
 
 const text = (value, max) => {

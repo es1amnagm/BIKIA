@@ -4,6 +4,13 @@ import { confirmPasswordReset } from '@/lib/auth/server/account-backend';
 import { clientIp, rateLimit } from '@/lib/auth/server/rate-limit';
 import { fieldErrors, GENERIC_ERROR, readJson, tooMany } from '@/lib/auth/server/http';
 
+export function GET(req) {
+  const token = new URL(req.url).searchParams.get('token') ?? '';
+  const target = new URL('/reset-password', req.url);
+  if (token) target.searchParams.set('token', token);
+  return NextResponse.redirect(target, 303);
+}
+
 export async function POST(req) {
   try {
     const ip = rateLimit(`reset:ip:${clientIp(req)}`, 10, 15 * 60_000);

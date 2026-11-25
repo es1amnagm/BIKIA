@@ -82,7 +82,7 @@ export const registerSchema = z.object({
   companyPhone: phone('a company phone number'),
   country: requiredText('country', 60),
   city: requiredText('city', 60),
-  street: z.string().trim().max(160, 'That street is too long.').optional().default(''),
+  street: requiredText('street', 160),
   description: z.string().trim().max(1000, 'That description is too long.').optional().default(''),
 }).refine(matching, mismatch);
 

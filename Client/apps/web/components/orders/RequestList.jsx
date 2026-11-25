@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import FlairButton from '@bikia/ui/FlairButton';
+import { ORDER_CAPABILITIES } from '@/lib/orders/capabilities';
 import { countdownText, formatDateTime, money } from './format';
 import styles from './orders.module.css';
 
@@ -38,7 +39,7 @@ export default function RequestList({ requests, view }) {
     setBusyId(request.id);
     setFailure({ id: '', code: '' });
     try {
-      const response = await fetch(`/api/purchase-requests/${request.id}/${action}`, { method: 'POST' });
+      const response = await fetch(`/api/purchase-requests/${request.id}/${action}`, { method: 'PATCH' });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         setFailure({ id: request.id, code: payload.code ?? 'unavailableService' });
@@ -76,11 +77,16 @@ export default function RequestList({ requests, view }) {
             </dl>
             {request.noteToSeller && <p className={styles.note}><b>{t('orders.note')}:</b> {request.noteToSeller}</p>}
             {accepted && <p className={styles.countdown}>{t('orders.expiresIn')}: <b>{countdownText(remaining)}</b></p>}
-            {view === 'buyer' && accepted && <div className={styles.actions}><FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>{t('orders.pay')}</FlairButton></div>}
+            {ORDER_CAPABILITIES.pay && view === 'buyer' && accepted && <div className={styles.actions}><FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>{t('orders.pay')}</FlairButton></div>}
             {view === 'seller' && request.status === 'pending' && (
               <div className={styles.actions}>
-                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'accept')}>{t('orders.accept')}</FlairButton>
-                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'reject')}>{t('orders.reject')}</FlairButton>
+                {ORDER_CAPABILITIES.approve && <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'approve')}>{t('orders.accept')}</FlairButton>}
+                {ORDER_CAPABILITIES.reject && <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'reject')}>{t('orders.reject')}</FlairButton>}
+              </div>
+            )}
+            {ORDER_CAPABILITIES.cancel && view === 'buyer' && request.status === 'pending' && (
+              <div className={styles.actions}>
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'cancel')}>{t('orders.cancel')}</FlairButton>
               </div>
             )}
             {failure.id === request.id && <p className={styles.error}>{t(`orders.err.${failure.code}`)}</p>}

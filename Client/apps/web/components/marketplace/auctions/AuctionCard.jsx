@@ -52,7 +52,6 @@ export default function AuctionCard({ auction, state, endsOn }) {
           <b>{money(auction.currentBid)} {t('auc.unit.egp')}</b>
         </div>
 
-
         <div className={styles.bidRow}>
           <span>{auction.bids} {t('auc.bids')}</span>
           <span>{t('auc.minBid')}: {money(nextBid(auction))}</span>

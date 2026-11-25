@@ -3,14 +3,6 @@ import { forgotSchema } from '@/lib/auth/auth-schema';
 import { requestPasswordReset } from '@/lib/auth/server/account-backend';
 import { clientIp, rateLimit } from '@/lib/auth/server/rate-limit';
 import { fieldErrors, GENERIC_ERROR, readJson, tooMany } from '@/lib/auth/server/http';
-import { endpointConfigIssue } from '@/lib/auth/server/config';
-
-function resetUrlBase(req) {
-  const configured = process.env.AUTH_APP_URL?.trim().replace(/\/+$/, '');
-  if (configured) return `${configured}/reset-password`;
-  if (process.env.NODE_ENV !== 'production') return `${new URL(req.url).origin}/reset-password`;
-  return null;
-}
 
 export async function POST(req) {
   try {
@@ -24,13 +16,7 @@ export async function POST(req) {
     const em = rateLimit(`forgot:email:${parsed.data.email.toLowerCase()}`, 3, 60 * 60_000);
     if (!em.ok) return NextResponse.json({ ok: true });
 
-    const base = resetUrlBase(req);
-    if (!base) {
-      const c = endpointConfigIssue('Password reset', 'AUTH_APP_URL');
-      return NextResponse.json({ error: c.error }, { status: c.status });
-    }
-
-    const r = await requestPasswordReset(parsed.data.email, base);
+    const r = await requestPasswordReset(parsed.data.email);
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
     return NextResponse.json({ ok: true });
   } catch {

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import FlairButton from '@bikia/ui/FlairButton';
 import { countdownText, formatDateTime, money } from './format';
 import styles from './orders.module.css';
 
@@ -18,8 +17,6 @@ const MESSAGES = {
 export default function PayPanel({ request }) {
   const { t, lang } = usePreferences();
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const lastRefresh = useRef(0);
   const accepted = request.status === 'accepted' && Boolean(request.deadline);
@@ -37,24 +34,6 @@ export default function PayPanel({ request }) {
     router.refresh();
   }, [accepted, now, request.deadline, router]);
 
-  const pay = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const response = await fetch(`/api/purchase-requests/${request.id}/pay`, { method: 'POST' });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(payload.code ?? 'unavailableService');
-        return;
-      }
-      router.refresh();
-    } catch {
-      setError('unavailableService');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <article className={styles.payCard}>
       <h2>{request.listingTitle}</h2>
@@ -66,9 +45,7 @@ export default function PayPanel({ request }) {
       </dl>
       {request.noteToSeller && <p className={styles.note}><b>{t('orders.note')}:</b> {request.noteToSeller}</p>}
       {accepted && <p className={styles.countdown}>{t('orders.expiresIn')}: <b>{countdownText(request.deadline - now)}</b></p>}
-      {accepted && <div className={styles.actions}><FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={pay}>{t('orders.pay')}</FlairButton></div>}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
-      {error && <p className={styles.error}>{t(`orders.err.${error}`)}</p>}
     </article>
   );
 }

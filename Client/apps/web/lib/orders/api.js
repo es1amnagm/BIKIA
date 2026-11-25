@@ -1,27 +1,32 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/auth/server/guard';
+import { backendConfigIssue } from '@/lib/auth/server/config';
+import { callAuthed, withRefreshed } from '@/lib/backend/tokens';
 
 const MESSAGES = {
   auth: 'Sign in required.',
   notFound: 'That purchase request was not found.',
-  unavailable: 'That quantity is no longer available.',
-  belowMinimum: 'The quantity is below the minimum order.',
+  invalid: 'The request could not be submitted. Check the details and try again.',
   invalidState: 'This request can no longer be changed.',
   notAllowed: 'You cannot perform this action.',
-  expired: 'The payment window has ended.',
   unavailableService: 'Purchase requests are unavailable right now.',
 };
 
-export async function currentSubject() {
-  const session = await getSession().catch(() => null);
-  return session?.sub ?? null;
-}
+const CODE_BY_STATUS = { 400: 'invalid', 401: 'auth', 403: 'notAllowed', 404: 'notFound', 409: 'invalidState', 422: 'invalid' };
 
-export function unauthorized() {
-  return NextResponse.json({ error: MESSAGES.auth, code: 'auth' }, { status: 401 });
-}
+const reply = (status, code, refreshed) => withRefreshed(
+  NextResponse.json({ error: MESSAGES[code] ?? MESSAGES.unavailableService, code }, { status }),
+  refreshed,
+);
 
-export function failure(result) {
-  const code = result.code === 'unavailable' && result.status === 502 ? 'unavailableService' : result.code;
-  return NextResponse.json({ error: MESSAGES[code] ?? MESSAGES.unavailableService, code }, { status: result.status });
+export async function proxyPurchaseRequest(request, path, options) {
+  if (backendConfigIssue('Purchase requests')) return reply(501, 'unavailableService');
+  const { unauthenticated, result, refreshed } = await callAuthed(request, path, options);
+  if (unauthenticated) return reply(401, 'auth');
+  if (!result) return reply(502, 'unavailableService', refreshed);
+  if (result.status >= 200 && result.status < 300) {
+    const done = NextResponse.json({ data: result.data.data ?? result.data }, { status: result.status });
+    return withRefreshed(done, refreshed);
+  }
+  const code = CODE_BY_STATUS[result.status] ?? 'unavailableService';
+  return reply(CODE_BY_STATUS[result.status] ? result.status : 502, code, refreshed);
 }

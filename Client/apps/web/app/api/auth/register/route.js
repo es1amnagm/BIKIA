@@ -28,7 +28,7 @@ export async function POST(req) {
       const fields = r.fields && Object.keys(r.fields).length ? { fields: r.fields } : {};
       return NextResponse.json({ error: r.error, ...fields }, { status: r.status });
     }
-    return NextResponse.json({ ok: true, next: 'verify' }, { status: 201 });
+    return NextResponse.json({ ok: true, next: r.kind === 'verify' ? 'verify' : 'login' }, { status: 201 });
   } catch {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
   }

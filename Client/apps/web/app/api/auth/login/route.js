@@ -19,6 +19,6 @@ export async function POST(req) {
   const res = NextResponse.json({ ok: true });
   const token = createSessionToken(r.subject, parsed.data.remember);
   res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(parsed.data.remember));
-  applyTokens(res, r.tokens, parsed.data.remember);
+  if (r.tokens) applyTokens(res, r.tokens, parsed.data.remember);
   return res;
 }

@@ -3,11 +3,13 @@ import { createSessionToken, sessionCookieOptions, SESSION_COOKIE } from '@/lib/
 import { sessionConfigIssue } from '@/lib/auth/server/config';
 import { callBackend } from '@/lib/backend/client';
 import { applyTokens } from '@/lib/backend/tokens';
+import { isDemoMode } from '@/lib/demo/mode';
 
 export async function GET(req) {
   const token = new URL(req.url).searchParams.get('token');
   const toLogin = () => NextResponse.redirect(new URL('/login', req.url), 303);
   if (!token || sessionConfigIssue()) return toLogin();
+  if (isDemoMode()) return toLogin();
 
   const verified = await callBackend('/auth/verify-email', { query: { token } });
   const { accessToken, refreshToken } = verified?.data ?? {};

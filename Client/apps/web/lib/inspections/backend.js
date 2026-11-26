@@ -37,7 +37,7 @@ export async function requestInspection({ listingId, auctionId, actorId, now = D
   if (auctionId) {
     const auction = await getAuction(auctionId).catch(() => null);
     if (!auction) return fail(404, 'notFound');
-    if (!['upcoming', 'live'].includes(auctionState(auction))) return fail(409, 'invalidState');
+    if (!['upcoming', 'live', 'ending'].includes(auctionState(auction))) return fail(409, 'invalidState');
     target = { auctionId: String(auction.id) };
     sellerId = auction.creatorId;
   } else {

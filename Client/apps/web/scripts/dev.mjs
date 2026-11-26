@@ -18,7 +18,7 @@ const args = process.argv.slice(2);
 const hasPort = args.some((arg) => arg === '-p' || arg === '--port' || arg.startsWith('--port='));
 const portArgs = hasPort ? [] : ['-p', process.env.PORT || DEFAULT_PORT];
 
-console.log('[dev] Expecting the Bikia backend API at BACKEND_API_URL (default http://localhost:3000/api).');
+console.log('[dev] DEMO_MODE=true uses local data and accounts; DEMO_MODE=false uses BACKEND_API_URL.');
 
 const child = spawn(process.execPath, [nextBin, 'dev', ...portArgs, ...args], { stdio: 'inherit' });
 

@@ -1,5 +1,12 @@
 import { backendMessage, callBackend } from '../../backend/client';
+import { isDemoMode } from '@/lib/demo/mode';
 import { backendConfigIssue, backendDownIssue } from './config';
+import {
+  confirmDemoPasswordReset,
+  loginDemoAccount,
+  registerDemoAccount,
+  requestDemoPasswordReset,
+} from './demo-accounts';
 
 const notConfigured = (what) => {
   const found = backendConfigIssue(what);
@@ -34,6 +41,7 @@ function registerFieldErrors(data) {
 }
 
 export async function loginAccount({ email, password }) {
+  if (isDemoMode()) return loginDemoAccount({ email, password });
   const missing = notConfigured('Sign-in');
   if (missing) return missing;
   const response = await callBackend('/auth/login', { method: 'POST', json: { email, password } });
@@ -57,6 +65,7 @@ export async function loginAccount({ email, password }) {
 }
 
 export async function registerAccount(data) {
+  if (isDemoMode()) return registerDemoAccount(data);
   const missing = notConfigured('Account creation');
   if (missing) return missing;
   const payload = {
@@ -91,6 +100,7 @@ export async function registerAccount(data) {
 }
 
 export async function requestPasswordReset(email) {
+  if (isDemoMode()) return requestDemoPasswordReset(email);
   const missing = notConfigured('Password reset');
   if (missing) return missing;
   const response = await callBackend('/auth/forget-password', { method: 'POST', json: { email } });
@@ -102,6 +112,7 @@ export async function requestPasswordReset(email) {
 }
 
 export async function confirmPasswordReset(token, password) {
+  if (isDemoMode()) return confirmDemoPasswordReset(token, password);
   const missing = notConfigured('Password reset');
   if (missing) return missing;
   const response = await callBackend('/auth/reset-password', {

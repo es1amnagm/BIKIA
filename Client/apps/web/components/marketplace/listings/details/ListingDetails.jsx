@@ -7,6 +7,15 @@ const SHIPPING_PARTIES = ['seller', 'buyer', 'platform'];
 const QUANTITY_MODES = ['fixed', 'dynamic'];
 const CONDITIONS = ['new', 'used', 'scrap'];
 
+function Arrow({ direction }) {
+  const path = direction === 'previous' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6';
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
 function yesNoLabel(t, value) {
   if (value === true || value === 'yes') return t('listings.new.yes');
   if (value === false || value === 'no') return t('listings.new.no');
@@ -38,6 +47,11 @@ export default function ListingDetails({ listing, t, viewerInspection }) {
   const rating = Math.max(0, Math.min(5, Math.round(listing.rating || 0)));
   const details = buildDetails(t, listing);
   const videos = Array.isArray(listing.videos) ? listing.videos.filter((video) => typeof video === 'string') : [];
+  const galleryImages = Array.isArray(listing.images)
+    ? listing.images.filter((image) => typeof image === 'string' && image.trim())
+    : [];
+  const galleryId = `listing-gallery-${String(listing.id).replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  const showGalleryControls = galleryImages.length > 1;
 
   return (
     <main className={sharedStyles.page}>
@@ -46,7 +60,34 @@ export default function ListingDetails({ listing, t, viewerInspection }) {
       </Link>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
-          {listing.images?.length ? listing.images.map((image, index) => <img key={`${image}-${index}`} src={image} alt={`${listing.title} ${index + 1}`} />) : <div className={sharedStyles.cardImagePlaceholder}>{t('listings.noImage')}</div>}
+          <div className={styles.gallery}>
+            {galleryImages.length ? (
+              galleryImages.map((image, index) => {
+                const previousIndex = (index - 1 + galleryImages.length) % galleryImages.length;
+                const nextIndex = (index + 1) % galleryImages.length;
+                return (
+                  <div className={styles.gallerySlide} id={`${galleryId}-${index}`} key={`${image}-${index}`}>
+                    <img className={styles.galleryImage} src={image} alt={`${listing.title} ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} />
+                    {showGalleryControls && (
+                      <>
+                        <a href={`#${galleryId}-${previousIndex}`} className={`${styles.galleryArrow} ${styles.galleryPrevious}`} aria-label={t('listings.new.prev')}>
+                          <Arrow direction="previous" />
+                        </a>
+                        <a href={`#${galleryId}-${nextIndex}`} className={`${styles.galleryArrow} ${styles.galleryNext}`} aria-label={t('listings.new.next')}>
+                          <Arrow direction="next" />
+                        </a>
+                        <span className={styles.galleryCount} aria-live="polite">
+                          {index + 1} / {galleryImages.length}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <div className={styles.galleryPlaceholder}>{t('listings.noImage')}</div>
+            )}
+          </div>
           {videos.map((video, index) => (
             <video key={`${video}-${index}`} src={video} controls preload="metadata" className={styles.detailVideo} />
           ))}

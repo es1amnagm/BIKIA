@@ -40,7 +40,7 @@ const EMPTY = {
 export default function RegisterForm({ lang = 'en', onBack }) {
   const router = useRouter();
   return (
-    <RegisterFormBody lang={lang} onBack={onBack} onDone={() => { router.push('/dashboard'); router.refresh(); }} />
+    <RegisterFormBody lang={lang} onBack={onBack} onDone={() => { router.push('/login'); router.refresh(); }} />
   );
 }
 

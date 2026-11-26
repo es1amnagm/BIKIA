@@ -7,10 +7,20 @@ import {
   searchListings as searchRemoteListings,
 } from '@bikia/catalog/listings';
 import { readDemoRecord, readDemoRecords } from '@/lib/demo/server';
+import { isDemoMode } from '@/lib/demo/mode';
+import { DEMO_LISTINGS } from './seed';
 
 const text = (value) => String(value ?? '').trim();
 const lower = (value) => text(value).toLocaleLowerCase();
 const priceValue = (listing) => Number(text(listing.price).replaceAll(',', '')) || 0;
+
+async function localListings() {
+  const cookieListings = await readDemoRecords('listing');
+  if (!isDemoMode()) return cookieListings;
+
+  const seedIds = new Set(DEMO_LISTINGS.map((listing) => String(listing.id)));
+  return [...DEMO_LISTINGS, ...cookieListings.filter((listing) => !seedIds.has(String(listing.id)))];
+}
 
 function normalizeListing(listing) {
   const images = Array.isArray(listing.images) ? listing.images.filter(Boolean) : [];
@@ -56,8 +66,9 @@ function sortListings(listings, sort) {
 }
 
 export async function getFilterOptions() {
-  const remote = await getRemoteFilterOptions();
-  const local = await readDemoRecords('listing');
+  const demo = isDemoMode();
+  const remote = demo ? { categories: [], conditions: [], priceMax: 0 } : await getRemoteFilterOptions();
+  const local = await localListings();
   const categories = [...(remote.categories ?? [])];
   const conditions = [...(remote.conditions ?? [])];
 
@@ -78,10 +89,9 @@ export async function getFilterOptions() {
 }
 
 export async function searchListings(filters = {}) {
-  const remote = await searchRemoteListings(filters);
-  const local = (await readDemoRecords('listing'))
-    .filter((listing) => matchesFilters(listing, filters))
-    .map(normalizeListing);
+  const demo = isDemoMode();
+  const remote = demo ? [] : await searchRemoteListings(filters);
+  const local = (await localListings()).filter((listing) => matchesFilters(listing, filters)).map(normalizeListing);
   const merged = [...local];
   const localIds = new Set(local.map((listing) => String(listing.id)));
 
@@ -93,7 +103,11 @@ export async function searchListings(filters = {}) {
 }
 
 export async function getListingById(id) {
-  const local = await readDemoRecord('listing', id);
-  if (local) return normalizeListing(local);
+  const cookieListing = await readDemoRecord('listing', id);
+  if (cookieListing) return normalizeListing(cookieListing);
+  if (isDemoMode()) {
+    const listing = DEMO_LISTINGS.find((candidate) => String(candidate.id) === String(id));
+    return listing ? normalizeListing(listing) : null;
+  }
   return getRemoteListingById(id);
 }

@@ -1,3 +1,5 @@
+import { isDemoMode } from '@/lib/demo/mode';
+
 const isProd = () => process.env.NODE_ENV === 'production';
 
 function issue(status, what, devHint, prodLog) {
@@ -17,7 +19,7 @@ export function sessionConfigIssue() {
 }
 
 export function backendConfigIssue(what) {
-  if (process.env.BACKEND_API_URL?.trim()) return null;
+  if (isDemoMode() || process.env.BACKEND_API_URL?.trim()) return null;
   return issue(
     501,
     what,

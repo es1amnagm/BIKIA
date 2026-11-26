@@ -21,18 +21,98 @@
 
 .detailMedia {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 12px;
+    gap: 16px;
+    min-width: 0;
 }
 
-.detailMedia img {
+.gallery {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--field-bg-soft);
+}
+
+.gallerySlide {
+    position: relative;
+    display: none;
+    scroll-margin-top: 24px;
+}
+
+.gallerySlide:first-child,
+.gallerySlide:target {
+    display: block;
+}
+
+.gallerySlide:first-child:not(:target):has(~ .gallerySlide:target) {
+    display: none;
+}
+
+.galleryImage {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 16px;
-    background: var(--field-bg-soft);
+    max-height: 560px;
+    object-fit: contain;
+}
+
+.galleryPlaceholder {
+    display: grid;
+    place-items: center;
+    min-height: 360px;
+    aspect-ratio: 4 / 3;
+    color: var(--mut);
+}
+
+.galleryArrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.galleryArrow:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.galleryArrow:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+}
+
+.galleryPrevious {
+    inset-inline-start: 14px;
+}
+
+.galleryNext {
+    inset-inline-end: 14px;
+}
+
+.galleryCount {
+    position: absolute;
+    inset-inline-end: 16px;
+    bottom: 16px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .62);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
 }
 
 .detailBody {

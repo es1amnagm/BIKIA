@@ -6,9 +6,15 @@ export const loginSchema = z.object({
   remember: z.boolean().default(false),
 });
 
-const email = z.string().trim().min(1, 'Enter your email address.').max(254, 'That email address is too long.').email('Enter a valid email address.');
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address.')
+  .max(254, 'That email address is too long.')
+  .email('Enter a valid email address.');
 
-export const newPassword = z.string()
+export const newPassword = z
+  .string()
   .min(8, 'Password must be at least 8 characters.')
   .max(128, 'Password must be 128 characters or fewer.')
   .regex(/\p{L}/u, 'Include at least one letter.')
@@ -23,7 +29,8 @@ export const PASSWORD_RULES = [
 const mismatch = { path: ['confirmPassword'], message: 'Passwords do not match.' };
 const matching = (data) => data.password === data.confirmPassword;
 
-const requiredText = (what, max) => z.string().trim().min(1, `Enter your ${what}.`).max(max, `That ${what} is too long.`);
+const requiredText = (what, max) =>
+  z.string().trim().min(1, `Enter your ${what}.`).max(max, `That ${what} is too long.`);
 
 export function firstErrors(issues, keys) {
   const errors = {};
@@ -60,36 +67,50 @@ export const ACCOUNT_TYPES = [
 
 export const ACCOUNT_FIELDS = ['firstName', 'lastName', 'phone', 'accountType', 'email', 'password', 'confirmPassword'];
 
-export const COMPANY_FIELDS = ['companyName', 'companyEmail', 'companyPhone', 'country', 'city', 'street', 'description'];
+export const COMPANY_FIELDS = [
+  'companyName',
+  'companyEmail',
+  'companyPhone',
+  'country',
+  'city',
+  'street',
+  'description',
+];
 
-const phone = (what) => z.string()
-  .trim()
-  .min(1, `Enter ${what}.`)
-  .refine((value) => normalizePhone(value) !== null, PHONE_HINT)
-  .transform((value) => normalizePhone(value));
+const phone = (what) =>
+  z
+    .string()
+    .trim()
+    .min(1, `Enter ${what}.`)
+    .refine((value) => normalizePhone(value) !== null, PHONE_HINT)
+    .transform((value) => normalizePhone(value));
 
-export const registerSchema = z.object({
-  firstName: requiredText('first name', 60),
-  lastName: requiredText('last name', 60),
-  email,
-  accountType: z.enum(['buyer', 'seller'], { message: 'Choose whether you are buyer or seller.' }),
-  phone: phone('your phone number'),
-  password: newPassword,
-  confirmPassword: z.string().min(1, 'Confirm your password.'),
+export const registerSchema = z
+  .object({
+    firstName: requiredText('first name', 60),
+    lastName: requiredText('last name', 60),
+    email,
+    accountType: z.enum(['buyer', 'seller'], { message: 'Choose whether you are buyer or seller.' }),
+    phone: phone('your phone number'),
+    password: newPassword,
+    confirmPassword: z.string().min(1, 'Confirm your password.'),
 
-  companyName: requiredText('company name', 120),
-  companyEmail: email,
-  companyPhone: phone('a company phone number'),
-  country: requiredText('country', 60),
-  city: requiredText('city', 60),
-  street: z.string().trim().max(160, 'That street is too long.').optional().default(''),
-  description: z.string().trim().max(1000, 'That description is too long.').optional().default(''),
-}).refine(matching, mismatch);
+    companyName: requiredText('company name', 120),
+    companyEmail: email,
+    companyPhone: phone('a company phone number'),
+    country: requiredText('country', 60),
+    city: requiredText('city', 60),
+    street: requiredText('street', 160),
+    description: z.string().trim().max(1000, 'That description is too long.').optional().default(''),
+  })
+  .refine(matching, mismatch);
 
 export const forgotSchema = z.object({ email });
 
-export const resetSchema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_-]{20,512}$/, 'This reset link is not valid.'),
-  password: newPassword,
-  confirmPassword: z.string().min(1, 'Confirm your password.'),
-}).refine(matching, mismatch);
+export const resetSchema = z
+  .object({
+    token: z.string().regex(/^[A-Za-z0-9_-]{20,512}$/, 'This reset link is not valid.'),
+    password: newPassword,
+    confirmPassword: z.string().min(1, 'Confirm your password.'),
+  })
+  .refine(matching, mismatch);

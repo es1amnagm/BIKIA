@@ -24,7 +24,17 @@ export default async function AuctionsPage({ filters }) {
       <header className={styles.head}>
         <div>
           <h1 className={styles.title}>
-            {t('auctions.title').split(' ').map((word, i) => (i === 0 ? word + ' ' : <span key={i} className={styles.highlight}>{word}</span>))}
+            {t('auctions.title')
+              .split(' ')
+              .map((word, i) =>
+                i === 0 ? (
+                  word + ' '
+                ) : (
+                  <span key={i} className={styles.highlight}>
+                    {word}
+                  </span>
+                ),
+              )}
           </h1>
           <p className={styles.sub}>{t('auctions.sub')}</p>
         </div>
@@ -33,37 +43,65 @@ export default async function AuctionsPage({ filters }) {
 
       <NavForm className={styles.toolbar} action="/auctions" logName="auctions.filters" key={JSON.stringify(filters)}>
         <div className={styles.fGroup}>
-          <label className={styles.fLabel} htmlFor="auc-state">{t('auc.filter.state')}</label>
+          <label className={styles.fLabel} htmlFor="auc-state">
+            {t('auc.filter.state')}
+          </label>
           <div className={styles.selectWrap}>
             <select id="auc-state" name="state" className={styles.field} defaultValue={filters.state}>
               <option value="">{t('auc.filter.any')}</option>
-              {FILTER_STATES.map((state) => <option key={state} value={state}>{t(`auc.state.${state}`)}</option>)}
+              {FILTER_STATES.map((state) => (
+                <option key={state} value={state}>
+                  {t(`auc.state.${state}`)}
+                </option>
+              ))}
             </select>
-            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </div>
         </div>
         <div className={styles.fGroup}>
-          <label className={styles.fLabel} htmlFor="auc-category">{t('auc.filter.category')}</label>
+          <label className={styles.fLabel} htmlFor="auc-category">
+            {t('auc.filter.category')}
+          </label>
           <div className={styles.selectWrap}>
             <select id="auc-category" name="category" className={styles.field} defaultValue={filters.category}>
               <option value="">{t('auc.filter.any')}</option>
-              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
-            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </div>
         </div>
         <div className={styles.fGroup}>
-          <label className={styles.fLabel} htmlFor="auc-sort">{t('auc.filter.sort')}</label>
+          <label className={styles.fLabel} htmlFor="auc-sort">
+            {t('auc.filter.sort')}
+          </label>
           <div className={styles.selectWrap}>
             <select id="auc-sort" name="sort" className={styles.field} defaultValue={filters.sort}>
-              {AUCTION_SORTS.map((sort) => <option key={sort} value={sort}>{t(SORT_KEY[sort])}</option>)}
+              {AUCTION_SORTS.map((sort) => (
+                <option key={sort} value={sort}>
+                  {t(SORT_KEY[sort])}
+                </option>
+              ))}
             </select>
-            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </div>
         </div>
         <div className={styles.toolbarActions}>
-          <FlairButton type="submit" className={styles.applyBtn}>{t('auc.filter.apply')}</FlairButton>
-          <Link href="/auctions" className={styles.clear}>{t('auc.filter.clear')}</Link>
+          <FlairButton type="submit" className={styles.applyBtn}>
+            {t('auc.filter.apply')}
+          </FlairButton>
+          <Link href="/auctions" className={styles.clear}>
+            {t('auc.filter.clear')}
+          </Link>
         </div>
       </NavForm>
 

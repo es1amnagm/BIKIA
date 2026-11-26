@@ -4,8 +4,18 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  killTimelines, playExit, playIntro, playIntroToSide, playToFront, playToSide,
-  resetScene, sceneState, setFinalState, setSideState, skipIntro, skipIntroToSide,
+  killTimelines,
+  playExit,
+  playIntro,
+  playIntroToSide,
+  playToFront,
+  playToSide,
+  resetScene,
+  sceneState,
+  setFinalState,
+  setSideState,
+  skipIntro,
+  skipIntroToSide,
 } from '@/lib/animation/scene-state';
 import FlairButton from '@bikia/ui/FlairButton';
 import LoginForm from './LoginForm';
@@ -41,7 +51,10 @@ const hasWebGL = () => {
 export default function LoginExperience({ initialView = 'login', nextPath = '/dashboard' }) {
   const router = useRouter();
   const { lang, dir, t } = usePreferences();
-  const portal = useRef(null), ready = useRef(false), reduced = useRef(false), skipTapped = useRef(false);
+  const portal = useRef(null);
+  const ready = useRef(false);
+  const reduced = useRef(false);
+  const skipTapped = useRef(false);
 
   const [mode, setMode] = useState('pending');
   const [phase, setPhase] = useState('loading');
@@ -54,8 +67,11 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
   const [sideForm, setSideForm] = useState(null);
   const [reducedMo, setReducedMo] = useState(false);
 
-  const wanted = useRef(initialView), shown = useRef('login'), busy = useRef(false);
-  const phaseRef = useRef('loading'), cfRef = useRef(false);
+  const wanted = useRef(initialView);
+  const shown = useRef('login');
+  const busy = useRef(false);
+  const phaseRef = useRef('loading');
+  const cfRef = useRef(false);
   const instantSide = useRef(initialView !== 'login');
   const containerForms = mode === 'webgl' && !reducedMo;
 
@@ -64,7 +80,7 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
     setReducedMo(reduced.current);
     router.prefetch(nextPath);
     return killTimelines;
-  }, [router]);
+  }, [router, nextPath]);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
@@ -137,7 +153,7 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
     }
 
     playExit(() => setCovered(true), goDashboard);
-  }, [mode, router]);
+  }, [mode, router, nextPath]);
 
   const onSkipIntro = useCallback(() => {
     if (skipTapped.current || !ready.current) return;
@@ -199,15 +215,18 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
     }
   }, []);
 
-  const request = useCallback((target, push) => {
-    wanted.current = target;
-    setView(target);
-    if (push && window.location.pathname !== PATH[target]) {
-      window.history.pushState({ bikia: target }, '', PATH[target]);
-    }
-    document.title = t(TITLE_KEY[target]);
-    sync();
-  }, [sync, t]);
+  const request = useCallback(
+    (target, push) => {
+      wanted.current = target;
+      setView(target);
+      if (push && window.location.pathname !== PATH[target]) {
+        window.history.pushState({ bikia: target }, '', PATH[target]);
+      }
+      document.title = t(TITLE_KEY[target]);
+      sync();
+    },
+    [sync, t],
+  );
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -243,7 +262,9 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
     <main lang={lang} dir="ltr" className={`stage ${compact ? 'is-compact' : ''} ${mode === 'static' ? '' : 'is-3d'}`}>
       <div className="photo-bg" aria-hidden />
       <Link href="/" className={`home-link ${phase === 'exiting' || covered ? 'is-hidden' : ''}`}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
         {t('login.home')}
       </Link>
       <div className={`auth-lang ${phase === 'exiting' || covered ? 'is-hidden' : ''}`}>
@@ -282,13 +303,7 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
                   <span className="hl2">{t('login.hl2')}</span>
                 </h1>
               </section>
-              {(view === 'register' || view === 'forgot' || view === 'reset') && !containerForms ? (
-                view === 'register' ? <RegisterForm lang={lang} onBack={() => request('login', true)} />
-                  : view === 'reset' ? <ResetPasswordForm lang={lang} onBack={() => request('login', true)} />
-                    : <ForgotPasswordForm lang={lang} onBack={() => request('login', true)} />
-              ) : (
-                <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
-              )}
+              {(view === 'register' || view === 'forgot' || view === 'reset') && !containerForms ? view === 'register' ? <RegisterForm lang={lang} onBack={() => request('login', true)} /> : view === 'reset' ? <ResetPasswordForm lang={lang} onBack={() => request('login', true)} /> : <ForgotPasswordForm lang={lang} onBack={() => request('login', true)} /> : <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />}
             </div>
           </div>
         </div>
@@ -296,11 +311,21 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
 
       {phase === 'intro' && !skipped && (
         <div className="skip-wrap">
-          <FlairButton onClick={onSkipIntro}>{t('login.skip')}<svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg></FlairButton>
+          <FlairButton onClick={onSkipIntro}>
+            {t('login.skip')}
+            <svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 6 6 6-6 6M13 6l6 6-6 6" />
+            </svg>
+          </FlairButton>
         </div>
       )}
-      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}><span>{t('login.boot')}</span><i /></div>
-      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden><span>{t('login.cover')}</span></div>
+      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}>
+        <span>{t('login.boot')}</span>
+        <i />
+      </div>
+      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden>
+        <span>{t('login.cover')}</span>
+      </div>
     </main>
   );
 }

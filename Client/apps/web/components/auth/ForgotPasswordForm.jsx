@@ -15,7 +15,8 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
   const [touched, setTouched] = useState(false);
   const [formError, setFormError] = useState(null);
   const [status, setStatus] = useState('idle');
-  const emailRef = useRef(null), doneRef = useRef(null);
+  const emailRef = useRef(null);
+  const doneRef = useRef(null);
   const busy = status === 'loading';
 
   const local = useMemo(() => {
@@ -57,12 +58,24 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
   if (status === 'sent') {
     return (
       <div className="lf lf-done" dir={dir} lang={lang} role="status">
-        <div className="lf-done-ic"><MailIcon /></div>
-        <h2 ref={doneRef} tabIndex={-1}>{t('forgot.sentTitle')}</h2>
-        <p className="lf-sub">{t('forgot.sentText1')} <b>{email.trim()}</b>{lang === 'ar' ? '، ' : ', '}{t('forgot.sentText2')}</p>
+        <div className="lf-done-ic">
+          <MailIcon />
+        </div>
+        <h2 ref={doneRef} tabIndex={-1}>
+          {t('forgot.sentTitle')}
+        </h2>
+        <p className="lf-sub">
+          {t('forgot.sentText1')} <b>{email.trim()}</b>
+          {lang === 'ar' ? '، ' : ', '}
+          {t('forgot.sentText2')}
+        </p>
         <div className="lf-actions">
-          <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>{t('auth.backToSignIn')}</FlairButton>
-          <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); }}>{t('forgot.otherEmail')}</button>
+          <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>
+            {t('auth.backToSignIn')}
+          </FlairButton>
+          <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); }}>
+            {t('forgot.otherEmail')}
+          </button>
         </div>
       </div>
     );
@@ -75,16 +88,26 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
           <h2 id={`${id}-h`}>{t('forgot.title')}</h2>
           <p className="lf-sub">{t('forgot.sub')}</p>
         </div>
-        <p className="lf-signup">{t('forgot.remembered')} <BackLink onBack={onBack}>{t('auth.backToSignIn')}</BackLink></p>
+        <p className="lf-signup">
+          {t('forgot.remembered')} <BackLink onBack={onBack}>{t('auth.backToSignIn')}</BackLink>
+        </p>
       </div>
 
       <div className="lf-fields">
-        <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>{formError}</div>
+        <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>
+          {formError}
+        </div>
 
         <EmailField id={`${id}-e`} label={t('forgot.email')} value={email} onChange={(v) => { setEmail(v); setFormError(null); }} onBlur={() => setTouched(true)} error={touched ? local : undefined} disabled={busy} inputRef={emailRef} />
 
         <FlairButton type="submit" className="lf-submit lf-gap" disabled={busy}>
-          {busy ? <><span className="spin" aria-hidden /> {t('forgot.sending')}</> : t('forgot.send')}
+          {busy ? (
+            <>
+              <span className="spin" aria-hidden /> {t('forgot.sending')}
+            </>
+          ) : (
+            t('forgot.send')
+          )}
         </FlairButton>
       </div>
     </form>

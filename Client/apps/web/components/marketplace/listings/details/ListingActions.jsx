@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FlairButton from '@bikia/ui/FlairButton';
 import { useLoginGate } from '@/components/auth/LoginGate';
@@ -35,10 +35,10 @@ export default function ListingActions({ listing, viewerInspection }) {
   const requestedQuantity = clampQuantity(quantity, minimumOrder, availableQuantity);
   const estimatedTotal = toNumber(listing.price) * requestedQuantity;
 
-  const closeBuy = () => {
+  const closeBuy = useCallback(() => {
     if (buyState === 'sending') return;
     setBuyOpen(false);
-  };
+  }, [buyState]);
 
   const openBuy = () => {
     if (!gate || !gate.requireLogin('buy')) return;
@@ -111,30 +111,48 @@ export default function ListingActions({ listing, viewerInspection }) {
       document.removeEventListener('keydown', onKey);
       body.overflow = overflow;
     };
-  }, [buyOpen, buyState]);
+  }, [buyOpen, closeBuy]);
 
   return (
     <div className={styles.actionRow}>
       <InspectionAction title={listing.title} inspection={viewerInspection} onRequest={requestInspection} />
-      <FlairButton type="button" className={styles.buyBtn} onClick={openBuy}>{t('listings.buy')}</FlairButton>
+      <FlairButton type="button" className={styles.buyBtn} onClick={openBuy}>
+        {t('listings.buy')}
+      </FlairButton>
       {buyOpen && (
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="buy-title" onMouseDown={(event) => { if (event.target === event.currentTarget) closeBuy(); }}>
           <form className={styles.buyPanel} onSubmit={confirmBuy}>
             <h2 id="buy-title">{t('listings.buy.title')}</h2>
             <p className={styles.buyItem}>{listing.title}</p>
             {buyState === 'sent' ? (
-              <p className={styles.buyDone} role="status">{t('orders.requestSent')}</p>
+              <p className={styles.buyDone} role="status">
+                {t('orders.requestSent')}
+              </p>
             ) : (
               <>
-                <label className={styles.buyField}><span>{t('listings.buy.qty')}</span><input type="number" min={minimumOrder} max={availableQuantity || undefined} step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
-                <label className={styles.buyField}><span>{t('orders.noteLabel')}</span><textarea maxLength="500" rows="3" placeholder={t('orders.notePlaceholder')} value={note} onChange={(event) => setNote(event.target.value)} /></label>
-                <p className={styles.buyTotal}>{t('listings.buy.total')}: <b>{estimatedTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} EGP</b></p>
+                <label className={styles.buyField}>
+                  <span>{t('listings.buy.qty')}</span>
+                  <input type="number" min={minimumOrder} max={availableQuantity || undefined} step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+                </label>
+                <label className={styles.buyField}>
+                  <span>{t('orders.noteLabel')}</span>
+                  <textarea maxLength="500" rows="3" placeholder={t('orders.notePlaceholder')} value={note} onChange={(event) => setNote(event.target.value)} />
+                </label>
+                <p className={styles.buyTotal}>
+                  {t('listings.buy.total')}: <b>{estimatedTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} EGP</b>
+                </p>
                 {buyError && <p className={styles.buyError}>{t(`orders.err.${buyError}`)}</p>}
               </>
             )}
             <div className={styles.buyActions}>
-              {buyState !== 'sent' && <FlairButton type="submit" className={styles.buyBtn} disabled={buyState === 'sending'}>{buyState === 'sending' ? t('orders.sending') : t('listings.buy.send')}</FlairButton>}
-              <FlairButton type="button" className={styles.inspectBtn} disabled={buyState === 'sending'} onClick={closeBuy}>{buyState === 'sent' ? t('listings.close') : t('listings.buy.cancel')}</FlairButton>
+              {buyState !== 'sent' && (
+                <FlairButton type="submit" className={styles.buyBtn} disabled={buyState === 'sending'}>
+                  {buyState === 'sending' ? t('orders.sending') : t('listings.buy.send')}
+                </FlairButton>
+              )}
+              <FlairButton type="button" className={styles.inspectBtn} disabled={buyState === 'sending'} onClick={closeBuy}>
+                {buyState === 'sent' ? t('listings.close') : t('listings.buy.cancel')}
+              </FlairButton>
             </div>
           </form>
         </div>

@@ -19,20 +19,49 @@ export const sceneState = {
 
 export function setFinalState() {
   Object.assign(sceneState, {
-    approach: 1, lift: 1, hoist: 0, door: 1, lock: 0, trolley: 0, camX: 0, pull: 0, yaw: 0, side: 0,
+    approach: 1,
+    lift: 1,
+    hoist: 0,
+    door: 1,
+    lock: 0,
+    trolley: 0,
+    camX: 0,
+    pull: 0,
+    yaw: 0,
+    side: 0,
   });
 }
 
 export function setSideState() {
   Object.assign(sceneState, {
-    approach: 1, lift: 1, hoist: 0, door: 0, lock: 1, trolley: 0, camX: 0, pull: 0, yaw: SIDE_YAW, side: 1, focus: 0,
+    approach: 1,
+    lift: 1,
+    hoist: 0,
+    door: 0,
+    lock: 1,
+    trolley: 0,
+    camX: 0,
+    pull: 0,
+    yaw: SIDE_YAW,
+    side: 1,
+    focus: 0,
   });
 }
 
 export function resetScene() {
   Object.assign(sceneState, {
-    approach: 0, lift: 0, hoist: 0, door: 0, lock: 0, trolley: 0,
-    camX: 0, pull: 0, yaw: 0, side: 0, focus: 0, skipping: false,
+    approach: 0,
+    lift: 0,
+    hoist: 0,
+    door: 0,
+    lock: 0,
+    trolley: 0,
+    camX: 0,
+    pull: 0,
+    yaw: 0,
+    side: 0,
+    focus: 0,
+    skipping: false,
   });
 }
 
@@ -48,7 +77,8 @@ export function killTimelines() {
 export function playIntro(onDone) {
   const state = sceneState;
   const timeline = gsap.timeline({ onComplete: onDone });
-  timeline.to(state, { approach: 0.4, duration: 3, ease: 'power2.out' })
+  timeline
+    .to(state, { approach: 0.4, duration: 3, ease: 'power2.out' })
     .to(state, { trolley: 0.6, duration: 1.6, ease: 'sine.inOut' }, 1.2)
     .to(state, { lift: 1, duration: 2.4, ease: 'power2.inOut' }, 1.6)
     .to(state, { trolley: 0, duration: 1.8, ease: 'sine.inOut' }, 2.8)
@@ -69,7 +99,8 @@ export function playIntroToSide(onShow, onDone) {
       onDone();
     },
   });
-  timeline.to(state, { approach: 0.5, duration: 2.4, ease: 'power2.out' }, 0)
+  timeline
+    .to(state, { approach: 0.5, duration: 2.4, ease: 'power2.out' }, 0)
     .to(state, { lift: 1, duration: 2.2, ease: 'power2.inOut' }, 0.5)
     .to(state, { yaw: SIDE_YAW, duration: 2.4, ease: 'power2.inOut' }, 1.0)
     .to(state, { side: 1, duration: 2.4, ease: 'power2.inOut' }, 1.0)
@@ -87,8 +118,19 @@ export function skipIntro(onDone) {
   gsap.killTweensOf(state);
 
   state.timeline = gsap.to(state, {
-    approach: 1, lift: 1, door: 1, trolley: 0, hoist: 0, lock: 0, camX: 0, pull: 0, yaw: 0, side: 0, focus: 0,
-    duration: 1.1, ease: 'power2.inOut',
+    approach: 1,
+    lift: 1,
+    door: 1,
+    trolley: 0,
+    hoist: 0,
+    lock: 0,
+    camX: 0,
+    pull: 0,
+    yaw: 0,
+    side: 0,
+    focus: 0,
+    duration: 1.1,
+    ease: 'power2.inOut',
     onComplete: () => {
       state.skipping = false;
       state.timeline = null;
@@ -104,8 +146,19 @@ export function skipIntroToSide(onDone) {
   state.timeline?.kill();
   gsap.killTweensOf(state);
   state.timeline = gsap.to(state, {
-    approach: 1, lift: 1, door: 0, trolley: 0, hoist: 0, lock: 1, camX: 0, pull: 0, yaw: SIDE_YAW, side: 1, focus: 0,
-    duration: 0.8, ease: 'power2.inOut',
+    approach: 1,
+    lift: 1,
+    door: 0,
+    trolley: 0,
+    hoist: 0,
+    lock: 1,
+    camX: 0,
+    pull: 0,
+    yaw: SIDE_YAW,
+    side: 1,
+    focus: 0,
+    duration: 0.8,
+    ease: 'power2.inOut',
     onComplete: () => {
       state.skipping = false;
       state.timeline = null;
@@ -117,7 +170,8 @@ export function skipIntroToSide(onDone) {
 export function playExit(onCover, onDone) {
   const state = sceneState;
   const timeline = gsap.timeline({ onComplete: onDone });
-  timeline.to(state, { door: 0, duration: 1.0, ease: 'power3.in' }, 0)
+  timeline
+    .to(state, { door: 0, duration: 1.0, ease: 'power3.in' }, 0)
     .to(state, { door: 0.14, duration: 0.18, ease: 'power2.out' }, 1.0)
     .to(state, { door: 0, duration: 0.26, ease: 'power4.in' }, 1.18)
     .to(state, { lock: 1, duration: 0.45, ease: 'power2.inOut' }, 1.5)
@@ -145,7 +199,8 @@ export function playToSide(onShow, onDone) {
       onDone();
     },
   });
-  timeline.to(state, { door: 0, duration: 0.55, ease: 'power2.in' }, 0)
+  timeline
+    .to(state, { door: 0, duration: 0.55, ease: 'power2.in' }, 0)
     .to(state, { lock: 1, duration: 0.3, ease: 'power2.inOut' }, 0.3)
     .to(state, { door: 0.1, duration: 0.07, ease: 'power2.out' }, 0.55)
     .to(state, { door: 0, duration: 0.1, ease: 'power4.in' }, 0.62)
@@ -169,7 +224,8 @@ export function playToFront(onShow, onDone, delay = 0.1) {
       onDone();
     },
   });
-  timeline.to(state, { yaw: -0.03, duration: 1.1, ease: 'power2.inOut' }, 0)
+  timeline
+    .to(state, { yaw: -0.03, duration: 1.1, ease: 'power2.inOut' }, 0)
     .to(state, { side: 0, duration: 1.1, ease: 'power2.inOut' }, 0)
     .to(state, { yaw: 0, duration: 0.35, ease: 'sine.inOut' }, 1.1)
     .to(state, { lock: 0, duration: 0.3, ease: 'power2.inOut' }, 1.0)

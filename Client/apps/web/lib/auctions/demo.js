@@ -1,9 +1,4 @@
-import {
-  AUCTION_SALE_MODE,
-  AUCTION_TYPE,
-  MIN_INCREMENT,
-  MIN_STARTING_PRICE,
-} from '@bikia/catalog/auctions';
+import { AUCTION_SALE_MODE, AUCTION_TYPE, MIN_INCREMENT, MIN_STARTING_PRICE } from '@bikia/catalog/auctions';
 import { buildFixedListing, listingCategoryName } from '@/lib/listings/demo';
 
 const CATEGORY_IMAGES = {
@@ -16,7 +11,10 @@ const CATEGORY_IMAGES = {
   others: '',
 };
 
-const text = (value, max) => String(value ?? '').trim().slice(0, max);
+const text = (value, max) =>
+  String(value ?? '')
+    .trim()
+    .slice(0, max);
 
 function actorName(actorId) {
   const subject = actorId.startsWith('dev:') ? actorId.slice(4) : actorId;
@@ -33,14 +31,15 @@ export function buildDemoAuction(payload, { actorId, now = Date.now() }) {
   const categoryId = text(payload.category, 60);
   const startAt = new Date(payload.startAt).toISOString();
   const endAt = new Date(payload.endAt).toISOString();
-  const valid = text(payload.title, 120)
-    && categoryId
-    && text(payload.description, 500)
-    && Number.isFinite(startingPrice)
-    && startingPrice >= MIN_STARTING_PRICE
-    && Number.isFinite(increment)
-    && increment >= MIN_INCREMENT
-    && Date.parse(endAt) > Date.parse(startAt);
+  const valid =
+    text(payload.title, 120) &&
+    categoryId &&
+    text(payload.description, 500) &&
+    Number.isFinite(startingPrice) &&
+    startingPrice >= MIN_STARTING_PRICE &&
+    Number.isFinite(increment) &&
+    increment >= MIN_INCREMENT &&
+    Date.parse(endAt) > Date.parse(startAt);
   if (!valid) throw new Error('Invalid auction details.');
 
   return {
@@ -105,6 +104,9 @@ export function buildConvertedListing(auction, actorId, now = Date.now()) {
 }
 
 export function sellerAuctionCopy(auction) {
-  const { participants, settlement, extensions, ...copy } = auction;
+  const copy = { ...auction };
+  delete copy.participants;
+  delete copy.settlement;
+  delete copy.extensions;
   return copy;
 }

@@ -9,10 +9,7 @@ import {
 import { currentSubject, failure, unauthorized } from '@/lib/orders/api';
 
 function invalidAction() {
-  return NextResponse.json(
-    { error: 'Choose a valid purchase request action.', code: 'invalidState' },
-    { status: 400 }
-  );
+  return NextResponse.json({ error: 'Choose a valid purchase request action.', code: 'invalidState' }, { status: 400 });
 }
 
 export async function GET() {
@@ -34,10 +31,7 @@ export async function POST(request) {
     const listingId = typeof body.listingId === 'string' ? body.listingId.trim() : '';
     const quantity = Number(body.quantity);
     if (!listingId || !Number.isFinite(quantity) || quantity <= 0) {
-      return NextResponse.json(
-        { error: 'Please choose a valid quantity.', code: 'invalidState' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Please choose a valid quantity.', code: 'invalidState' }, { status: 400 });
     }
     result = await createPurchaseRequest({
       buyerId: subject,

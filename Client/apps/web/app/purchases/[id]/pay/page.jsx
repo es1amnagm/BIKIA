@@ -23,7 +23,9 @@ export default async function PayPage({ params }) {
 
   return (
     <main className="dash">
-      <Link href="/dashboard/purchases" className={styles.backLink}>← {t('orders.backToPurchases')}</Link>
+      <Link href="/dashboard/purchases" className={styles.backLink}>
+        ← {t('orders.backToPurchases')}
+      </Link>
       <h1>{t('orders.payTitle')}</h1>
       <p className="dash-sub">{t('orders.paySub')}</p>
       <PayPanel request={result.request} />

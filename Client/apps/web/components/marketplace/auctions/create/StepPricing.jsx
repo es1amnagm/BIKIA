@@ -11,16 +11,7 @@ function MoneyField({ id, label, hint, error, value, onChange, t }) {
     <Field id={id} label={label} hint={hint} error={error}>
       <div className={s.inline}>
         <div className={s.inlineMain}>
-          <TextInput
-            id={id}
-            value={value}
-            inputMode="decimal"
-            className={s.num}
-            onChange={(next) => onChange(cleanNumber(next))}
-            error={error}
-            hint={hint}
-            maxLength={14}
-          />
+          <TextInput id={id} value={value} inputMode="decimal" className={s.num} onChange={(next) => onChange(cleanNumber(next))} error={error} hint={hint} maxLength={14} />
         </div>
         <span className={s.currency}>{t('auc.unit.egp')}</span>
       </div>
@@ -36,7 +27,9 @@ function BidPreview({ form, t }) {
 
   return (
     <section className={`${s.full} ${a.preview}`} aria-labelledby="auc-preview-title">
-      <h3 id="auc-preview-title" className={a.previewTitle}>{t('auc.new.preview.title')}</h3>
+      <h3 id="auc-preview-title" className={a.previewTitle}>
+        {t('auc.new.preview.title')}
+      </h3>
       <dl className={a.tiles}>
         <div className={a.tile}>
           <dt>{t('auc.new.preview.opening')}</dt>
@@ -51,9 +44,7 @@ function BidPreview({ form, t }) {
           <dd>{preview.reserve ? money(preview.reserve) : t('auc.new.preview.none')}</dd>
         </div>
       </dl>
-      {preview.reserve && (
-        <p className={s.hint}>{t(reach).replace('{n}', preview.bids)}</p>
-      )}
+      {preview.reserve && <p className={s.hint}>{t(reach).replace('{n}', preview.bids)}</p>}
     </section>
   );
 }
@@ -64,24 +55,8 @@ export default function StepPricing({ form, set, errors, t }) {
 
   return (
     <div className={s.grid2}>
-      <MoneyField
-        id="auc-startPrice"
-        label={t('auc.form.startPrice')}
-        hint={t('auc.form.startPriceHint')}
-        error={e('startPrice')}
-        value={form.startPrice}
-        onChange={(value) => set({ startPrice: value })}
-        t={t}
-      />
-      <MoneyField
-        id="auc-increment"
-        label={t('auc.form.increment')}
-        hint={t('auc.form.incrementHint')}
-        error={e('increment')}
-        value={form.increment}
-        onChange={(value) => set({ increment: value })}
-        t={t}
-      />
+      <MoneyField id="auc-startPrice" label={t('auc.form.startPrice')} hint={t('auc.form.startPriceHint')} error={e('startPrice')} value={form.startPrice} onChange={(value) => set({ startPrice: value })} t={t} />
+      <MoneyField id="auc-increment" label={t('auc.form.increment')} hint={t('auc.form.incrementHint')} error={e('increment')} value={form.increment} onChange={(value) => set({ increment: value })} t={t} />
 
       <section className={`${s.full} ${a.reserve} ${on ? a.reserveOn : ''}`} aria-labelledby="auc-reserve-title">
         <div className={a.reserveHead}>
@@ -93,13 +68,7 @@ export default function StepPricing({ form, set, errors, t }) {
             <p className={s.hint}>{t('auc.new.reserve.lead')}</p>
           </div>
           <label className={a.switch}>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={on}
-              aria-label={t('auc.new.reserve.toggle')}
-              onChange={(event) => set({ useReserve: event.target.checked, reserve: '' })}
-            />
+            <input type="checkbox" role="switch" checked={on} aria-label={t('auc.new.reserve.toggle')} onChange={(event) => set({ useReserve: event.target.checked, reserve: '' })} />
             <span className={a.switchTrack} aria-hidden="true">
               <span className={a.switchThumb} />
             </span>
@@ -108,15 +77,7 @@ export default function StepPricing({ form, set, errors, t }) {
         {on && (
           <div className={a.reveal}>
             <div className={a.revealInner}>
-              <MoneyField
-                id="auc-reserve"
-                label={t('auc.new.reserve.field')}
-                hint={t('auc.new.reserve.hint')}
-                error={e('reserve')}
-                value={form.reserve}
-                onChange={(value) => set({ reserve: value })}
-                t={t}
-              />
+              <MoneyField id="auc-reserve" label={t('auc.new.reserve.field')} hint={t('auc.new.reserve.hint')} error={e('reserve')} value={form.reserve} onChange={(value) => set({ reserve: value })} t={t} />
               <p className={a.explain}>{t('auc.new.reserve.explain')}</p>
             </div>
           </div>

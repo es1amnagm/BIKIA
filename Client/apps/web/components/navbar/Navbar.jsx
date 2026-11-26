@@ -147,7 +147,9 @@ export default function Navbar({ authenticated = false }) {
       <header className={styles.bar} data-surface={surface} data-open={open || undefined}>
         <div className={styles.row}>
           <div className={styles.start}>
-            <Link href="/" className={styles.logo} aria-label={t('nav.logoLabel')} onClick={close}><BikiaLogo /></Link>
+            <Link href="/" className={styles.logo} aria-label={t('nav.logoLabel')} onClick={close}>
+              <BikiaLogo />
+            </Link>
             <LanguageSwitch />
             <ThemeToggle />
           </div>
@@ -179,7 +181,9 @@ export default function Navbar({ authenticated = false }) {
               )}
             </div>
             <button ref={burgerRef} type="button" className={`${styles.bubble} ${styles.burger}`} aria-expanded={open} aria-controls="site-menu" aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setOpen((v) => !v)}>
-              <span /><span /><span />
+              <span />
+              <span />
+              <span />
             </button>
           </div>
         </div>
@@ -190,7 +194,10 @@ export default function Navbar({ authenticated = false }) {
               {ITEMS.map((it) => (
                 <li key={it.id}>
                   <Link href={it.href} className={styles.sheetLink} data-active={isActive(it.id) || undefined} aria-current={isActive(it.id) ? 'page' : undefined} onClick={close}>
-                    <span className={styles.sheetIcon}><Icon name={it.icon} /></span>{t(it.labelKey)}
+                    <span className={styles.sheetIcon}>
+                      <Icon name={it.icon} />
+                    </span>
+                    {t(it.labelKey)}
                   </Link>
                 </li>
               ))}
@@ -199,7 +206,10 @@ export default function Navbar({ authenticated = false }) {
 
           <div className={styles.sheetAccount}>
             <button type="button" className={styles.sheetLink} aria-expanded={notifOpen} aria-controls="sheet-notifications" onClick={() => setNotifOpen((v) => !v)}>
-              <span className={styles.sheetIcon}><Icon name="bell" /></span>{t('nav.notifications')}
+              <span className={styles.sheetIcon}>
+                <Icon name="bell" />
+              </span>
+              {t('nav.notifications')}
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
@@ -211,11 +221,19 @@ export default function Navbar({ authenticated = false }) {
                   <ProfileRow key={it.id} item={it} active={it.href && pathname.startsWith(it.href)} onNavigate={close} className={styles.sheetLink} tagClass={styles.sheetSoon} iconClass={styles.sheetIcon} />
                 ))}
                 <form action="/api/auth/logout" method="post" className={styles.formReset}>
-                  <button type="submit" className={styles.ghostPill}><Icon name="logout" size={18} className={styles.flip} />{t('nav.signOut')}</button>
+                  <button type="submit" className={styles.ghostPill}>
+                    <Icon name="logout" size={18} className={styles.flip} />
+                    {t('nav.signOut')}
+                  </button>
                 </form>
               </>
             ) : (
-              <Link href="/login" className={styles.sheetLink} onClick={close}><span className={styles.sheetIcon}><Icon name="user" /></span>{t('nav.profile')}</Link>
+              <Link href="/login" className={styles.sheetLink} onClick={close}>
+                <span className={styles.sheetIcon}>
+                  <Icon name="user" />
+                </span>
+                {t('nav.profile')}
+              </Link>
             )}
           </div>
         </div>

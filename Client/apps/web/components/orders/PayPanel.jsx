@@ -66,14 +66,44 @@ export default function PayPanel({ request }) {
     <article className={styles.payCard}>
       <h2>{request.listingTitle}</h2>
       <dl className={styles.facts}>
-        <div><dt>{t('orders.qty')}</dt><dd>{`${request.quantity} ${request.unit ?? ''}`.trim()}</dd></div>
-        <div><dt>{t('orders.unitPrice')}</dt><dd>{money(request.unitPrice)}</dd></div>
-        {request.total != null && <div><dt>{t('orders.total')}</dt><dd>{money(request.total)}</dd></div>}
-        {request.deadline && <div><dt>{t('orders.deadline')}</dt><dd>{formatDateTime(lang, request.deadline)}</dd></div>}
+        <div>
+          <dt>{t('orders.qty')}</dt>
+          <dd>{`${request.quantity} ${request.unit ?? ''}`.trim()}</dd>
+        </div>
+        <div>
+          <dt>{t('orders.unitPrice')}</dt>
+          <dd>{money(request.unitPrice)}</dd>
+        </div>
+        {request.total != null && (
+          <div>
+            <dt>{t('orders.total')}</dt>
+            <dd>{money(request.total)}</dd>
+          </div>
+        )}
+        {request.deadline && (
+          <div>
+            <dt>{t('orders.deadline')}</dt>
+            <dd>{formatDateTime(lang, request.deadline)}</dd>
+          </div>
+        )}
       </dl>
-      {request.noteToSeller && <p className={styles.note}><b>{t('orders.note')}:</b> {request.noteToSeller}</p>}
-      {accepted && <p className={styles.countdown}>{t('orders.expiresIn')}: <b>{countdownText(request.deadline - now)}</b></p>}
-      {accepted && <div className={styles.actions}><FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={pay}>{t('orders.pay')}</FlairButton></div>}
+      {request.noteToSeller && (
+        <p className={styles.note}>
+          <b>{t('orders.note')}:</b> {request.noteToSeller}
+        </p>
+      )}
+      {accepted && (
+        <p className={styles.countdown}>
+          {t('orders.expiresIn')}: <b>{countdownText(request.deadline - now)}</b>
+        </p>
+      )}
+      {accepted && (
+        <div className={styles.actions}>
+          <FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={pay}>
+            {t('orders.pay')}
+          </FlairButton>
+        </div>
+      )}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
       {error && <p className={styles.error}>{t(`orders.err.${error}`)}</p>}
     </article>

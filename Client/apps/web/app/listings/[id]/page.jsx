@@ -6,11 +6,7 @@ import { getT } from '@/lib/i18n/server';
 import { getInspection } from '@/lib/inspections/backend';
 
 export default async function ListingDetailsPage({ params }) {
-  const [{ id }, t, session] = await Promise.all([
-    params,
-    getT(),
-    getSession().catch(() => null),
-  ]);
+  const [{ id }, t, session] = await Promise.all([params, getT(), getSession().catch(() => null)]);
   const listing = await getListingById(id);
   if (!listing) notFound();
 

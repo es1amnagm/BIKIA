@@ -6,4 +6,6 @@ export async function generateMetadata() {
   return { title: t('reset.docTitle'), referrer: 'no-referrer', robots: { index: false, follow: false } };
 }
 
-export default function Page() { return <LoginExperience initialView="reset" />; }
+export default function Page() {
+  return <LoginExperience initialView="reset" />;
+}

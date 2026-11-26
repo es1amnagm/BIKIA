@@ -18,7 +18,9 @@ export default function FilterPanel({ t, f, options, ceiling }) {
             {f.q && <input type="hidden" name="q" value={f.q} />}
 
             <div className={styles.fGroup}>
-              <label className={styles.fLabel} htmlFor="f-category">{t('listings.category')}</label>
+              <label className={styles.fLabel} htmlFor="f-category">
+                {t('listings.category')}
+              </label>
               <div className={styles.selectWrap}>
                 <select id="f-category" name="category" className={styles.field} defaultValue={f.category}>
                   <option value="">{t('listings.cat.all')}</option>
@@ -28,7 +30,9 @@ export default function FilterPanel({ t, f, options, ceiling }) {
                     </option>
                   ))}
                 </select>
-                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </div>
             </div>
 
@@ -54,15 +58,21 @@ export default function FilterPanel({ t, f, options, ceiling }) {
             </fieldset>
 
             <div className={styles.fGroup}>
-              <label className={styles.fLabel} htmlFor="f-condition">{t('listings.filter.condition')}</label>
+              <label className={styles.fLabel} htmlFor="f-condition">
+                {t('listings.filter.condition')}
+              </label>
               <div className={styles.selectWrap}>
                 <select id="f-condition" name="condition" className={styles.field} defaultValue={f.condition}>
                   <option value="">{t('listings.filter.any')}</option>
                   {options.conditions.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
                 </select>
-                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </div>
             </div>
 
@@ -73,20 +83,30 @@ export default function FilterPanel({ t, f, options, ceiling }) {
             </fieldset>
 
             <div className={styles.fGroup}>
-              <label className={styles.fLabel} htmlFor="f-sort">{t('listings.filter.sort')}</label>
+              <label className={styles.fLabel} htmlFor="f-sort">
+                {t('listings.filter.sort')}
+              </label>
               <div className={styles.selectWrap}>
                 <select id="f-sort" name="sort" className={styles.field} defaultValue={f.sort}>
                   {SORTS.map((s) => (
-                    <option key={s} value={s}>{t(`listings.sort.${s}`)}</option>
+                    <option key={s} value={s}>
+                      {t(`listings.sort.${s}`)}
+                    </option>
                   ))}
                 </select>
-                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                <svg className={styles.caret} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </div>
             </div>
 
             <div className={styles.fActions}>
-              <button type="submit" className={styles.apply}>{t('listings.filter.apply')}</button>
-              <Link href="/listings" className={styles.reset}>{t('listings.filter.clear')}</Link>
+              <button type="submit" className={styles.apply}>
+                {t('listings.filter.apply')}
+              </button>
+              <Link href="/listings" className={styles.reset}>
+                {t('listings.filter.clear')}
+              </Link>
             </div>
           </NavForm>
         </div>

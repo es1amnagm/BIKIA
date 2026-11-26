@@ -42,13 +42,11 @@ export async function listAuctions(now = Date.now()) {
     if (auction) combined.set(patch.id, { ...auction, ...patch });
   }
 
-  return [...combined.values()]
-    .map((auction) => refreshAuction(auction, now))
-    .map(publicAuction);
+  return [...combined.values()].map((auction) => refreshAuction(auction, now)).map(publicAuction);
 }
 
 export async function getAuction(id, now = Date.now()) {
-  const stored = findAuction(id) ?? await readDemoRecord('auction', id);
+  const stored = findAuction(id) ?? (await readDemoRecord('auction', id));
   return currentAuction(await applySellerPatch(stored), now);
 }
 

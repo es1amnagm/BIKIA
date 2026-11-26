@@ -64,37 +64,37 @@ export default function AuctionSettlementAction({ auction, viewer }) {
   if (!viewer) return null;
 
   const completed = viewer.role === 'paid' || viewer.role === 'offer-accepted';
-  const title = viewer.role === 'winner'
-    ? 'auc.settlement.winnerTitle'
-    : viewer.role === 'second-bidder'
-      ? 'auc.settlement.offerTitle'
-      : 'auc.settlement.completedTitle';
-  const description = viewer.role === 'winner'
-    ? 'auc.settlement.winnerText'
-    : viewer.role === 'second-bidder'
-      ? 'auc.settlement.offerText'
-      : viewer.role === 'paid'
-        ? 'auc.settlement.paid'
-        : 'auc.settlement.accepted';
+  const title = viewer.role === 'winner' ? 'auc.settlement.winnerTitle' : viewer.role === 'second-bidder' ? 'auc.settlement.offerTitle' : 'auc.settlement.completedTitle';
+  const description = viewer.role === 'winner' ? 'auc.settlement.winnerText' : viewer.role === 'second-bidder' ? 'auc.settlement.offerText' : viewer.role === 'paid' ? 'auc.settlement.paid' : 'auc.settlement.accepted';
 
   return (
     <section className={styles.settlement}>
       <div className={styles.heading}>
         <h2>{t(title)}</h2>
-        <strong>{money(viewer.amount)} {t('auc.unit.egp')}</strong>
+        <strong>
+          {money(viewer.amount)} {t('auc.unit.egp')}
+        </strong>
       </div>
       <p className={styles.description}>{t(description)}</p>
       {deadline && (
         <div className={styles.deadline}>
-          <span>{t('auc.settlement.deadline')}: {new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(deadline))}</span>
+          <span>
+            {t('auc.settlement.deadline')}: {new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(deadline))}
+          </span>
           <b>{remaining(deadline - now, t)}</b>
         </div>
       )}
       {viewer.role === 'second-bidder' && <p className={styles.note}>{t('auc.settlement.noNewDeposit')}</p>}
       {!completed && deadline && deadline > now && (
-        <FlairButton type="button" className={styles.action} disabled={busy} onClick={() => runAction(viewer.role === 'winner' ? 'pay' : 'accept-offer')}>{t(viewer.role === 'winner' ? 'auc.settlement.pay' : 'auc.settlement.accept')}</FlairButton>
+        <FlairButton type="button" className={styles.action} disabled={busy} onClick={() => runAction(viewer.role === 'winner' ? 'pay' : 'accept-offer')}>
+          {t(viewer.role === 'winner' ? 'auc.settlement.pay' : 'auc.settlement.accept')}
+        </FlairButton>
       )}
-      {error && <p className={styles.error} role="alert">{t(`auc.bid.err.${error}`)}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {t(`auc.bid.err.${error}`)}
+        </p>
+      )}
     </section>
   );
 }

@@ -11,7 +11,6 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-
   const session = await getSession().catch(() => null);
   if (!session) redirect('/login?next=/listings/new');
   return <ListingWizard />;

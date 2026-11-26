@@ -33,11 +33,13 @@ export const dictionaries = {
     'home.eyebrow': 'Circular economy marketplace',
     'home.title1': 'Turn Waste',
     'home.title2': 'Into Value.',
-    'home.lead': 'A smarter way to connect recyclable materials, industrial scrap, and the people turning waste into new opportunities.',
+    'home.lead':
+      'A smarter way to connect recyclable materials, industrial scrap, and the people turning waste into new opportunities.',
     'home.explore': 'Explore BIKIA',
     'home.aboutEyebrow': 'Why BIKIA',
     'home.aboutTitle': 'Built around materials that still have a second life.',
-    'home.note': 'BIKIA is in early development. You can create an account now to follow along as the marketplace takes shape.',
+    'home.note':
+      'BIKIA is in early development. You can create an account now to follow along as the marketplace takes shape.',
     'home.noteLink': 'Create Account',
     'home.footer': 'BIKIA · Waste to Value',
 
@@ -49,7 +51,8 @@ export const dictionaries = {
     'orders.buyerTitle': 'My purchase requests',
     'orders.buyerSub': 'Track each request, pay before the deadline, and see what the seller decided.',
     'orders.sellerTitle': 'Incoming purchase requests',
-    'orders.sellerSub': 'Review each request, then accept or reject it. Accepting locks the price and quantity for 48 hours.',
+    'orders.sellerSub':
+      'Review each request, then accept or reject it. Accepting locks the price and quantity for 48 hours.',
     'orders.empty': 'No purchase requests yet.',
     'orders.loadError': 'Purchase requests are unavailable right now. Please try again later.',
     'orders.qty': 'Quantity',
@@ -67,6 +70,7 @@ export const dictionaries = {
     'orders.status.cancelled': 'Cancelled',
     'orders.accept': 'Accept',
     'orders.reject': 'Reject',
+    'orders.cancel': 'Cancel request',
     'orders.pay': 'Pay now',
     'orders.viewPay': 'Go to payment',
     'orders.waitingSeller': 'Waiting for the seller to respond.',
@@ -82,6 +86,7 @@ export const dictionaries = {
     'orders.notFound': 'Purchase request not found.',
     'orders.backToPurchases': 'Back to my purchase requests',
     'orders.err.auth': 'Sign in to continue.',
+    'orders.err.invalid': 'The request could not be submitted. Check the details and try again.',
     'orders.err.invalidState': 'This request can no longer be changed.',
     'orders.err.unavailable': 'That quantity is no longer available.',
     'orders.err.belowMinimum': 'The quantity is below the minimum order.',
@@ -112,7 +117,8 @@ export const dictionaries = {
     'listings.cat.others': 'Others',
     'listings.clear': 'Clear search',
     'listings.emptyNone': 'No listings yet.',
-    'listings.emptyNoneText': 'BIKIA is in early development. Listings will appear here as soon as sellers start posting.',
+    'listings.emptyNoneText':
+      'BIKIA is in early development. Listings will appear here as soon as sellers start posting.',
     'listings.emptyMatch': 'No listings match your search.',
     'listings.emptyMatchText': 'Try a different keyword or choose another category.',
 
@@ -222,7 +228,8 @@ export const dictionaries = {
     'auc.deposit.title': 'Auction deposit',
     'auc.deposit.amount': 'Deposit amount',
     'auc.deposit.required': 'Pay the participation deposit before placing a bid.',
-    'auc.deposit.note': 'This is a participation deposit, not the purchase price. If you don\'t win the auction, your deposit will be refunded in full, with no deductions.',
+    'auc.deposit.note':
+      "This is a participation deposit, not the purchase price. If you don't win the auction, your deposit will be refunded in full, with no deductions.",
     'auc.deposit.pay': 'Pay deposit',
     'auc.deposit.paid': 'Deposit paid. You can place bids without paying it again.',
     'auc.deposit.cancel': 'Cancel',
@@ -289,11 +296,13 @@ export const dictionaries = {
     'auc.new.ph.notes': 'e.g. Sold as one lot, loaded from our warehouse…',
     'auc.new.optional': 'Optional',
     'auc.new.reserve.title': 'Minimum selling price (reserve)',
-    'auc.new.reserve.lead': 'The lowest price you are willing to sell for. Leave it off and the auction runs with no minimum.',
+    'auc.new.reserve.lead':
+      'The lowest price you are willing to sell for. Leave it off and the auction runs with no minimum.',
     'auc.new.reserve.toggle': 'Set a minimum selling price',
     'auc.new.reserve.field': 'Minimum selling price',
     'auc.new.reserve.hint': 'Must be equal to or higher than the starting price.',
-    'auc.new.reserve.explain': 'If the auction ends and the highest bid is below this price, the auction is unsuccessful and the item is not sold. If the highest bid reaches or passes it, the auction continues as usual.',
+    'auc.new.reserve.explain':
+      'If the auction ends and the highest bid is below this price, the auction is unsuccessful and the item is not sold. If the highest bid reaches or passes it, the auction continues as usual.',
     'auc.new.preview.title': 'How bidding will start',
     'auc.new.preview.opening': 'Opening price',
     'auc.new.preview.firstBid': 'Lowest first bid',
@@ -368,7 +377,8 @@ export const dictionaries = {
     'auc.outcome.soldFallback': 'Sold at the second-highest bid:',
     'auc.outcome.unsold': 'Auction closed without a sale.',
     'auc.settlement.awaiting': 'The auction ended. The winner has 24 hours to pay.',
-    'auc.settlement.secondOffer': 'The winner did not pay in time. Their deposit was forfeited and the second-highest bidder has a 24-hour offer.',
+    'auc.settlement.secondOffer':
+      'The winner did not pay in time. Their deposit was forfeited and the second-highest bidder has a 24-hour offer.',
     'auc.settlement.winnerTitle': 'You won the auction',
     'auc.settlement.winnerText': 'Pay the winning bid within 24 hours.',
     'auc.settlement.offerTitle': 'You have a second chance',
@@ -414,7 +424,8 @@ export const dictionaries = {
     'h.feat.all': 'View all listings',
     'h.feat.view': 'View listing',
     'h.feat.emptyTitle': 'The first listings are on their way',
-    'h.feat.emptyText': 'BIKIA is in early development. Featured materials will appear here as soon as suppliers start posting.',
+    'h.feat.emptyText':
+      'BIKIA is in early development. Featured materials will appear here as soon as suppliers start posting.',
     'h.feat.emptyCta': 'Go to Listings',
 
     'h.how.eyebrow': 'How BIKIA works',
@@ -430,7 +441,8 @@ export const dictionaries = {
 
     'h.bs.eyebrow': 'Buyers & sellers',
     'h.bs.title': 'Two roles, one marketplace',
-    'h.bs.intro': 'Whether you are looking for materials or have materials to offer, BIKIA is built around both sides of the trade. Choose your role to see how it works.',
+    'h.bs.intro':
+      'Whether you are looking for materials or have materials to offer, BIKIA is built around both sides of the trade. Choose your role to see how it works.',
     'h.bs.tabs': 'Choose a role',
     'h.bs.buyer': 'Buyer',
     'h.bs.seller': 'Seller',
@@ -462,7 +474,8 @@ export const dictionaries = {
     'h.auc.badge': 'Coming with the marketplace launch',
     'h.auc.eyebrow': 'Auctions',
     'h.auc.title': 'A home for larger lots and bulk materials',
-    'h.auc.text': 'BIKIA is preparing an auction space for larger lots of recyclable and industrial materials. No auctions are live yet. Visit the Auctions page to see its current status.',
+    'h.auc.text':
+      'BIKIA is preparing an auction space for larger lots of recyclable and industrial materials. No auctions are live yet. Visit the Auctions page to see its current status.',
     'h.auc.cta': 'Visit Auctions',
 
     'h.cta.title': 'Ready to give materials a second life?',
@@ -471,7 +484,8 @@ export const dictionaries = {
     'h.cta.primary': 'Create an account',
     'h.cta.secondary': 'Explore listings',
 
-    'h.foot.about': 'BIKIA connects suppliers and buyers of recyclable and industrial materials, turning waste into value.',
+    'h.foot.about':
+      'BIKIA connects suppliers and buyers of recyclable and industrial materials, turning waste into value.',
     'h.foot.explore': 'Explore',
     'h.foot.market': 'Marketplace',
     'h.foot.account': 'Account',
@@ -552,7 +566,7 @@ export const dictionaries = {
     'register.companyEmail': 'Company Email',
     'register.country': 'Country',
     'register.city': 'City',
-    'register.street': 'Street (optional)',
+    'register.street': 'Street',
     'register.description': 'Description (optional)',
     'register.ph.firstName': 'Malak',
     'register.ph.lastName': 'Hany',
@@ -576,7 +590,8 @@ export const dictionaries = {
     'forgot.sending': 'Sending…',
     'forgot.sentTitle': 'Check your email',
     'forgot.sentText1': 'If an account exists for',
-    'forgot.sentText2': 'we’ve sent a link to reset your password. The link works once and expires soon, so use it right away. Check your spam folder if it doesn’t arrive.',
+    'forgot.sentText2':
+      'we’ve sent a link to reset your password. The link works once and expires soon, so use it right away. Check your spam folder if it doesn’t arrive.',
     'forgot.otherEmail': 'Use a different email',
 
     'reset.docTitle': 'Reset password · Bikia',
@@ -589,7 +604,8 @@ export const dictionaries = {
     'reset.doneTitle': 'Password updated',
     'reset.doneText': 'Your password has been changed. Sign in with your new password.',
     'reset.invalidTitle': 'Link not valid',
-    'reset.invalidText': 'This reset link is invalid, has expired, or has already been used. Request a new one to continue. If you opened it from your email, use the link in the message again.',
+    'reset.invalidText':
+      'This reset link is invalid, has expired, or has already been used. Request a new one to continue. If you opened it from your email, use the link in the message again.',
     'reset.requestNew': 'Request a new link',
     'reset.checking': 'Loading…',
 
@@ -606,7 +622,9 @@ export const dictionaries = {
     'auth.err.countryLong': 'That country is too long.',
     'auth.err.city': 'Enter your city.',
     'auth.err.cityLong': 'That city is too long.',
+    'auth.err.street': 'Enter your street.',
     'auth.err.streetLong': 'That street is too long.',
+    'auth.err.inactive': 'Your account is not active yet. Check your email for the verification link.',
     'auth.err.descriptionLong': 'That description is too long.',
     'auth.err.phoneRequired': 'Enter your phone number.',
     'auth.err.companyPhoneRequired': 'Enter a company phone number.',
@@ -732,7 +750,8 @@ export const dictionaries = {
     'listings.new.submitNote': 'After you submit, the listing stays in Pending Review. It is not shown to other users.',
     'listings.new.success.title': 'Listing submitted',
     'listings.new.success.msg1': 'Your listing has been successfully submitted for review!',
-    'listings.new.success.msg2': 'Our support team will review your listing within 24 hours. You will be notified once the review is complete.',
+    'listings.new.success.msg2':
+      'Our support team will review your listing within 24 hours. You will be notified once the review is complete.',
     'listings.new.success.note': 'Your listing will not be visible to other users until it has been approved.',
     'listings.new.status.label': 'Status',
     'listings.new.status.pending': 'Pending Review',
@@ -801,7 +820,8 @@ export const dictionaries = {
     'home.eyebrow': 'سوق الاقتصاد الدائري',
     'home.title1': 'حوّل النفايات',
     'home.title2': 'إلى قيمة.',
-    'home.lead': 'طريقة أذكى لربط المواد القابلة لإعادة التدوير والخردة الصناعية بالأشخاص الذين يحوّلون النفايات إلى فرص جديدة.',
+    'home.lead':
+      'طريقة أذكى لربط المواد القابلة لإعادة التدوير والخردة الصناعية بالأشخاص الذين يحوّلون النفايات إلى فرص جديدة.',
     'home.explore': 'اكتشف بيكيا',
     'home.aboutEyebrow': 'لماذا بيكيا',
     'home.aboutTitle': 'مبنية حول مواد ما زالت لها حياة ثانية.',
@@ -835,6 +855,7 @@ export const dictionaries = {
     'orders.status.cancelled': 'ملغي',
     'orders.accept': 'قبول',
     'orders.reject': 'رفض',
+    'orders.cancel': 'إلغاء الطلب',
     'orders.pay': 'ادفع الآن',
     'orders.viewPay': 'إلى الدفع',
     'orders.waitingSeller': 'بانتظار رد البائع.',
@@ -850,6 +871,7 @@ export const dictionaries = {
     'orders.notFound': 'طلب الشراء غير موجود.',
     'orders.backToPurchases': 'رجوع إلى طلباتي',
     'orders.err.auth': 'سجّل الدخول للمتابعة.',
+    'orders.err.invalid': 'تعذّر إرسال الطلب. راجع البيانات وحاول تاني.',
     'orders.err.invalidState': 'حالة الطلب لا تسمح بهذا الإجراء.',
     'orders.err.unavailable': 'الكمية دي لم تعد متاحة.',
     'orders.err.belowMinimum': 'الكمية أقل من الحد الأدنى للطلب.',
@@ -990,7 +1012,8 @@ export const dictionaries = {
     'auc.deposit.title': 'تأمين المزاد',
     'auc.deposit.amount': 'قيمة التأمين',
     'auc.deposit.required': 'ادفع تأمين المشاركة قبل ما تبعت مزايدة.',
-    'auc.deposit.note': 'ده تأمين للمشاركة في المزاد، مش سعر شراء المادة. لو مكسبتش المزاد، هيرجعلك مبلغ التأمين كامل من غير أي خصومات.',
+    'auc.deposit.note':
+      'ده تأمين للمشاركة في المزاد، مش سعر شراء المادة. لو مكسبتش المزاد، هيرجعلك مبلغ التأمين كامل من غير أي خصومات.',
     'auc.deposit.pay': 'دفع التأمين',
     'auc.deposit.paid': 'تم دفع التأمين. تقدر تزايد من غير ما تدفعه تاني.',
     'auc.deposit.cancel': 'إلغاء',
@@ -1061,7 +1084,8 @@ export const dictionaries = {
     'auc.new.reserve.toggle': 'حدّد أقل سعر للبيع',
     'auc.new.reserve.field': 'أقل سعر للبيع',
     'auc.new.reserve.hint': 'لازم يكون مساوي أو أكبر من سعر البداية.',
-    'auc.new.reserve.explain': 'لو المزاد خلص وأعلى مزايدة أقل من السعر ده، المزاد بيعتبر غير ناجح والمنتج مش بيتباع. ولو أعلى مزايدة وصلت للسعر أو عدّته، المزاد بيكمل عادي.',
+    'auc.new.reserve.explain':
+      'لو المزاد خلص وأعلى مزايدة أقل من السعر ده، المزاد بيعتبر غير ناجح والمنتج مش بيتباع. ولو أعلى مزايدة وصلت للسعر أو عدّته، المزاد بيكمل عادي.',
     'auc.new.preview.title': 'المزايدة هتبدأ إزاي',
     'auc.new.preview.opening': 'سعر الافتتاح',
     'auc.new.preview.firstBid': 'أقل مزايدة أولى',
@@ -1136,7 +1160,8 @@ export const dictionaries = {
     'auc.outcome.soldFallback': 'اتباع بسعر ثاني أعلى مزايدة:',
     'auc.outcome.unsold': 'انتهى المزاد بدون بيع.',
     'auc.settlement.awaiting': 'انتهى المزاد والفائز ليه 24 ساعة عشان يدفع.',
-    'auc.settlement.secondOffer': 'الفائز مدفعش في الوقت المحدد، وتمت مصادرة تأمينه، وثاني أعلى مزايد ليه عرض لمدة 24 ساعة.',
+    'auc.settlement.secondOffer':
+      'الفائز مدفعش في الوقت المحدد، وتمت مصادرة تأمينه، وثاني أعلى مزايد ليه عرض لمدة 24 ساعة.',
     'auc.settlement.winnerTitle': 'إنت فائز بالمزاد',
     'auc.settlement.winnerText': 'ادفع قيمة المزايدة الفائزة خلال 24 ساعة.',
     'auc.settlement.offerTitle': 'عندك فرصة تانية',
@@ -1198,7 +1223,8 @@ export const dictionaries = {
 
     'h.bs.eyebrow': 'المشترون والبائعون',
     'h.bs.title': 'دوران، وسوق واحد',
-    'h.bs.intro': 'سواء كنت تبحث عن مواد أو لديك مواد تعرضها، فإن بيكيا مبني حول طرفي التجارة. اختر دورك لترى كيف تعمل المنصة.',
+    'h.bs.intro':
+      'سواء كنت تبحث عن مواد أو لديك مواد تعرضها، فإن بيكيا مبني حول طرفي التجارة. اختر دورك لترى كيف تعمل المنصة.',
     'h.bs.tabs': 'اختر دورًا',
     'h.bs.buyer': 'مشتري',
     'h.bs.seller': 'بائع',
@@ -1230,7 +1256,8 @@ export const dictionaries = {
     'h.auc.badge': 'قريبًا مع إطلاق السوق',
     'h.auc.eyebrow': 'المزادات',
     'h.auc.title': 'مساحة للدفعات الكبيرة والمواد بالجملة',
-    'h.auc.text': 'تُجهّز بيكيا مساحة للمزادات على الدفعات الكبيرة من المواد القابلة لإعادة التدوير والمواد الصناعية. لا توجد مزادات مباشرة حاليًا. زر صفحة المزادات لمعرفة حالتها الحالية.',
+    'h.auc.text':
+      'تُجهّز بيكيا مساحة للمزادات على الدفعات الكبيرة من المواد القابلة لإعادة التدوير والمواد الصناعية. لا توجد مزادات مباشرة حاليًا. زر صفحة المزادات لمعرفة حالتها الحالية.',
     'h.auc.cta': 'زيارة المزادات',
 
     'h.cta.title': 'هل أنت مستعد لمنح المواد حياة ثانية؟',
@@ -1239,7 +1266,8 @@ export const dictionaries = {
     'h.cta.primary': 'إنشاء حساب',
     'h.cta.secondary': 'استكشاف الإعلانات',
 
-    'h.foot.about': 'تربط بيكيا بين موردي ومشتري المواد القابلة لإعادة التدوير والمواد الصناعية، لتحويل النفايات إلى قيمة.',
+    'h.foot.about':
+      'تربط بيكيا بين موردي ومشتري المواد القابلة لإعادة التدوير والمواد الصناعية، لتحويل النفايات إلى قيمة.',
     'h.foot.explore': 'استكشف',
     'h.foot.market': 'السوق',
     'h.foot.account': 'الحساب',
@@ -1320,7 +1348,7 @@ export const dictionaries = {
     'register.companyEmail': 'بريد الشركة الإلكتروني',
     'register.country': 'الدولة',
     'register.city': 'المدينة',
-    'register.street': 'الشارع (اختياري)',
+    'register.street': 'الشارع',
     'register.description': 'الوصف (اختياري)',
     'register.ph.firstName': 'ملك',
     'register.ph.lastName': 'هاني',
@@ -1344,7 +1372,8 @@ export const dictionaries = {
     'forgot.sending': 'جارٍ الإرسال…',
     'forgot.sentTitle': 'تحقق من بريدك الإلكتروني',
     'forgot.sentText1': 'إذا كان هناك حساب مرتبط بـ',
-    'forgot.sentText2': 'فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. الرابط صالح لمرة واحدة وينتهي قريبًا، لذا استخدمه فورًا. تحقق من مجلد الرسائل غير المرغوب فيها إذا لم يصل.',
+    'forgot.sentText2':
+      'فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. الرابط صالح لمرة واحدة وينتهي قريبًا، لذا استخدمه فورًا. تحقق من مجلد الرسائل غير المرغوب فيها إذا لم يصل.',
     'forgot.otherEmail': 'استخدام بريد آخر',
 
     'reset.docTitle': 'إعادة تعيين كلمة المرور · بيكيا',
@@ -1357,7 +1386,8 @@ export const dictionaries = {
     'reset.doneTitle': 'تم تحديث كلمة المرور',
     'reset.doneText': 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.',
     'reset.invalidTitle': 'الرابط غير صالح',
-    'reset.invalidText': 'رابط إعادة التعيين غير صالح أو منتهي أو مستخدم من قبل. اطلب رابطًا جديدًا للمتابعة. إذا فتحته من بريدك، استخدم الرابط الموجود في الرسالة مرة أخرى.',
+    'reset.invalidText':
+      'رابط إعادة التعيين غير صالح أو منتهي أو مستخدم من قبل. اطلب رابطًا جديدًا للمتابعة. إذا فتحته من بريدك، استخدم الرابط الموجود في الرسالة مرة أخرى.',
     'reset.requestNew': 'طلب رابط جديد',
     'reset.checking': 'جارٍ التحميل…',
 
@@ -1374,7 +1404,9 @@ export const dictionaries = {
     'auth.err.countryLong': 'اسم الدولة طويل جدًا.',
     'auth.err.city': 'أدخل المدينة.',
     'auth.err.cityLong': 'اسم المدينة طويل جدًا.',
+    'auth.err.street': 'أدخل اسم الشارع.',
     'auth.err.streetLong': 'اسم الشارع طويل جدًا.',
+    'auth.err.inactive': 'حسابك لسه مش مفعّل. راجع إيميلك عشان رابط التأكيد.',
     'auth.err.descriptionLong': 'الوصف طويل جدًا.',
     'auth.err.phoneRequired': 'أدخل رقم هاتفك.',
     'auth.err.companyPhoneRequired': 'أدخل رقم هاتف الشركة.',
@@ -1452,7 +1484,8 @@ export const dictionaries = {
     'listings.new.drop.count': 'تمت إضافة {n} من {max}',
     'listings.new.remove': 'إزالة',
     'listings.new.f.video': 'فيديوهات المادة',
-    'listings.new.hint.video': 'ارفع فيديو واحدًا أو اثنين، مدة كل فيديو من 5 إلى 60 ثانية (MP4 أو WebM أو MOV، حتى 100 ميجابايت للفيديو).',
+    'listings.new.hint.video':
+      'ارفع فيديو واحدًا أو اثنين، مدة كل فيديو من 5 إلى 60 ثانية (MP4 أو WebM أو MOV، حتى 100 ميجابايت للفيديو).',
     'listings.new.drop.video': 'اختر فيديو أو اسحبه إلى هنا',
     'listings.new.video.length': 'المدة: {s} ثانية',
     'listings.new.f.quantityMode': 'نوع الإعلان',

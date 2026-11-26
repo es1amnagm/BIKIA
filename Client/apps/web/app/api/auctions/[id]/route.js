@@ -3,10 +3,7 @@ import { acceptOffer, bid, payDeposit, payWinner } from '@/lib/auctions/backend'
 import { currentSubject, failure, unauthorized } from '@/lib/auctions/api';
 
 function invalidAction() {
-  return NextResponse.json(
-    { error: 'Choose a valid auction action.', code: 'invalidState' },
-    { status: 400 }
-  );
+  return NextResponse.json({ error: 'Choose a valid auction action.', code: 'invalidState' }, { status: 400 });
 }
 
 export async function POST(request, { params }) {

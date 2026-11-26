@@ -13,7 +13,7 @@ BIKIA's authentication frontend provides a streamlined experience for account ac
 - **Two-Step Registration:** Collect personal information first, followed by company details.
 - **International Phone Input:** Select a country dialing code using a searchable dropdown containing countries worldwide.
 - **Egyptian Phone Validation:** Validate Egyptian mobile numbers for both personal and company phone fields.
-- **Buyer / Seller Account Types:** Connect the selected account type from the registration form to the server.
+- **Buyer / Seller Account Types:** Collected in the registration form. The backend register route has no account-type field (new companies are created with the OWNER role), so it is not sent.
 - **Forgot Password:** Request a password reset using an email address.
 - **Reset Password:** Set a new password using a single-use reset token.
 - **Form Feedback:** Display validation errors, request failures, and service availability messages.
@@ -72,7 +72,7 @@ Users can select their account type:
 - **Buyer** — For users looking to purchase surplus materials.
 - **Seller** — For users offering surplus materials for sale.
 
-The selected account type is passed from the registration form to the server as part of the account creation request.
+The backend register route (`POST /api/auth/register`) has no account-type field, so this choice is collected in the form but is not sent to the backend.
 
 ## 🔄 Authentication Flow
 
@@ -105,24 +105,6 @@ Reset tokens are generated and validated by the backend. They should be securely
 - **Authentication API Routes** — Handle login, registration, and password recovery requests.
 - **HTTP Cookies** — Maintain signed authentication sessions.
 - **Git & GitHub** — Version control and collaboration.
-
-## 🔌 Authentication Architecture
-
-The application separates the frontend authentication experience from the user backend and email delivery service.
-
-The frontend communicates with configurable authentication endpoints for login, registration, and password recovery. If a required endpoint is not configured, the relevant operation returns a clear unavailable response rather than reporting false success.
-
-### Development Authentication Backend
-
-A development-only reference backend is included for local testing. It uses in-memory user storage, password hashing with scrypt, and hashed single-use password reset tokens.
-
-Since no real email provider is configured locally, password reset links are printed to the development backend's terminal. This implementation is intended for development and is not a production user database or email service.
-
-### Production Configuration
-
-Production deployments require the appropriate server-side environment variables, a real authentication backend, a configured public application URL for reset links, and a real email delivery service.
-
-The development authentication backend is restricted to development use and refuses to run in production mode.
 
 ## 🌱 About BIKIA
 

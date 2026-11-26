@@ -4,6 +4,13 @@ import { confirmPasswordReset } from '@/lib/auth/server/account-backend';
 import { clientIp, rateLimit } from '@/lib/auth/server/rate-limit';
 import { fieldErrors, GENERIC_ERROR, readJson, tooMany } from '@/lib/auth/server/http';
 
+export function GET(req) {
+  const token = new URL(req.url).searchParams.get('token') ?? '';
+  const target = new URL('/reset-password', req.url);
+  if (token) target.searchParams.set('token', token);
+  return NextResponse.redirect(target, 303);
+}
+
 export async function POST(req) {
   try {
     const ip = rateLimit(`reset:ip:${clientIp(req)}`, 10, 15 * 60_000);
@@ -12,17 +19,24 @@ export async function POST(req) {
     const parsed = resetSchema.safeParse(await readJson(req));
     if (!parsed.success) {
       const fields = fieldErrors(parsed.error.issues);
-      if (fields.token) return NextResponse.json({ error: 'This reset link is invalid or has expired. Please request a new one.', code: 'INVALID_TOKEN' }, { status: 400 });
+      if (fields.token)
+        return NextResponse.json(
+          { error: 'This reset link is invalid or has expired. Please request a new one.', code: 'INVALID_TOKEN' },
+          { status: 400 },
+        );
       return NextResponse.json({ error: 'Please check the form and try again.', fields }, { status: 400 });
     }
 
     const r = await confirmPasswordReset(parsed.data.token, parsed.data.password);
     if (!r.ok) {
-      return NextResponse.json({
-        error: r.error,
-        ...('code' in r && r.code ? { code: r.code } : {}),
-        ...(r.field ? { fields: { [r.field]: r.error } } : {})
-      }, { status: r.status });
+      return NextResponse.json(
+        {
+          error: r.error,
+          ...('code' in r && r.code ? { code: r.code } : {}),
+          ...(r.field ? { fields: { [r.field]: r.error } } : {}),
+        },
+        { status: r.status },
+      );
     }
     return NextResponse.json({ ok: true });
   } catch {

@@ -5,8 +5,22 @@ import HomeIcon from './HomeIcons';
 import styles from './BuyerSeller.module.css';
 
 const ROLES = {
-  buyer: { icon: 'search', steps: [{ id: 'b1', icon: 'search' }, { id: 'b2', icon: 'weight' }, { id: 'b3', icon: 'truck' }] },
-  seller: { icon: 'upload', steps: [{ id: 's1', icon: 'upload' }, { id: 's2', icon: 'users' }, { id: 's3', icon: 'check' }] },
+  buyer: {
+    icon: 'search',
+    steps: [
+      { id: 'b1', icon: 'search' },
+      { id: 'b2', icon: 'weight' },
+      { id: 'b3', icon: 'truck' },
+    ],
+  },
+  seller: {
+    icon: 'upload',
+    steps: [
+      { id: 's1', icon: 'upload' },
+      { id: 's2', icon: 'users' },
+      { id: 's3', icon: 'check' },
+    ],
+  },
 };
 const ORDER = ['buyer', 'seller'];
 
@@ -34,7 +48,8 @@ export default function BuyerSeller({ images }) {
           <span className={styles.thumb} aria-hidden />
           {ORDER.map((r) => (
             <button key={r} ref={(el) => { tabs.current[r] = el; }} type="button" role="tab" id={`bs-tab-${r}`} aria-selected={role === r} aria-controls={`bs-panel-${r}`} tabIndex={role === r ? 0 : -1} className={styles.tab} onClick={() => setRole(r)}>
-              <HomeIcon name={ROLES[r].icon} size={18} />{t(`h.bs.${r}`)}
+              <HomeIcon name={ROLES[r].icon} size={18} />
+              {t(`h.bs.${r}`)}
             </button>
           ))}
         </div>
@@ -45,7 +60,9 @@ export default function BuyerSeller({ images }) {
               {ROLES[r].steps.map((s, i) => (
                 <li key={s.id} className={styles.step} style={{ '--n': i }}>
                   <span className={styles.num}>0{i + 1}</span>
-                  <span className={styles.stepIcon}><HomeIcon name={s.icon} size={22} /></span>
+                  <span className={styles.stepIcon}>
+                    <HomeIcon name={s.icon} size={22} />
+                  </span>
                   <span className={styles.stepText}>
                     <b>{t(`h.bs.${s.id}.title`)}</b>
                     <span>{t(`h.bs.${s.id}.text`)}</span>
@@ -64,7 +81,9 @@ export default function BuyerSeller({ images }) {
             {images[r] ? (
               <img src={images[r]} alt="" loading="lazy" decoding="async" />
             ) : (
-              <span className={styles.shotFallback} aria-hidden><HomeIcon name={ROLES[r].icon} size={44} /></span>
+              <span className={styles.shotFallback} aria-hidden>
+                <HomeIcon name={ROLES[r].icon} size={44} />
+              </span>
             )}
             <figcaption>{t(`h.bs.${r}`)}</figcaption>
           </figure>

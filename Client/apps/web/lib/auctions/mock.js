@@ -121,7 +121,9 @@ function buildParticipants(auction, now) {
   const hasBids = Number(auction.bids) > 0;
   const count = hasBids
     ? Math.min(Number(auction.bids), MAX_PARTICIPANTS)
-    : hasStarted ? Math.min(2, companies.length) : 0;
+    : hasStarted
+      ? Math.min(2, companies.length)
+      : 0;
   const latestBidTime = Math.min(now, Date.parse(auction.endAt));
   const baseBidCount = hasBids ? Math.floor(Number(auction.bids) / count) : 0;
   const extraBidCount = hasBids ? Number(auction.bids) % count : 0;
@@ -135,9 +137,7 @@ function buildParticipants(auction, now) {
         ? Number(auction.currentBid)
         : Math.max(Number(auction.startingPrice), Number(auction.currentBid) - Number(auction.increment) * index * 2)
       : null;
-    const placedAt = hasBids
-      ? new Date(latestBidTime - (index + 1) * 35 * MINUTE).toISOString()
-      : null;
+    const placedAt = hasBids ? new Date(latestBidTime - (index + 1) * 35 * MINUTE).toISOString() : null;
     return {
       ...company,
       amount,
@@ -198,47 +198,133 @@ function build(product, extra, now) {
 export function getAuctions(now = Date.now()) {
   const [copper, pet, kraft, aluminium, hdpe, oak, leather, cullet] = AUCTION_PRODUCTS;
   return [
-    build(copper, {
-      startingPrice: 180000, currentBid: 205000, bids: 14, increment: 5000,
-      reservePrice: 220000, startAt: at(now, -26), endAt: at(now, 5),
-    }, now),
-    build(pet, {
-      startingPrice: 24000, currentBid: 31500, bids: 21, increment: 500,
-      reservePrice: 30000, startAt: at(now, -10), endAt: at(now, 18),
-    }, now),
-    build(kraft, {
-      startingPrice: 9000, currentBid: 11200, bids: 8, increment: 200, startAt: at(now, -2), endAt: at(now, 70),
-    }, now),
-    build(aluminium, {
-      startingPrice: 120000, currentBid: 120000, bids: 0, increment: 2500, startAt: at(now, -1), endAt: at(now, 46),
-    }, now),
-    build(hdpe, {
-      startingPrice: 42000, currentBid: 47500, bids: 6, increment: 500,
-      reservePrice: 50000, startAt: at(now, -4), endAt: at(now, 12),
-    }, now),
-    build(oak, {
-      startingPrice: 15000, currentBid: 15000, bids: 0, increment: 250, startAt: at(now, 6), endAt: at(now, 78),
-    }, now),
-    build(leather, {
-      startingPrice: 5000, currentBid: 5000, bids: 0, increment: 100, startAt: at(now, 30), endAt: at(now, 120),
-    }, now),
-    build(cullet, {
-      startingPrice: 7500, currentBid: 8600, bids: 5, increment: 200,
-      reservePrice: 8000, startAt: at(now, -90), endAt: at(now, -6),
-    }, now),
-    build(oak, {
-      id: 'auc-p-oak-unsold',
-      startingPrice: 15000,
-      currentBid: 15000,
-      bids: 0,
-      increment: 250,
-      startAt: at(now, -120),
-      endAt: at(now, -24),
-    }, now),
-    build(pet, {
-      id: 'auc-p-pet-2', startingPrice: 30000, currentBid: 36000, bids: 11, increment: 500,
-      startAt: at(now, -140), endAt: at(now, -30), settlementStatus: 'paid',
-    }, now),
+    build(
+      copper,
+      {
+        startingPrice: 180000,
+        currentBid: 205000,
+        bids: 14,
+        increment: 5000,
+        reservePrice: 220000,
+        startAt: at(now, -26),
+        endAt: at(now, 5),
+      },
+      now,
+    ),
+    build(
+      pet,
+      {
+        startingPrice: 24000,
+        currentBid: 31500,
+        bids: 21,
+        increment: 500,
+        reservePrice: 30000,
+        startAt: at(now, -10),
+        endAt: at(now, 18),
+      },
+      now,
+    ),
+    build(
+      kraft,
+      {
+        startingPrice: 9000,
+        currentBid: 11200,
+        bids: 8,
+        increment: 200,
+        startAt: at(now, -2),
+        endAt: at(now, 70),
+      },
+      now,
+    ),
+    build(
+      aluminium,
+      {
+        startingPrice: 120000,
+        currentBid: 120000,
+        bids: 0,
+        increment: 2500,
+        startAt: at(now, -1),
+        endAt: at(now, 46),
+      },
+      now,
+    ),
+    build(
+      hdpe,
+      {
+        startingPrice: 42000,
+        currentBid: 47500,
+        bids: 6,
+        increment: 500,
+        reservePrice: 50000,
+        startAt: at(now, -4),
+        endAt: at(now, 12),
+      },
+      now,
+    ),
+    build(
+      oak,
+      {
+        startingPrice: 15000,
+        currentBid: 15000,
+        bids: 0,
+        increment: 250,
+        startAt: at(now, 6),
+        endAt: at(now, 78),
+      },
+      now,
+    ),
+    build(
+      leather,
+      {
+        startingPrice: 5000,
+        currentBid: 5000,
+        bids: 0,
+        increment: 100,
+        startAt: at(now, 30),
+        endAt: at(now, 120),
+      },
+      now,
+    ),
+    build(
+      cullet,
+      {
+        startingPrice: 7500,
+        currentBid: 8600,
+        bids: 5,
+        increment: 200,
+        reservePrice: 8000,
+        startAt: at(now, -90),
+        endAt: at(now, -6),
+      },
+      now,
+    ),
+    build(
+      oak,
+      {
+        id: 'auc-p-oak-unsold',
+        startingPrice: 15000,
+        currentBid: 15000,
+        bids: 0,
+        increment: 250,
+        startAt: at(now, -120),
+        endAt: at(now, -24),
+      },
+      now,
+    ),
+    build(
+      pet,
+      {
+        id: 'auc-p-pet-2',
+        startingPrice: 30000,
+        currentBid: 36000,
+        bids: 11,
+        increment: 500,
+        startAt: at(now, -140),
+        endAt: at(now, -30),
+        settlementStatus: 'paid',
+      },
+      now,
+    ),
   ];
 }
 

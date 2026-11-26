@@ -1,8 +1,14 @@
 import FlairButton from '@bikia/ui/FlairButton';
 import { getT } from '@/lib/i18n/server';
 import {
-  AuctionsSection, BuyerSellerSection, CtaSection, FeaturedSection,
-  HowSection, MaterialsSection, StatsSection, WhySection,
+  AuctionsSection,
+  BuyerSellerSection,
+  CtaSection,
+  FeaturedSection,
+  HowSection,
+  MaterialsSection,
+  StatsSection,
+  WhySection,
 } from './HomeSections';
 import HomeFooter from './HomeFooter';
 import styles from './HomePage.module.css';
@@ -20,10 +26,14 @@ export default async function HomePage() {
 
         <div className={styles.copy}>
           <p className={styles.eyebrow}>{t('home.eyebrow')}</p>
-          <h1 className={styles.title}>{t('home.title1')} <span>{t('home.title2')}</span></h1>
+          <h1 className={styles.title}>
+            {t('home.title1')} <span>{t('home.title2')}</span>
+          </h1>
           <p className={styles.lead}>{t('home.lead')}</p>
           <div className={styles.actions}>
-            <FlairButton href="#about" className={styles.primary}>{t('home.explore')}</FlairButton>
+            <FlairButton href="#about" className={styles.primary}>
+              {t('home.explore')}
+            </FlairButton>
           </div>
         </div>
       </section>

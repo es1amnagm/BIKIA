@@ -26,14 +26,8 @@ export default function FlairButton(props) {
 
       const getXY = (event) => {
         const { left, top, width, height } = button.getBoundingClientRect();
-        const xt = gsap.utils.pipe(
-          gsap.utils.mapRange(0, width, 0, 100),
-          gsap.utils.clamp(0, 100),
-        );
-        const yt = gsap.utils.pipe(
-          gsap.utils.mapRange(0, height, 0, 100),
-          gsap.utils.clamp(0, 100),
-        );
+        const xt = gsap.utils.pipe(gsap.utils.mapRange(0, width, 0, 100), gsap.utils.clamp(0, 100));
+        const yt = gsap.utils.pipe(gsap.utils.mapRange(0, height, 0, 100), gsap.utils.clamp(0, 100));
         return { x: xt(event.clientX - left), y: yt(event.clientY - top) };
       };
 

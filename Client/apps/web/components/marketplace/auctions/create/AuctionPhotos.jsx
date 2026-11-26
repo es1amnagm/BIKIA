@@ -91,50 +91,27 @@ export default function AuctionPhotos({ images, set, error, t }) {
 
   return (
     <div className={`${s.full} ${s.media}`}>
-      <span className={s.mediaLabel} id="auc-photos-label">{t('auc.new.f.photos')}</span>
+      <span className={s.mediaLabel} id="auc-photos-label">
+        {t('auc.new.f.photos')}
+      </span>
       <p className={s.hint}>{t('listings.new.hint.images')}</p>
-      <label
-        className={`${s.drop} ${a.drop} ${over ? s.dropOver : ''}`}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setOver(false);
-          addFiles([...event.dataTransfer.files]);
-        }}
-      >
-        <input
-          className={s.fileInput}
-          type="file"
-          accept={IMAGE_TYPES.join(',')}
-          multiple
-          aria-labelledby="auc-photos-label"
-          aria-invalid={!!message}
-          aria-describedby={message ? 'auc-photos-err' : undefined}
-          onChange={(event) => {
-            addFiles([...event.target.files]);
-            event.target.value = '';
-          }}
-        />
+      <label className={`${s.drop} ${a.drop} ${over ? s.dropOver : ''}`} onDragOver={(event) => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(event) => { event.preventDefault(); setOver(false); addFiles([...event.dataTransfer.files]); }}>
+        <input className={s.fileInput} type="file" accept={IMAGE_TYPES.join(',')} multiple aria-labelledby="auc-photos-label" aria-invalid={!!message} aria-describedby={message ? 'auc-photos-err' : undefined} onChange={(event) => { addFiles([...event.target.files]); event.target.value = ''; }} />
         <Upload />
         <span>{t('listings.new.drop.images')}</span>
         <small>{t('listings.new.drop.count').replace('{n}', images.length).replace('{max}', LIMITS.imagesMax)}</small>
       </label>
-      {message && <p id="auc-photos-err" className={s.err} role="alert">{message}</p>}
+      {message && (
+        <p id="auc-photos-err" className={s.err} role="alert">
+          {message}
+        </p>
+      )}
       {images.length > 0 && (
         <ul className={s.thumbs}>
           {images.map((image) => (
             <li key={image.id} className={`${s.thumb} ${a.thumbIn} ${leaving.includes(image.id) ? a.thumbOut : ''}`}>
               <img src={image.url} alt={image.file.name} />
-              <button
-                type="button"
-                className={s.remove}
-                onClick={() => remove(image.id)}
-                aria-label={`${t('listings.new.remove')}: ${image.file.name}`}
-              >
+              <button type="button" className={s.remove} onClick={() => remove(image.id)} aria-label={`${t('listings.new.remove')}: ${image.file.name}`}>
                 <Cross />
               </button>
             </li>

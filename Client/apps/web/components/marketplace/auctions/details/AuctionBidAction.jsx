@@ -122,22 +122,41 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
 
   return (
     <>
-      <FlairButton type="button" className={styles.bidButton} onClick={openDeposit}>{translate('auc.bidNow')}</FlairButton>
-      {depositPaid && <p className={styles.depositStatus} role="status">{translate('auc.deposit.paid')}</p>}
-      {message && <p className={styles.notice} role="status">{translate(`auc.bid.${message}`)}</p>}
-      {error && !depositOpen && <p className={styles.error} role="alert">{translate(`auc.bid.err.${error}`)}</p>}
+      <FlairButton type="button" className={styles.bidButton} onClick={openDeposit}>
+        {translate('auc.bidNow')}
+      </FlairButton>
+      {depositPaid && (
+        <p className={styles.depositStatus} role="status">
+          {translate('auc.deposit.paid')}
+        </p>
+      )}
+      {message && (
+        <p className={styles.notice} role="status">
+          {translate(`auc.bid.${message}`)}
+        </p>
+      )}
+      {error && !depositOpen && (
+        <p className={styles.error} role="alert">
+          {translate(`auc.bid.err.${error}`)}
+        </p>
+      )}
       {depositOpen && (
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="auction-deposit-title" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDeposit(); }}>
           <div className={styles.depositPanel} ref={panelRef}>
             <span className={styles.depositIcon} aria-hidden>
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M7 15h3" /></svg>
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="6" width="18" height="13" rx="3" />
+                <path d="M3 10h18M7 15h3" />
+              </svg>
             </span>
             <h2 id="auction-deposit-title">{translate(depositPaid ? 'auc.bid.title' : 'auc.deposit.title')}</h2>
             <p className={styles.depositItem}>{auction.title}</p>
             {!depositPaid && (
               <div className={styles.depositAmount}>
                 <span>{translate('auc.deposit.amount')}</span>
-                <strong>{money(depositAmount)} {translate('auc.unit.egp')}</strong>
+                <strong>
+                  {money(depositAmount)} {translate('auc.unit.egp')}
+                </strong>
               </div>
             )}
             {depositPaid ? (
@@ -146,7 +165,9 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
                   <span>{translate('auc.bid.amount')}</span>
                   <input id="auction-bid-amount" type="number" inputMode="numeric" min={minimumBid} step={auction.increment} value={amount} onChange={(event) => setAmount(event.target.value)} disabled={busy} />
                 </label>
-                <p className={styles.depositNote}>{translate('auc.bid.minimum')}: {money(minimumBid)} {translate('auc.unit.egp')}</p>
+                <p className={styles.depositNote}>
+                  {translate('auc.bid.minimum')}: {money(minimumBid)} {translate('auc.unit.egp')}
+                </p>
                 <p className={styles.depositNote}>{translate('auc.bid.extensionNote')}</p>
               </>
             ) : (
@@ -155,10 +176,16 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
                 <p className={styles.depositNote}>{translate('auc.deposit.note')}</p>
               </>
             )}
-            {error && <p className={styles.error} role="alert">{translate(`auc.bid.err.${error}`)}</p>}
+            {error && (
+              <p className={styles.error} role="alert">
+                {translate(`auc.bid.err.${error}`)}
+              </p>
+            )}
             <div className={styles.depositActions}>
               {depositPaid ? (
-                <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={submitBid}>{translate('auc.bid.submit')}</FlairButton>
+                <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={submitBid}>
+                  {translate('auc.bid.submit')}
+                </FlairButton>
               ) : (
                 <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={confirmDeposit}>
                   {translate('auc.deposit.pay')}

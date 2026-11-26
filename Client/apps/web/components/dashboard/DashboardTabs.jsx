@@ -23,26 +23,33 @@ export default function DashboardTabs({ labels }) {
   return (
     <>
       <div className="dash-tabs" role="tablist" aria-label={labels.title}>
-        <button type="button" role="tab" aria-selected={tab === 'overview'} onClick={() => {
-          setTab('overview');
-          logAction('dashboard.tab', { tab: 'overview' });
-        }}>{labels.overview}</button>
+        <button type="button" role="tab" aria-selected={tab === 'overview'} onClick={() => { setTab('overview'); logAction('dashboard.tab', { tab: 'overview' }); }}>
+          {labels.overview}
+        </button>
 
-        <button type="button" role="tab" aria-selected={tab === 'favorites'} onClick={() => {
-          setTab('favorites');
-          logAction('dashboard.tab', { tab: 'favorites', count: favorites.length });
-        }}>{labels.favorites}<span>{favorites.length}</span></button>
-
+        <button type="button" role="tab" aria-selected={tab === 'favorites'} onClick={() => { setTab('favorites'); logAction('dashboard.tab', { tab: 'favorites', count: favorites.length }); }}>
+          {labels.favorites}
+          <span>{favorites.length}</span>
+        </button>
       </div>
       {tab === 'overview' ? (
         <div className="dash-grid">
-          {labels.stats.map(([label, value]) => <div key={label}><span>{label}</span><b>{value}</b></div>)}
+          {labels.stats.map(([label, value]) => (
+            <div key={label}>
+              <span>{label}</span>
+              <b>{value}</b>
+            </div>
+          ))}
         </div>
       ) : favorites.length ? (
         <ul className="dash-favorites-grid">
-          {favorites.map((listing) => <ListingCard key={listing.id} listing={listing} labels={labels.card} />)}
+          {favorites.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} labels={labels.card} />
+          ))}
         </ul>
-      ) : <p className="dash-favorites-empty">{labels.empty}</p>}
+      ) : (
+        <p className="dash-favorites-empty">{labels.empty}</p>
+      )}
     </>
   );
 }

@@ -1,15 +1,8 @@
 import { Suspense } from 'react';
 import { getLang, getT } from '@/lib/i18n/server';
 import CreateListingButton from './CreateListingButton';
-import {
-  DEFAULT_SORT,
-  PRICE_MIN,
-  PRICE_MAX,
-  isFiltered,
-  parseFilters,
-} from '@bikia/catalog/listings';
+import { DEFAULT_SORT, PRICE_MIN, PRICE_MAX, isFiltered, parseFilters } from '@bikia/catalog/listings';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
-import PriceRange from './filter-search/PriceRange';
 import FilterPanel from './filter-search/FilterPanel';
 import FilterToggle from './filter-search/FilterToggle';
 import ActiveFilters from './filter-search/ActiveFilters';
@@ -88,13 +81,19 @@ export default async function ListingsPage({ params }) {
     <main className={`${styles.page} ${styles.pageFlush}`}>
       <div className={styles.layout}>
         <header className={styles.head}>
-          <h1 className={styles.title}>{t('listings.title').split(' ').map((word, index) => (
-            index === 0 ? word + ' ' : (
-              <span key={index} className={styles.highlight}>
-                {word}
-              </span>
-            )
-          ))}</h1>
+          <h1 className={styles.title}>
+            {t('listings.title')
+              .split(' ')
+              .map((word, index) =>
+                index === 0 ? (
+                  word + ' '
+                ) : (
+                  <span key={index} className={styles.highlight}>
+                    {word}
+                  </span>
+                ),
+              )}
+          </h1>
           <p className={styles.sub}>{t('listings.sub')}</p>
 
           <div className={filterStyles.searchRow}>

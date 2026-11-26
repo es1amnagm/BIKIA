@@ -3,10 +3,7 @@ import { completeInspection, requestInspection } from '@/lib/inspections/backend
 import { currentSubject, failure, unauthorized } from '@/lib/inspections/api';
 
 function invalidAction() {
-  return NextResponse.json(
-    { error: 'Choose a valid inspection action.', code: 'invalidData' },
-    { status: 400 }
-  );
+  return NextResponse.json({ error: 'Choose a valid inspection action.', code: 'invalidData' }, { status: 400 });
 }
 
 export async function POST(request) {

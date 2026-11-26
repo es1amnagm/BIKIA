@@ -38,26 +38,32 @@ export function PreferencesProvider({ initialLang, initialTheme, children }) {
     setThemeState(value);
   }, []);
 
-  const setLang = useCallback((next) => {
-    const value = normalizeLang(next);
-    if (value === document.documentElement.lang) return;
-    const root = document.documentElement;
-    root.lang = value;
-    root.dir = DIRS[value];
-    writeCookie(LANG_COOKIE, value);
-    setLangState(value);
-    router.refresh();
-  }, [router]);
+  const setLang = useCallback(
+    (next) => {
+      const value = normalizeLang(next);
+      if (value === document.documentElement.lang) return;
+      const root = document.documentElement;
+      root.lang = value;
+      root.dir = DIRS[value];
+      writeCookie(LANG_COOKIE, value);
+      setLangState(value);
+      router.refresh();
+    },
+    [router],
+  );
 
-  const value = useMemo(() => ({
-    lang,
-    dir: DIRS[lang],
-    theme,
-    setTheme,
-    toggleTheme: () => setTheme((document.documentElement.dataset.theme === 'light') ? 'dark' : 'light'),
-    setLang,
-    t: (key) => translate(lang, key),
-  }), [lang, theme, setTheme, setLang]);
+  const value = useMemo(
+    () => ({
+      lang,
+      dir: DIRS[lang],
+      theme,
+      setTheme,
+      toggleTheme: () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'),
+      setLang,
+      t: (key) => translate(lang, key),
+    }),
+    [lang, theme, setTheme, setLang],
+  );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -10,7 +10,9 @@ function Section({ title, onEdit, editLabel, children }) {
     <section className={`${s.sec} ${a.reviewSec}`}>
       <div className={s.secHead}>
         <h3>{title}</h3>
-        <button type="button" className={s.linkBtn} onClick={onEdit}>{editLabel}</button>
+        <button type="button" className={s.linkBtn} onClick={onEdit}>
+          {editLabel}
+        </button>
       </div>
       {children}
     </section>
@@ -36,15 +38,11 @@ export default function StepReview({ form, t, lang, onEdit }) {
     <div className={s.review}>
       <Section title={t('auc.new.sec.material')} onEdit={() => onEdit(1)} editLabel={edit}>
         <dl className={s.dl}>
-          <Row label={t('auc.new.f.title')} full>{form.title.trim()}</Row>
-          <Row label={t('listings.new.f.category')}>
-            {form.category === OTHER_CATEGORY
-              ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}`
-              : t(`listings.cat.${form.category}`)}
+          <Row label={t('auc.new.f.title')} full>
+            {form.title.trim()}
           </Row>
-          <Row label={t('listings.new.f.condition')}>
-            {form.condition === 'used' ? t('listings.new.cond.used') : t(`listings.cond.${form.condition}`)}
-          </Row>
+          <Row label={t('listings.new.f.category')}>{form.category === OTHER_CATEGORY ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}` : t(`listings.cat.${form.category}`)}</Row>
+          <Row label={t('listings.new.f.condition')}>{form.condition === 'used' ? t('listings.new.cond.used') : t(`listings.cond.${form.condition}`)}</Row>
           <Row label={t('auc.new.f.description')} full>
             <span className={s.pre}>{form.description.trim()}</span>
           </Row>
@@ -83,9 +81,7 @@ export default function StepReview({ form, t, lang, onEdit }) {
 
       <Section title={t('auc.new.sec.schedule')} onEdit={() => onEdit(4)} editLabel={edit}>
         <dl className={s.dl}>
-          <Row label={t('auc.new.window.from')}>
-            {form.startMode === 'later' ? formatWhen(start, lang) : t('auc.new.window.now')}
-          </Row>
+          <Row label={t('auc.new.window.from')}>{form.startMode === 'later' ? formatWhen(start, lang) : t('auc.new.window.now')}</Row>
           <Row label={t('auc.new.window.to')}>{formatWhen(end, lang)}</Row>
           <Row label={t('auc.new.f.duration')}>{duration}</Row>
         </dl>

@@ -52,7 +52,7 @@ function closingOutcome(auction, now) {
   return 'eligible';
 }
 
-function buildSettlement(auction, now) {
+function buildSettlement(auction) {
   const ranking = rankAuctionParticipants(auction);
   const winner = ranking[0];
   const secondBidder = ranking[1];
@@ -165,13 +165,13 @@ export function placeAuctionBid(auction, { actorId, actorName, amount, now = Dat
   };
   const extension = shouldExtend
     ? {
-      bidderId: actorId,
-      placedAt: iso(now),
-      previousEndAt: iso(previousEndAt),
-      endAt: iso(nextEndAt),
-    }
+        bidderId: actorId,
+        placedAt: iso(now),
+        previousEndAt: iso(previousEndAt),
+        endAt: iso(nextEndAt),
+      }
     : null;
-  const extensions = extension ? [...(auction.extensions ?? []), extension] : auction.extensions ?? [];
+  const extensions = extension ? [...(auction.extensions ?? []), extension] : (auction.extensions ?? []);
 
   return {
     ok: true,
@@ -223,12 +223,12 @@ export function advanceAuctionSettlement(auction, now = Date.now()) {
   let participants = auction.participants;
   if (!settlement) {
     if (closingOutcome(auction, now) !== 'eligible') return auction;
-    settlement = buildSettlement(auction, now);
+    settlement = buildSettlement(auction);
   }
 
   if (
-    settlement.status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT
-    && now >= Date.parse(settlement.paymentDeadline)
+    settlement.status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT &&
+    now >= Date.parse(settlement.paymentDeadline)
   ) {
     participants = forfeitDeposit(auction, settlement.winnerId, now);
     if (settlement.secondBidderId && settlement.secondBidAmount != null) {
@@ -247,10 +247,7 @@ export function advanceAuctionSettlement(auction, now = Date.now()) {
     }
   }
 
-  if (
-    settlement.status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER
-    && now >= Date.parse(settlement.offerDeadline)
-  ) {
+  if (settlement.status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER && now >= Date.parse(settlement.offerDeadline)) {
     settlement = {
       ...settlement,
       status: AUCTION_SETTLEMENT_STATES.UNSOLD,

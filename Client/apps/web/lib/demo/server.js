@@ -20,7 +20,8 @@ export async function readDemoRecord(kind, id) {
 export async function readDemoRecords(kind) {
   const store = await cookies();
   const prefix = `${PREFIX}${kind}_`;
-  return store.getAll()
+  return store
+    .getAll()
     .filter((cookie) => cookie.name.startsWith(prefix))
     .map((cookie) => parseRecord(cookie.value))
     .filter(Boolean);

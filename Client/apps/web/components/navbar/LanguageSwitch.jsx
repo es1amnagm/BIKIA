@@ -2,7 +2,10 @@
 import { useRef } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import styles from './Navbar.module.css';
-const OPTIONS = [['ar', 'AR', 'nav.langAr'], ['en', 'EN', 'nav.langEn']];
+const OPTIONS = [
+  ['ar', 'AR', 'nav.langAr'],
+  ['en', 'EN', 'nav.langEn'],
+];
 
 export default function LanguageSwitch() {
   const { lang, setLang, t } = usePreferences();

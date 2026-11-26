@@ -17,9 +17,7 @@ function buildDetails(t, listing) {
   const conditionLabel = CONDITIONS.includes(listing.condition) ? t(`listings.cond.${listing.condition}`) : listing.condition;
   const quantityMode = listing.quantityMode ?? listing.type;
   const quantityModeLabel = QUANTITY_MODES.includes(quantityMode) ? t(`listings.new.qm.${quantityMode}`) : '';
-  const shippingLabel = SHIPPING_PARTIES.includes(listing.shippingResponsibility)
-    ? t(`listings.new.ship.${listing.shippingResponsibility}`)
-    : '';
+  const shippingLabel = SHIPPING_PARTIES.includes(listing.shippingResponsibility) ? t(`listings.new.ship.${listing.shippingResponsibility}`) : '';
   const rows = [
     [t('listings.category'), listing.category],
     [t('listings.filter.location'), listing.location],
@@ -43,21 +41,58 @@ export default function ListingDetails({ listing, t, viewerInspection }) {
 
   return (
     <main className={sharedStyles.page}>
-      <Link href="/listings" className={styles.detailsBack}>← {t('listings.title')}</Link>
+      <Link href="/listings" className={styles.detailsBack}>
+        ← {t('listings.title')}
+      </Link>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
           {listing.images?.length ? listing.images.map((image, index) => <img key={`${image}-${index}`} src={image} alt={`${listing.title} ${index + 1}`} />) : <div className={sharedStyles.cardImagePlaceholder}>{t('listings.noImage')}</div>}
-          {videos.map((video, index) => <video key={`${video}-${index}`} src={video} controls preload="metadata" className={styles.detailVideo} />)}
+          {videos.map((video, index) => (
+            <video key={`${video}-${index}`} src={video} controls preload="metadata" className={styles.detailVideo} />
+          ))}
         </div>
         <div className={styles.detailBody}>
           {listing.category && <span className={sharedStyles.cardCat}>{listing.category}</span>}
           <h1 className={sharedStyles.title}>{listing.title}</h1>
-          <div className={sharedStyles.cardPrice}><b>{listing.price} EGP</b><span>/ {listing.unit}</span></div>
-          <div className={sharedStyles.rating} aria-label={`${rating} / 5`}><span aria-hidden="true">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span><span className={sharedStyles.ratingCount}>{listing.ratingCount ? `${listing.rating} · ${listing.ratingCount} ${t('listings.reviews')}` : t('listings.noRatings')}</span></div>
-          {listing.description && <section className={styles.detailSection}><h2>{t('listings.description')}</h2><p>{listing.description}</p></section>}
-          {listing.specification && <section className={styles.detailSection}><h2>{t('listings.new.f.specification')}</h2><p>{listing.specification}</p></section>}
-          {listing.quantityNotes && <section className={styles.detailSection}><h2>{t('listings.notes')}</h2><p>{listing.quantityNotes}</p></section>}
-          {details.length > 0 && <dl className={styles.detailFacts}>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+          <div className={sharedStyles.cardPrice}>
+            <b>{listing.price} EGP</b>
+            <span>/ {listing.unit}</span>
+          </div>
+          <div className={sharedStyles.rating} aria-label={`${rating} / 5`}>
+            <span aria-hidden="true">
+              {'★'.repeat(rating)}
+              {'☆'.repeat(5 - rating)}
+            </span>
+            <span className={sharedStyles.ratingCount}>{listing.ratingCount ? `${listing.rating} · ${listing.ratingCount} ${t('listings.reviews')}` : t('listings.noRatings')}</span>
+          </div>
+          {listing.description && (
+            <section className={styles.detailSection}>
+              <h2>{t('listings.description')}</h2>
+              <p>{listing.description}</p>
+            </section>
+          )}
+          {listing.specification && (
+            <section className={styles.detailSection}>
+              <h2>{t('listings.new.f.specification')}</h2>
+              <p>{listing.specification}</p>
+            </section>
+          )}
+          {listing.quantityNotes && (
+            <section className={styles.detailSection}>
+              <h2>{t('listings.notes')}</h2>
+              <p>{listing.quantityNotes}</p>
+            </section>
+          )}
+          {details.length > 0 && (
+            <dl className={styles.detailFacts}>
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <ListingActions listing={listing} viewerInspection={viewerInspection} />
         </div>
       </article>

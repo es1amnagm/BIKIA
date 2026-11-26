@@ -8,7 +8,9 @@ export default async function ListingsResults({ resultsPromise, t, filtered }) {
   if (results.length > 0) {
     return (
       <ul className={styles.grid}>
-        {results.map((l) => <ListingCard key={l.id} listing={l} labels={{ favorite: t('listings.favorite'), removeFavorite: t('listings.removeFavorite'), noImage: t('listings.noImage'), noRatings: t('listings.noRatings'), viewDetails: t('listings.viewDetails') }} />)}
+        {results.map((l) => (
+          <ListingCard key={l.id} listing={l} labels={{ favorite: t('listings.favorite'), removeFavorite: t('listings.removeFavorite'), noImage: t('listings.noImage'), noRatings: t('listings.noRatings'), viewDetails: t('listings.viewDetails') }} />
+        ))}
       </ul>
     );
   }
@@ -17,7 +19,11 @@ export default async function ListingsResults({ resultsPromise, t, filtered }) {
     <div className={styles.empty} role="status">
       <h2>{filtered ? t('listings.emptyMatch') : t('listings.emptyNone')}</h2>
       <p>{filtered ? t('listings.emptyMatchText') : t('listings.emptyNoneText')}</p>
-      {filtered && <Link href="/listings" className={styles.clear}>{t('listings.clear')}</Link>}
+      {filtered && (
+        <Link href="/listings" className={styles.clear}>
+          {t('listings.clear')}
+        </Link>
+      )}
     </div>
   );
 }

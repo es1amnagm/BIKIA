@@ -44,11 +44,7 @@ export default function AuctionSellerChoices({ auction, decision, canChoose }) {
     }
   };
 
-  const targetHref = currentDecision?.relaunchedAuctionId
-    ? `/auctions/${currentDecision.relaunchedAuctionId}`
-    : currentDecision?.listingId
-      ? `/listings/${currentDecision.listingId}`
-      : '';
+  const targetHref = currentDecision?.relaunchedAuctionId ? `/auctions/${currentDecision.relaunchedAuctionId}` : currentDecision?.listingId ? `/listings/${currentDecision.listingId}` : '';
 
   return (
     <section className={styles.panel} aria-labelledby="auction-seller-choice-title">
@@ -75,7 +71,11 @@ export default function AuctionSellerChoices({ auction, decision, canChoose }) {
           {t(currentDecision.action === AUCTION_SELLER_ACTIONS.CONVERT ? 'auc.seller.viewListing' : 'auc.seller.viewAuction')}
         </Link>
       )}
-      {error && <p className={styles.error} role="alert">{t(`auc.seller.err.${error}`)}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {t(`auc.seller.err.${error}`)}
+        </p>
+      )}
     </section>
   );
 }

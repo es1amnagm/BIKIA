@@ -74,8 +74,7 @@ export default function AuctionWizard({ creatorId }) {
     setBanner('');
   }, []);
 
-  const scrollTop = () =>
-    requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  const scrollTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 
   const goto = (n) => {
     setStep(n);
@@ -84,8 +83,7 @@ export default function AuctionWizard({ creatorId }) {
     scrollTop();
   };
 
-  const focusFirstError = () =>
-    setTimeout(() => bodyRef.current?.querySelector('[aria-invalid="true"]')?.focus?.(), 0);
+  const focusFirstError = () => setTimeout(() => bodyRef.current?.querySelector('[aria-invalid="true"]')?.focus?.(), 0);
 
   const next = () => {
     const found = validateStep(step, form);
@@ -152,7 +150,9 @@ export default function AuctionWizard({ creatorId }) {
   return (
     <main className={styles.page}>
       <div className={s.wizard} ref={topRef} dir={DIRS[lang]} lang={lang}>
-        <Link href="/auctions" className={styles.back}>← {t('auctions.title')}</Link>
+        <Link href="/auctions" className={styles.back}>
+          ← {t('auctions.title')}
+        </Link>
         <h1 className={styles.formTitle}>{t('auc.form.title')}</h1>
         <p className={styles.sub}>{t('auc.new.sub')}</p>
 
@@ -161,14 +161,7 @@ export default function AuctionWizard({ creatorId }) {
             <span>{t('listings.new.progress')}</span>
             <b>{percent}%</b>
           </div>
-          <div
-            className={s.track}
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-label={t('listings.new.progress')}
-          >
+          <div className={s.track} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t('listings.new.progress')}>
             <div className={s.fill} style={{ inlineSize: `${percent}%` }} />
           </div>
 
@@ -178,20 +171,8 @@ export default function AuctionWizard({ creatorId }) {
               const complete = n <= done;
               const reachable = n < step || n <= done + 1;
               return (
-                <li
-                  key={n}
-                  className={`${s.stepItem} ${n === step && !submitted ? s.current : ''} ${complete ? s.complete : ''}`}
-                >
-                  <button
-                    type="button"
-                    className={s.stepBtn}
-                    disabled={!reachable || n === step || !!submitted}
-                    onClick={() => {
-                      setFromReview(false);
-                      goto(n);
-                    }}
-                    aria-current={n === step ? 'step' : undefined}
-                  >
+                <li key={n} className={`${s.stepItem} ${n === step && !submitted ? s.current : ''} ${complete ? s.complete : ''}`}>
+                  <button type="button" className={s.stepBtn} disabled={!reachable || n === step || !!submitted} onClick={() => { setFromReview(false); goto(n); }} aria-current={n === step ? 'step' : undefined}>
                     <span className={s.dot}>{complete ? <Check /> : n}</span>
                     <span className={s.stepName}>{name(n)}</span>
                   </button>
@@ -203,7 +184,9 @@ export default function AuctionWizard({ creatorId }) {
 
         {submitted ? (
           <section className={`${s.card} ${s.success}`} role="status">
-            <span className={s.successIcon}><Check /></span>
+            <span className={s.successIcon}>
+              <Check />
+            </span>
             <h2>{t('auc.ok.title')}</h2>
             <p>{t('auc.ok.text')}</p>
             <dl className={a.summary}>
@@ -221,18 +204,30 @@ export default function AuctionWizard({ creatorId }) {
               </div>
             </dl>
             <div className={a.successActions}>
-              <FlairButton type="button" className={s.primary} onClick={reset}>{t('auc.ok.again')}</FlairButton>
-              <Link href={`/auctions/${submitted.id}`} className={s.prev}>{t('auc.ok.view')}</Link>
-              <Link href="/auctions" className={s.prev}>{t('auc.new.back')}</Link>
+              <FlairButton type="button" className={s.primary} onClick={reset}>
+                {t('auc.ok.again')}
+              </FlairButton>
+              <Link href={`/auctions/${submitted.id}`} className={s.prev}>
+                {t('auc.ok.view')}
+              </Link>
+              <Link href="/auctions" className={s.prev}>
+                {t('auc.new.back')}
+              </Link>
             </div>
           </section>
         ) : (
           <section className={s.card} aria-labelledby="auc-step-title">
             <p className={s.stepOf}>{t('listings.new.stepOf').replace('{n}', step).replace('{total}', STEP_COUNT)}</p>
-            <h2 id="auc-step-title" className={s.stepTitle}>{name(step)}</h2>
+            <h2 id="auc-step-title" className={s.stepTitle}>
+              {name(step)}
+            </h2>
             {step === STEP_COUNT && <p className={s.stepSub}>{t('auc.new.review.sub')}</p>}
 
-            {banner && <p className={s.banner} role="alert">{t(banner)}</p>}
+            {banner && (
+              <p className={s.banner} role="alert">
+                {t(banner)}
+              </p>
+            )}
 
             <div ref={bodyRef} key={step} className={s.stepBody}>
               <Body form={form} set={set} errors={errors} t={t} lang={lang} onEdit={edit} />
@@ -242,19 +237,14 @@ export default function AuctionWizard({ creatorId }) {
 
             <div className={s.actions}>
               {step > 1 ? (
-                <button
-                  type="button"
-                  className={s.prev}
-                  onClick={() => {
-                    setFromReview(false);
-                    goto(step - 1);
-                  }}
-                >
+                <button type="button" className={s.prev} onClick={() => { setFromReview(false); goto(step - 1); }}>
                   <Arrow />
                   {t('listings.new.prev')}
                 </button>
               ) : (
-                <Link href="/auctions" className={s.prev}>{t('auc.form.cancel')}</Link>
+                <Link href="/auctions" className={s.prev}>
+                  {t('auc.form.cancel')}
+                </Link>
               )}
               {step < STEP_COUNT ? (
                 <FlairButton type="button" className={s.primary} onClick={next}>

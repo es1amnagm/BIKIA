@@ -5,4 +5,6 @@ export const metadata = {
   description: 'A smarter way to connect recyclable materials, industrial scrap, and the people turning waste into new opportunities.',
 };
 
-export default function Page() { return <HomePage />; }
+export default function Page() {
+  return <HomePage />;
+}

@@ -27,9 +27,7 @@ export default function AuctionCountdown({ auction, state, endsOn }) {
     return () => clearInterval(interval);
   }, [auction.startAt, auction.endAt, state]);
 
-  const text = state === 'ended'
-    ? `${t('auc.state.ended')} · ${endsOn}`
-    : `${t(state === 'upcoming' ? 'auc.startsIn' : 'auc.endsIn')} ${left === null ? endsOn : remaining(left, t)}`;
+  const text = state === 'ended' ? `${t('auc.state.ended')} · ${endsOn}` : `${t(state === 'upcoming' ? 'auc.startsIn' : 'auc.endsIn')} ${left === null ? endsOn : remaining(left, t)}`;
 
   return <p className={styles.timer}>{text}</p>;
 }

@@ -21,7 +21,11 @@ export default async function AuctionResults({ filters, t, lang, filtered }) {
       <div className={styles.empty} role="status">
         <h2>{t(filtered ? 'auc.emptyMatch' : 'auctions.empty')}</h2>
         <p>{t(filtered ? 'auc.emptyMatchText' : 'auctions.emptyText')}</p>
-        {filtered && <Link href="/auctions" className={styles.clear}>{t('auc.clear')}</Link>}
+        {filtered && (
+          <Link href="/auctions" className={styles.clear}>
+            {t('auc.clear')}
+          </Link>
+        )}
       </div>
     );
   }
@@ -31,7 +35,10 @@ export default async function AuctionResults({ filters, t, lang, filtered }) {
     if (!items.length) return null;
     return (
       <section key={key} className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t(`auc.section.${key}`)}<span>{items.length}</span></h2>
+        <h2 className={styles.sectionTitle}>
+          {t(`auc.section.${key}`)}
+          <span>{items.length}</span>
+        </h2>
         <ul className={styles.grid}>
           {items.map((auction) => (
             <li key={auction.id}>

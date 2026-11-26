@@ -11,17 +11,20 @@ export default function CountUp({ value, unit, duration = 1600 }) {
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return undefined;
     setShown(0);
     let raf = 0;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - start) / duration);
-        setShown(Math.round(value * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          setShown(Math.round(value * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
     io.observe(el);
     return () => {
       io.disconnect();
@@ -29,5 +32,10 @@ export default function CountUp({ value, unit, duration = 1600 }) {
     };
   }, [value, duration]);
   const text = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US').format(shown);
-  return <strong ref={ref}>{text}{unit && <span>{unit}</span>}</strong>;
+  return (
+    <strong ref={ref}>
+      {text}
+      {unit && <span>{unit}</span>}
+    </strong>
+  );
 }

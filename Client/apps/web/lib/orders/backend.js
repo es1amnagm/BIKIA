@@ -17,7 +17,10 @@ export const ordersBackendMode = ORDERS_API ? 'remote' : 'mock';
 
 const fail = (status, code) => ({ ok: false, status, code });
 
-const text = (value, max) => String(value ?? '').trim().slice(0, max);
+const text = (value, max) =>
+  String(value ?? '')
+    .trim()
+    .slice(0, max);
 
 const amount = (value) => {
   const number = Number(String(value ?? '').replace(/[^\d.]/g, ''));
@@ -107,6 +110,7 @@ export async function listSellerRequests(sellerId) {
   }
   expireDueRequests();
   const requests = allRequests()
+    .filter((request) => String(request.sellerId) === String(sellerId))
     .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
     .map((request) => normalizeRequest(request));
   return { ok: true, requests };
@@ -166,13 +170,17 @@ export async function createPurchaseRequest({ buyerId, listingId, quantity, note
 
 export async function acceptPurchaseRequest({ id, actorId }) {
   if (ORDERS_API) {
-    const result = await callRemote(`/${encodeURIComponent(id)}/accept`, { method: 'POST', body: JSON.stringify({ actorId }) });
+    const result = await callRemote(`/${encodeURIComponent(id)}/accept`, {
+      method: 'POST',
+      body: JSON.stringify({ actorId }),
+    });
     if (!result.ok) return result;
     return { ok: true, request: normalizeRequest(result.data) };
   }
   expireDueRequests();
   const request = findRequest(id);
   if (!request) return fail(404, 'notFound');
+  if (String(request.sellerId) !== String(actorId)) return fail(403, 'notAllowed');
   if (!canRespond(request)) return fail(409, 'invalidState');
   const listing = await listingSnapshot(request.listingId);
   if (!listing) return fail(409, 'unavailable');
@@ -192,13 +200,17 @@ export async function acceptPurchaseRequest({ id, actorId }) {
 
 export async function rejectPurchaseRequest({ id, actorId }) {
   if (ORDERS_API) {
-    const result = await callRemote(`/${encodeURIComponent(id)}/reject`, { method: 'POST', body: JSON.stringify({ actorId }) });
+    const result = await callRemote(`/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ actorId }),
+    });
     if (!result.ok) return result;
     return { ok: true, request: normalizeRequest(result.data) };
   }
   expireDueRequests();
   const request = findRequest(id);
   if (!request) return fail(404, 'notFound');
+  if (String(request.sellerId) !== String(actorId)) return fail(403, 'notAllowed');
   if (!canRespond(request)) return fail(409, 'invalidState');
   const updated = updateRequest(id, { status: REQUEST_STATUS.REJECTED, rejectedAt: new Date().toISOString() });
   return { ok: true, request: normalizeRequest(updated) };
@@ -206,7 +218,10 @@ export async function rejectPurchaseRequest({ id, actorId }) {
 
 export async function payPurchaseRequest({ id, actorId }) {
   if (ORDERS_API) {
-    const result = await callRemote(`/${encodeURIComponent(id)}/pay`, { method: 'POST', body: JSON.stringify({ actorId }) });
+    const result = await callRemote(`/${encodeURIComponent(id)}/pay`, {
+      method: 'POST',
+      body: JSON.stringify({ actorId }),
+    });
     if (!result.ok) return result;
     return { ok: true, request: normalizeRequest(result.data) };
   }

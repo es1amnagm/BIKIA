@@ -13,33 +13,21 @@ export default function StepQuantity({ form, set, errors, t, lang }) {
   return (
     <div className={s.grid2}>
       <div className={`${mk.fGroup} ${s.full}`}>
-        <label className={mk.fLabel} htmlFor="auc-quantity">{t('auc.new.f.quantity')}</label>
+        <label className={mk.fLabel} htmlFor="auc-quantity">
+          {t('auc.new.f.quantity')}
+        </label>
         <div className={s.inline}>
           <div className={s.inlineMain}>
-            <TextInput
-              id="auc-quantity"
-              value={form.quantity}
-              inputMode="decimal"
-              className={s.num}
-              onChange={(value) => set({ quantity: cleanNumber(value) })}
-              error={e('quantity')}
-              hint={hint}
-              maxLength={18}
-            />
+            <TextInput id="auc-quantity" value={form.quantity} inputMode="decimal" className={s.num} onChange={(value) => set({ quantity: cleanNumber(value) })} error={e('quantity')} hint={hint} maxLength={18} />
           </div>
           <div className={s.inlineSide}>
-            <Select
-              id="auc-unit"
-              value={form.unit}
-              onChange={(value) => set({ unit: value })}
-              error={e('unit')}
-              placeholder={t('auc.new.f.unit')}
-              preferUp
-            >
+            <Select id="auc-unit" value={form.unit} onChange={(value) => set({ unit: value })} error={e('unit')} placeholder={t('auc.new.f.unit')} preferUp>
               {UNIT_GROUPS.map((group) => (
                 <optgroup key={group.id} label={t(`listings.new.unitGroup.${group.id}`)}>
                   {group.units.map((unit) => (
-                    <option key={unit.symbol} value={unit.symbol}>{unitLabel(unit.symbol, lang)}</option>
+                    <option key={unit.symbol} value={unit.symbol}>
+                      {unitLabel(unit.symbol, lang)}
+                    </option>
                   ))}
                 </optgroup>
               ))}
@@ -47,22 +35,25 @@ export default function StepQuantity({ form, set, errors, t, lang }) {
           </div>
         </div>
         {e('quantity') ? (
-          <p id="auc-quantity-err" className={s.err} role="alert">{e('quantity')}</p>
+          <p id="auc-quantity-err" className={s.err} role="alert">
+            {e('quantity')}
+          </p>
         ) : (
-          !e('unit') && <p id="auc-quantity-hint" className={s.hint}>{hint}</p>
+          !e('unit') && (
+            <p id="auc-quantity-hint" className={s.hint}>
+              {hint}
+            </p>
+          )
         )}
-        {e('unit') && <p id="auc-unit-err" className={s.err} role="alert">{e('unit')}</p>}
+        {e('unit') && (
+          <p id="auc-unit-err" className={s.err} role="alert">
+            {e('unit')}
+          </p>
+        )}
       </div>
 
       <Field id="auc-notes" label={t('auc.new.f.notes')} error={e('quantityNotes')} full>
-        <TextArea
-          id="auc-notes"
-          value={form.quantityNotes}
-          onChange={(value) => set({ quantityNotes: value })}
-          error={e('quantityNotes')}
-          placeholder={t('auc.new.ph.notes')}
-          maxLength={LIMITS.notesMax}
-        />
+        <TextArea id="auc-notes" value={form.quantityNotes} onChange={(value) => set({ quantityNotes: value })} error={e('quantityNotes')} placeholder={t('auc.new.ph.notes')} maxLength={LIMITS.notesMax} />
       </Field>
     </div>
   );

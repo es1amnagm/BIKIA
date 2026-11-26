@@ -7,12 +7,15 @@ export const PRICE_MIN = 0;
 export const PRICE_MAX = 500000;
 export const PRICE_STEP = 100;
 
-const API = process.env.LISTINGS_API_URL || 'http://127.0.0.1:4000/api/listings';
+const BACKEND = (process.env.BACKEND_API_URL || 'http://127.0.0.1:3000/api').replace(/\/+$/, '');
+const API = `${BACKEND}/listings`;
 const EMPTY_OPTIONS = { categories: [], conditions: [], priceMax: 0 };
 
 const text = (value, max) => {
   if (Array.isArray(value)) value = value[0];
-  return String(value ?? '').trim().slice(0, max);
+  return String(value ?? '')
+    .trim()
+    .slice(0, max);
 };
 const amount = (value) => {
   const raw = text(value, 12).replace(/\D/g, '');
@@ -27,11 +30,11 @@ const oneOf = (value, list) => {
 const listingImages = (listing) => {
   const source = listing.images ?? listing.photos ?? [];
   const images = (Array.isArray(source) ? source : [source])
-    .map((image) => typeof image === 'string' ? image : image?.url ?? image?.imageUrl)
+    .map((image) => (typeof image === 'string' ? image : (image?.url ?? image?.imageUrl)))
     .filter((image) => typeof image === 'string' && image.length > 0);
   if (images.length) return images;
   const cover = listing.coverImage ?? listing.imageUrl ?? listing.image;
-  const coverUrl = typeof cover === 'string' ? cover : cover?.url ?? cover?.imageUrl;
+  const coverUrl = typeof cover === 'string' ? cover : (cover?.url ?? cover?.imageUrl);
   return coverUrl ? [coverUrl] : [];
 };
 
@@ -79,7 +82,7 @@ export function isFiltered(f, ceiling = PRICE_MAX) {
     f.country ||
     f.city ||
     f.condition ||
-    f.sort !== DEFAULT_SORT
+    f.sort !== DEFAULT_SORT,
   );
 }
 
@@ -134,8 +137,7 @@ export async function getListingById(id) {
       const listing = body.data ?? body;
       if (listing) return normalizeListing(listing);
     }
-  } catch {
-  }
+  } catch {}
 
   try {
     const response = await fetch(API, { cache: 'no-store' });

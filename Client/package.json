@@ -9,10 +9,23 @@
     "scripts": {
         "dev": "npm run dev --workspace @bikia/web",
         "dev:next": "npm run dev:next --workspace @bikia/web",
-        "dev:auth": "npm run dev:auth --workspace @bikia/web",
         "setup:env": "npm run setup:env --workspace @bikia/web",
-        "lint": "npm run lint --workspace @bikia/web",
+        "lint": "npm run lint:style && eslint --config eslint.config.js .",
+        "lint:style": "npm run lint:style --workspace @bikia/web",
+        "lint:fix": "eslint --config eslint.config.js . --fix",
+        "format": "eslint --config eslint.config.js . --fix",
+        "format:check": "eslint --config eslint.config.js .",
         "build": "npm run build --workspace @bikia/web",
         "start": "npm run start --workspace @bikia/web"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "eslint": "^9.39.5",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-prettier": "^5.5.7",
+        "eslint-plugin-react": "^7.37.5",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "globals": "^17.14.0",
+        "prettier": "^3.10.1"
     }
 }

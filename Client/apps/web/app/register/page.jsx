@@ -6,4 +6,6 @@ export async function generateMetadata() {
   return { title: t('register.docTitle') };
 }
 
-export default function Page() { return <LoginExperience initialView="register" />; }
+export default function Page() {
+  return <LoginExperience initialView="register" />;
+}

@@ -13,7 +13,6 @@ const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true';
 const EMPTY = { email: '', password: '', remember: false };
 
 export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) {
-
   const dir = DIRS[lang] ?? 'ltr';
 
   const id = useId();
@@ -27,7 +26,8 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
   const [notice, setNotice] = useState(null);
 
   const [editing, setEditing] = useState(null);
-  const emailRef = useRef(null), passRef = useRef(null);
+  const emailRef = useRef(null);
+  const passRef = useRef(null);
   const inFlight = useRef(false);
   const busy = status !== 'idle';
 
@@ -42,23 +42,26 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
 
   const t = (key) => translate(lang, key);
 
-  const nav = (to) => onNavigate
-    ? (e) => {
-        if (isModifiedClick(e)) return;
-        e.preventDefault();
-        onNavigate(to);
-      }
-    : undefined;
+  const nav = (to) =>
+    onNavigate
+      ? (e) => {
+          if (isModifiedClick(e)) return;
+          e.preventDefault();
+          onNavigate(to);
+        }
+      : undefined;
 
   const msg = (m) => localizeMessage(lang, m);
   const shownError = (k) => msg(errors[k] ?? (touched[k] || submitted ? local[k] : undefined));
 
-  const authMessage = (res) => lang === 'en' ? res.error
-    : res.network ? t('auth.err.network')
-    : res.status === 401 ? t('login.err.invalid')
-    : res.status === 501 ? t('login.err.notConfigured')
-    : res.status === 502 ? t('login.err.unavailable')
-    : t('auth.err.generic');
+  const authMessage = (res) => (
+    lang === 'en' ? res.error
+      : res.network ? t('auth.err.network')
+      : res.status === 401 ? t('login.err.invalid')
+      : res.status === 501 ? t('login.err.notConfigured')
+      : res.status === 502 ? t('login.err.unavailable')
+      : t('auth.err.generic')
+  );
   const blurField = (k) => () => setTouched((p) => ({ ...p, [k]: true }));
   const dismissNotice = () => {
     setNotice(null);
@@ -74,7 +77,7 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
     if (!parsed.success) {
       setErrors(firstErrors(parsed.error.issues));
       setFormError(null);
-      (f.email ? emailRef : passRef).current?.focus();
+      (parsed.data.email ? emailRef : passRef).current?.focus();
       return;
     }
 
@@ -98,9 +101,13 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
   return (
     <form onSubmit={submit} noValidate className="lf" dir={dir} lang={lang} aria-labelledby={`${id}-h`} aria-busy={status === 'loading'} onFocus={() => setFocus(1)} onBlur={() => setFocus(0)}>
       <h2 id={`${id}-h`}>{t('login.title')}</h2>
-      <p className={`lf-sub ${notice ? 'is-ok' : ''} ${formError ? 'has-alert' : ''}`} role={notice ? 'status' : undefined}>{notice ? t('login.resetDone') : t('login.sub')}</p>
+      <p className={`lf-sub ${notice ? 'is-ok' : ''} ${formError ? 'has-alert' : ''}`} role={notice ? 'status' : undefined}>
+        {notice ? t('login.resetDone') : t('login.sub')}
+      </p>
 
-      <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>{formError}</div>
+      <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>
+        {formError}
+      </div>
 
       <div className="lf-field">
         <label htmlFor={`${id}-e`}>{t('login.email')}</label>
@@ -108,7 +115,9 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
           <Icon>{FIELD_ICONS.mail}</Icon>
           <input ref={emailRef} id={`${id}-e`} type="email" autoComplete="email" inputMode="email" placeholder="demo@example.com" disabled={busy} readOnly={editing !== 'email'} onFocus={() => setEditing('email')} onBlur={blurField('email')} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} aria-invalid={!!shownError('email')} aria-describedby={shownError('email') ? `${id}-ee` : undefined} />
         </div>
-        <span id={`${id}-ee`} className="lf-err" aria-live="polite">{shownError('email') ?? '\u00a0'}</span>
+        <span id={`${id}-ee`} className="lf-err" aria-live="polite">
+          {shownError('email') ?? '\u00a0'}
+        </span>
       </div>
 
       <div className="lf-field">
@@ -116,21 +125,42 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
         <div className="lf-pw">
           <Icon>{FIELD_ICONS.lock}</Icon>
           <input ref={passRef} id={`${id}-p`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" disabled={busy} readOnly={editing !== 'password'} onFocus={() => setEditing('password')} onBlur={blurField('password')} value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} aria-invalid={!!shownError('password')} aria-describedby={shownError('password') ? `${id}-pe` : undefined} />
-          <button type="button" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? t('login.hideLabel') : t('login.showLabel')}>{show ? t('login.hide') : t('login.show')}</button>
+          <button type="button" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? t('login.hideLabel') : t('login.showLabel')}>
+            {show ? t('login.hide') : t('login.show')}
+          </button>
         </div>
-        <span id={`${id}-pe`} className="lf-err" aria-live="polite">{shownError('password') ?? '\u00a0'}</span>
+        <span id={`${id}-pe`} className="lf-err" aria-live="polite">
+          {shownError('password') ?? '\u00a0'}
+        </span>
       </div>
 
       <div className="lf-row">
-        <label className="lf-check"><input type="checkbox" checked={v.remember} disabled={busy} onChange={(e) => setV({ ...v, remember: e.target.checked })} /> {t('login.remember')}</label>
-        <a href="/forgot-password" onClick={nav('forgot')}>{t('login.forgot')}</a>
+        <label className="lf-check">
+          <input type="checkbox" checked={v.remember} disabled={busy} onChange={(e) => setV({ ...v, remember: e.target.checked })} /> {t('login.remember')}
+        </label>
+        <a href="/forgot-password" onClick={nav('forgot')}>
+          {t('login.forgot')}
+        </a>
       </div>
 
       <FlairButton type="submit" className="lf-submit" disabled={busy}>
-        {status === 'loading' ? <><span className="spin" aria-hidden /> {t('login.loading')}</> : status === 'success' ? t('login.success') : t('login.submit')}
+        {status === 'loading' ? (
+          <>
+            <span className="spin" aria-hidden /> {t('login.loading')}
+          </>
+        ) : status === 'success' ? (
+          t('login.success')
+        ) : (
+          t('login.submit')
+        )}
       </FlairButton>
 
-      <p className="lf-signup">{t('login.newTo')} <a href="/register" onClick={nav('register')}>{t('login.create')}</a></p>
+      <p className="lf-signup">
+        {t('login.newTo')}{' '}
+        <a href="/register" onClick={nav('register')}>
+          {t('login.create')}
+        </a>
+      </p>
 
       {GOOGLE && (
         <FlairButton type="button" className="lf-google" disabled={busy} onClick={() => setFormError(t('login.googleSoon'))}>
@@ -139,5 +169,4 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
       )}
     </form>
   );
-
 }

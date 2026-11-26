@@ -8,18 +8,40 @@ import { localizeFields, localizeMessage } from '@bikia/i18n/auth-messages';
 import { DIRS } from '@bikia/i18n/config';
 import FlairButton from '@bikia/ui/FlairButton';
 import {
-  BackLink, backClick, CheckIcon, EmailField, MailIcon, PasswordField,
-  PhoneField, SelectField, TextAreaField, TextField,
+  BackLink,
+  backClick,
+  CheckIcon,
+  EmailField,
+  MailIcon,
+  PasswordField,
+  PhoneField,
+  SelectField,
+  TextAreaField,
+  TextField,
 } from './Fields';
 
 const EMPTY = {
-  firstName: '', lastName: '', email: '', accountType: '', phone: '', password: '', confirmPassword: '',
-  companyName: '', companyEmail: '', companyPhone: '', country: '', city: '', street: '', description: '',
+  firstName: '',
+  lastName: '',
+  email: '',
+  accountType: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+  companyName: '',
+  companyEmail: '',
+  companyPhone: '',
+  country: '',
+  city: '',
+  street: '',
+  description: '',
 };
 
 export default function RegisterForm({ lang = 'en', onBack }) {
   const router = useRouter();
-  return <RegisterFormBody lang={lang} onBack={onBack} onDone={() => { router.push('/dashboard'); router.refresh(); }} />;
+  return (
+    <RegisterFormBody lang={lang} onBack={onBack} onDone={() => { router.push('/dashboard'); router.refresh(); }} />
+  );
 }
 
 export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
@@ -31,10 +53,20 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   }));
 
   const refs = {
-    firstName: useRef(null), lastName: useRef(null), email: useRef(null), accountType: useRef(null),
-    phone: useRef(null), password: useRef(null), confirmPassword: useRef(null), companyName: useRef(null),
-    companyEmail: useRef(null), companyPhone: useRef(null), country: useRef(null), city: useRef(null),
-    street: useRef(null), description: useRef(null),
+    firstName: useRef(null),
+    lastName: useRef(null),
+    email: useRef(null),
+    accountType: useRef(null),
+    phone: useRef(null),
+    password: useRef(null),
+    confirmPassword: useRef(null),
+    companyName: useRef(null),
+    companyEmail: useRef(null),
+    companyPhone: useRef(null),
+    country: useRef(null),
+    city: useRef(null),
+    street: useRef(null),
+    description: useRef(null),
   };
   const id = useId();
   const [v, setV] = useState(EMPTY);
@@ -60,7 +92,11 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
 
   const shown = (key) => localizeMessage(
     lang,
-    server[key] ?? ((touched[key] || submitted || (key === 'confirmPassword' && v.password)) ? local[key] : undefined),
+    server[key] ?? (
+      touched[key] || submitted || (key === 'confirmPassword' && v.password)
+        ? local[key]
+        : undefined
+    ),
   );
 
   const set = (key) => (val) => {
@@ -72,7 +108,12 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   const blur = (key) => () => setTouched((prev) => ({ ...prev, [key]: true }));
 
   const field = (key) => ({
-    value: v[key], onChange: set(key), onBlur: blur(key), error: shown(key), disabled: busy, inputRef: refs[key],
+    value: v[key],
+    onChange: set(key),
+    onBlur: blur(key),
+    error: shown(key),
+    disabled: busy,
+    inputRef: refs[key],
   });
 
   function next(e) {
@@ -136,9 +177,29 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
     return (
       <div className="lf lf-done" dir={dir} lang={lang} role="status">
         <div className="lf-done-ic">{verify ? <MailIcon /> : <CheckIcon />}</div>
-        <h2 ref={doneRef} tabIndex={-1}>{verify ? t('register.verifyTitle') : t('register.createdTitle')}</h2>
-        <p className="lf-sub">{verify ? <>{t('register.verifyText1')} <b>{v.email}</b>. {t('register.verifyText2')}</> : t('register.createdText')}</p>
-        {verify ? <div className="lf-actions"><FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>{t('auth.backToSignIn')}</FlairButton></div> : <div className="lf-wait"><span className="spin" aria-hidden /></div>}
+        <h2 ref={doneRef} tabIndex={-1}>
+          {verify ? t('register.verifyTitle') : t('register.createdTitle')}
+        </h2>
+        <p className="lf-sub">
+          {verify ? (
+            <>
+              {t('register.verifyText1')} <b>{v.email}</b>. {t('register.verifyText2')}
+            </>
+          ) : (
+            t('register.createdText')
+          )}
+        </p>
+        {verify ? (
+          <div className="lf-actions">
+            <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>
+              {t('auth.backToSignIn')}
+            </FlairButton>
+          </div>
+        ) : (
+          <div className="lf-wait">
+            <span className="spin" aria-hidden />
+          </div>
+        )}
       </div>
     );
   }
@@ -148,13 +209,27 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
       <div className="lf-rail">
         <div className="lf-intro">
           <h2 id={`${id}-h`}>{step === 1 ? t('register.title') : t('register.companyTitle')}</h2>
-          <p className="lf-sub">{step === 1 ? <>{t('register.sub1')}<br />{t('register.sub2')}</> : t('register.companySub')}</p>
+          <p className="lf-sub">
+            {step === 1 ? (
+              <>
+                {t('register.sub1')}
+                <br />
+                {t('register.sub2')}
+              </>
+            ) : (
+              t('register.companySub')
+            )}
+          </p>
         </div>
-        <p className="lf-signup">{t('register.haveAccount')} <BackLink onBack={onBack}>{t('auth.signIn')}</BackLink></p>
+        <p className="lf-signup">
+          {t('register.haveAccount')} <BackLink onBack={onBack}>{t('auth.signIn')}</BackLink>
+        </p>
       </div>
 
       <div className="lf-fields">
-        <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>{formError}</div>
+        <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>
+          {formError}
+        </div>
 
         {step === 1 ? (
           <>
@@ -168,7 +243,9 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
               <PasswordField id={`${id}-c`} label={t('register.confirmPassword')} autoComplete="new-password" lang={lang} {...field('confirmPassword')} />
             </div>
 
-            <FlairButton type="submit" className="lf-submit">{t('register.next')}</FlairButton>
+            <FlairButton type="submit" className="lf-submit">
+              {t('register.next')}
+            </FlairButton>
           </>
         ) : (
           <>
@@ -181,9 +258,17 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
             <TextAreaField id={`${id}-de`} name="description" label={t('register.description')} placeholder={t('register.ph.description')} {...field('description')} />
 
             <div className="lf-step-actions">
-              <FlairButton type="button" className="lf-submit lf-back" onClick={() => { setFormError(null); setStep(1); }} disabled={busy}>{t('register.back')}</FlairButton>
+              <FlairButton type="button" className="lf-submit lf-back" onClick={() => { setFormError(null); setStep(1); }} disabled={busy}>
+                {t('register.back')}
+              </FlairButton>
               <FlairButton type="submit" className="lf-submit" disabled={busy}>
-                {status === 'loading' ? <><span className="spin" aria-hidden /> {t('register.creating')}</> : t('register.create')}
+                {status === 'loading' ? (
+                  <>
+                    <span className="spin" aria-hidden /> {t('register.creating')}
+                  </>
+                ) : (
+                  t('register.create')
+                )}
               </FlairButton>
             </div>
           </>

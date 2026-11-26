@@ -26,16 +26,16 @@ function FavoriteButton({ listing, label, removeLabel }) {
     if (gate && !gate.requireLogin('favorite')) return;
     const favorites = readFavorites();
     const exists = favorites.some((item) => String(item.id) === String(listing.id));
-    const next = exists
-      ? favorites.filter((item) => String(item.id) !== String(listing.id))
-      : [...favorites, listing];
+    const next = exists ? favorites.filter((item) => String(item.id) !== String(listing.id)) : [...favorites, listing];
     writeFavorites(next);
     logAction(exists ? 'listings.favoriteRemove' : 'listings.favoriteAdd', { id: String(listing.id), title: listing.title });
   };
 
   return (
     <button type="button" className={styles.favoriteButton} aria-label={saved ? removeLabel : label} aria-pressed={saved} onClick={toggle}>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+      </svg>
     </button>
   );
 }
@@ -53,13 +53,24 @@ export default function ListingCard({ listing, labels }) {
         <div className={styles.cardBody}>
           {listing.category && <span className={styles.cardCat}>{listing.category}</span>}
           <h2>{listing.title}</h2>
-          <p className={styles.cardMeta}><span>{listing.location}</span><span>{listing.quantity}</span></p>
-          <div className={styles.cardPrice}><b>{listing.price} EGP</b><span>/ {listing.unit}</span></div>
+          <p className={styles.cardMeta}>
+            <span>{listing.location}</span>
+            <span>{listing.quantity}</span>
+          </p>
+          <div className={styles.cardPrice}>
+            <b>{listing.price} EGP</b>
+            <span>/ {listing.unit}</span>
+          </div>
           <div className={styles.rating} aria-label={`${rating} / 5`}>
-            <span aria-hidden="true">{'★'.repeat(Math.round(rating))}{'☆'.repeat(5 - Math.round(rating))}</span>
+            <span aria-hidden="true">
+              {'★'.repeat(Math.round(rating))}
+              {'☆'.repeat(5 - Math.round(rating))}
+            </span>
             <span className={styles.ratingCount}>{listing.ratingCount ? `(${listing.ratingCount})` : labels.noRatings}</span>
           </div>
-          <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>{labels.viewDetails} →</Link>
+          <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>
+            {labels.viewDetails} →
+          </Link>
         </div>
       </article>
     </li>

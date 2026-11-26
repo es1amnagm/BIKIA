@@ -22,19 +22,29 @@ export default function AuctionCard({ auction, state, endsOn }) {
       <div className={styles.body}>
         <span className={styles.cat}>{auction.category}</span>
         <h3>{auction.title}</h3>
-        <p className={styles.meta}>{auction.location} · {auction.quantity} {auction.unit}</p>
+        <p className={styles.meta}>
+          {auction.location} · {auction.quantity} {auction.unit}
+        </p>
 
         <div className={styles.priceRow}>
           <span>{t('auc.currentBid')}</span>
-          <b>{money(auction.currentBid)} {t('auc.unit.egp')}</b>
+          <b>
+            {money(auction.currentBid)} {t('auc.unit.egp')}
+          </b>
         </div>
 
         <div className={styles.bidRow}>
-          <span>{auction.bids} {t('auc.bids')}</span>
-          <span>{t('auc.minBid')}: {money(nextBid(auction))}</span>
+          <span>
+            {auction.bids} {t('auc.bids')}
+          </span>
+          <span>
+            {t('auc.minBid')}: {money(nextBid(auction))}
+          </span>
         </div>
         <AuctionCountdown auction={auction} state={state} endsOn={endsOn} />
-        <Link href={href} className={styles.detailsLink}>{t('auc.viewDetails')} →</Link>
+        <Link href={href} className={styles.detailsLink}>
+          {t('auc.viewDetails')} →
+        </Link>
       </div>
     </article>
   );

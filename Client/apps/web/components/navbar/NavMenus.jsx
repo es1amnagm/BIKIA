@@ -40,7 +40,9 @@ function Menu({ id, open, onToggle, label, icon, triggerClass, children, panelCl
       <FlairButton type="button" id={`${id}-trigger`} className={`${styles.bubble} ${triggerClass || ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} data-open={open || undefined} onClick={() => onToggle(open ? null : id)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}>
         <Icon name={icon} />
         {extra}
-        <span className={`${styles.tip} ${tipEnd ? styles.tipEnd : ''}`} aria-hidden>{label}</span>
+        <span className={`${styles.tip} ${tipEnd ? styles.tipEnd : ''}`} aria-hidden>
+          {label}
+        </span>
       </FlairButton>
       <div id={id} role="menu" aria-labelledby={`${id}-trigger`} className={`${styles.panel} ${panelClass || ''}`} data-open={open || undefined} onKeyDown={onPanelKeyDown}>
         {children}
@@ -53,20 +55,38 @@ export function NotificationsBody({ items = [] }) {
   const { t } = usePreferences();
   return (
     <>
-      <div className={styles.panelHead}><b>{t('nav.notifications')}</b></div>
+      <div className={styles.panelHead}>
+        <b>{t('nav.notifications')}</b>
+      </div>
       {items.length === 0 ? (
         <div className={styles.empty}>
-          <span className={styles.emptyIcon}><Icon name="bell" size={22} /></span>
+          <span className={styles.emptyIcon}>
+            <Icon name="bell" size={22} />
+          </span>
           <b>{t('nav.notificationsEmpty')}</b>
           <p>{t('nav.notificationsEmptyText')}</p>
         </div>
       ) : (
         <ul className={styles.notifList}>
           {items.map((n) => {
-            const inner = (<><b>{n.title}</b>{n.text && <span>{n.text}</span>}{n.time && <small>{n.time}</small>}</>);
+            const inner = (
+              <>
+                <b>{n.title}</b>
+                {n.text && <span>{n.text}</span>}
+                {n.time && <small>{n.time}</small>}
+              </>
+            );
             return (
               <li key={n.id} data-unread={n.unread || undefined}>
-                {n.href ? <Link href={n.href} role="menuitem" className={styles.notifItem}>{inner}</Link> : <div role="menuitem" tabIndex={-1} className={styles.notifItem}>{inner}</div>}
+                {n.href ? (
+                  <Link href={n.href} role="menuitem" className={styles.notifItem}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div role="menuitem" tabIndex={-1} className={styles.notifItem}>
+                    {inner}
+                  </div>
+                )}
               </li>
             );
           })}
@@ -86,19 +106,38 @@ export function NotificationsMenu({ open, onToggle, items = [] }) {
 }
 
 export function ProfileRow({
-  item, active, onNavigate, className = styles.menuItem, tagClass = styles.soon, iconClass,
+  item,
+  active,
+  onNavigate,
+  className = styles.menuItem,
+  tagClass = styles.soon,
+  iconClass,
 }) {
-  const icon = iconClass ? <span className={iconClass}><Icon name={item.icon} /></span> : <Icon name={item.icon} size={18} />;
+  const icon = iconClass ? (
+    <span className={iconClass}>
+      <Icon name={item.icon} />
+    </span>
+  ) : (
+    <Icon name={item.icon} size={18} />
+  );
   const { t } = usePreferences();
-  const content = (<>{icon}<span>{t(item.labelKey)}</span></>);
+  const content = (
+    <>
+      {icon}
+      <span>{t(item.labelKey)}</span>
+    </>
+  );
   if (item.href) {
     return (
-      <Link href={item.href} role="menuitem" className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>{content}</Link>
+      <Link href={item.href} role="menuitem" className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>
+        {content}
+      </Link>
     );
   }
   return (
     <button type="button" role="menuitem" className={className} aria-disabled="true" onClick={(e) => e.preventDefault()}>
-      {content}<em className={tagClass}>{t('nav.soon')}</em>
+      {content}
+      <em className={tagClass}>{t('nav.soon')}</em>
     </button>
   );
 }
@@ -108,7 +147,9 @@ export function ProfileMenu({ open, onToggle, pathname, onNavigate }) {
   return (
     <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow}>
       <div className={styles.panelHead}>
-        <span className={styles.headAvatar}><Icon name="user" size={20} /></span>
+        <span className={styles.headAvatar}>
+          <Icon name="user" size={20} />
+        </span>
         <b>{t('nav.signedIn')}</b>
       </div>
       <div className={styles.menuList}>
@@ -119,7 +160,8 @@ export function ProfileMenu({ open, onToggle, pathname, onNavigate }) {
       <div className={styles.divider} />
       <form action="/api/auth/logout" method="post" className={styles.formReset}>
         <button type="submit" role="menuitem" className={`${styles.menuItem} ${styles.menuDanger}`}>
-          <Icon name="logout" size={18} className={styles.flip} /><span>{t('nav.signOut')}</span>
+          <Icon name="logout" size={18} className={styles.flip} />
+          <span>{t('nav.signOut')}</span>
         </button>
       </form>
     </Menu>

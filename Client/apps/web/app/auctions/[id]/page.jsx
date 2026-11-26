@@ -21,12 +21,7 @@ export async function generateMetadata() {
 }
 
 export default async function AuctionDetailsPage({ params }) {
-  const [{ id }, lang, t, session] = await Promise.all([
-    params,
-    getLang(),
-    getT(),
-    getSession().catch(() => null),
-  ]);
+  const [{ id }, lang, t, session] = await Promise.all([params, getLang(), getT(), getSession().catch(() => null)]);
   const auction = await getAuction(id);
   if (!auction) notFound();
 
@@ -38,18 +33,5 @@ export default async function AuctionDetailsPage({ params }) {
   const sellerDecision = auctionSellerDecision(auction, viewerId);
   const canChooseSellerAction = auctionSellerChoices(auction, viewerId);
   const sellerAuction = canChooseSellerAction || sellerDecision ? sellerAuctionCopy(auction) : null;
-  return (
-    <AuctionDetails
-      auction={auction}
-      state={state}
-      lang={lang}
-      t={t}
-      viewerDeposit={viewerDeposit}
-      viewerSettlement={viewerSettlement}
-      viewerInspection={viewerInspection}
-      sellerDecision={sellerDecision}
-      canChooseSellerAction={canChooseSellerAction}
-      sellerAuction={sellerAuction}
-    />
-  );
+  return <AuctionDetails auction={auction} state={state} lang={lang} t={t} viewerDeposit={viewerDeposit} viewerSettlement={viewerSettlement} viewerInspection={viewerInspection} sellerDecision={sellerDecision} canChooseSellerAction={canChooseSellerAction} sellerAuction={sellerAuction} />;
 }

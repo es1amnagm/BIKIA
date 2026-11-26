@@ -1,11 +1,5 @@
 import Link from 'next/link';
-import {
-  auctionOutcome,
-  isActive,
-  nextBid,
-  publicAuction,
-  rankAuctionParticipants,
-} from '@bikia/catalog/auctions';
+import { auctionOutcome, isActive, nextBid, publicAuction, rankAuctionParticipants } from '@bikia/catalog/auctions';
 import AuctionBidAction from './AuctionBidAction';
 import AuctionInspectionAction from './AuctionInspectionAction';
 import AuctionSellerChoices from './AuctionSellerChoices';
@@ -51,9 +45,7 @@ export default function AuctionDetails({
     [t('auc.details.increment'), `${money(auction.increment)} ${t('auc.unit.egp')}`],
   ];
   const soldAmount = auction.settlement?.soldAmount ?? auction.currentBid;
-  const soldLabel = auction.settlement?.status === 'second-offer-accepted'
-    ? 'auc.outcome.soldFallback'
-    : 'auc.outcome.sold';
+  const soldLabel = auction.settlement?.status === 'second-offer-accepted' ? 'auc.outcome.soldFallback' : 'auc.outcome.sold';
   const outcomeLabel = outcome === 'sold'
     ? `${t(soldLabel)} ${money(soldAmount)} ${t('auc.unit.egp')}`
     : outcome === 'awaiting-payment'
@@ -69,7 +61,9 @@ export default function AuctionDetails({
 
   return (
     <main className={sharedStyles.page}>
-      <Link href="/auctions" className={styles.detailsBack}>← {t('auctions.title')}</Link>
+      <Link href="/auctions" className={styles.detailsBack}>
+        ← {t('auctions.title')}
+      </Link>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
           {auction.image ? <img src={auction.image} alt={auction.title} /> : <span className={sharedStyles.noImage}>{t('auc.noImage')}</span>}
@@ -79,20 +73,51 @@ export default function AuctionDetails({
         <div className={styles.detailBody}>
           <span className={sharedStyles.cat}>{auction.category}</span>
           <h1 className={sharedStyles.title}>{auction.title}</h1>
-          <p className={styles.detailMeta}>{auction.location} · {auction.quantity} {auction.unit}</p>
+          <p className={styles.detailMeta}>
+            {auction.location} · {auction.quantity} {auction.unit}
+          </p>
           <div className={styles.detailPrice}>
             <span>{t('auc.currentBid')}</span>
-            <strong>{money(auction.currentBid)} {t('auc.unit.egp')}</strong>
+            <strong>
+              {money(auction.currentBid)} {t('auc.unit.egp')}
+            </strong>
             <div className={styles.bidSummary}>
-              <small>{t('auc.details.companies')}: {ranking.length}</small>
-              {active && <small>{t('auc.minBid')}: {money(nextBid(auction))} {t('auc.unit.egp')}</small>}
+              <small>
+                {t('auc.details.companies')}: {ranking.length}
+              </small>
+              {active && (
+                <small>
+                  {t('auc.minBid')}: {money(nextBid(auction))} {t('auc.unit.egp')}
+                </small>
+              )}
             </div>
           </div>
           <AuctionCountdown auction={visibleAuction} state={state} endsOn={endsOn} />
-          <dl className={styles.detailFacts}>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          {auction.description && <section className={styles.detailSection}><h2>{t('auc.details.description')}</h2><p>{auction.description}</p></section>}
-          {auction.quantityNotes && <section className={styles.detailSection}><h2>{t('auc.details.notes')}</h2><p>{auction.quantityNotes}</p></section>}
-          {(state === 'upcoming' || active) && <div className={styles.inspectAction}><AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} /></div>}
+          <dl className={styles.detailFacts}>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {auction.description && (
+            <section className={styles.detailSection}>
+              <h2>{t('auc.details.description')}</h2>
+              <p>{auction.description}</p>
+            </section>
+          )}
+          {auction.quantityNotes && (
+            <section className={styles.detailSection}>
+              <h2>{t('auc.details.notes')}</h2>
+              <p>{auction.quantityNotes}</p>
+            </section>
+          )}
+          {(state === 'upcoming' || active) && (
+            <div className={styles.inspectAction}>
+              <AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} />
+            </div>
+          )}
           {active && (
             <div className={styles.bidAction}>
               <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} />
@@ -107,9 +132,7 @@ export default function AuctionDetails({
           <strong>{outcomeLabel}</strong>
         </div>
       )}
-      {(canChooseSellerAction || sellerDecision) && (
-        <AuctionSellerChoices auction={sellerAuction} decision={sellerDecision} canChoose={canChooseSellerAction} />
-      )}
+      {(canChooseSellerAction || sellerDecision) && <AuctionSellerChoices auction={sellerAuction} decision={sellerDecision} canChoose={canChooseSellerAction} />}
     </main>
   );
 }

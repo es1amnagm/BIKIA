@@ -1,7 +1,9 @@
 export function formatDateTime(lang, value) {
   if (!value) return '';
   const date = value instanceof Date ? value : new Date(value);
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    date,
+  );
 }
 
 export function countdownText(milliseconds) {

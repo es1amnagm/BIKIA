@@ -94,18 +94,30 @@ export function LoginGateProvider({ authenticated = false, children }) {
         <div className={s.overlay} data-leave={leaving || undefined} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
           <div className={s.panel} ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="login-gate-title" aria-describedby="login-gate-body">
             <button type="button" className={s.close} aria-label={t('auth.gate.close')} onClick={close}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
             <span className={s.icon} aria-hidden>
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none" /></svg>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="10.5" width="16" height="10" rx="3" />
+                <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
+                <circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none" />
+              </svg>
             </span>
             <h2 id="login-gate-title">{t('auth.gate.title')}</h2>
             <p id="login-gate-body">{t(BODY_KEY[kind] ?? BODY_KEY.generic)}</p>
             <div className={s.actions}>
-              <FlairButton href={`/login?next=${encodeURIComponent(next)}`} className={s.signIn}>{t('login.submit')}</FlairButton>
-              <FlairButton type="button" className={s.later} onClick={close}>{t('auth.gate.later')}</FlairButton>
+              <FlairButton href={`/login?next=${encodeURIComponent(next)}`} className={s.signIn}>
+                {t('login.submit')}
+              </FlairButton>
+              <FlairButton type="button" className={s.later} onClick={close}>
+                {t('auth.gate.later')}
+              </FlairButton>
             </div>
-            <Link href="/register" className={s.register}>{t('auth.gate.register')}</Link>
+            <Link href="/register" className={s.register}>
+              {t('auth.gate.register')}
+            </Link>
           </div>
         </div>
       )}

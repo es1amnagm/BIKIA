@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import FlairButton from '@bikia/ui/FlairButton';
+import { ORDER_CAPABILITIES } from '@/lib/orders/capabilities';
 import { countdownText, formatDateTime, money } from './format';
 import styles from './orders.module.css';
 
@@ -70,24 +71,71 @@ export default function RequestList({ requests, view }) {
           <li key={request.id} className={styles.card}>
             <div className={styles.cardHead}>
               <div>
-                <Link href={`/listings/${request.listingId}`} className={styles.listingTitle}>{request.listingTitle}</Link>
+                <Link href={`/listings/${request.listingId}`} className={styles.listingTitle}>
+                  {request.listingTitle}
+                </Link>
                 <p className={styles.meta}>{formatDateTime(lang, request.createdAt)}</p>
               </div>
               <span className={`${styles.status} ${styles[`status_${request.status}`]}`}>{t(`orders.status.${request.status}`)}</span>
             </div>
             <dl className={styles.facts}>
-              <div><dt>{t('orders.qty')}</dt><dd>{`${request.quantity} ${request.unit ?? ''}`.trim()}</dd></div>
-              <div><dt>{t('orders.unitPrice')}</dt><dd>{money(request.unitPrice)}</dd></div>
-              {request.total != null && <div><dt>{t('orders.total')}</dt><dd>{money(request.total)}</dd></div>}
-              {accepted && request.deadline && <div><dt>{t('orders.deadline')}</dt><dd>{formatDateTime(lang, request.deadline)}</dd></div>}
+              <div>
+                <dt>{t('orders.qty')}</dt>
+                <dd>{`${request.quantity} ${request.unit ?? ''}`.trim()}</dd>
+              </div>
+              <div>
+                <dt>{t('orders.unitPrice')}</dt>
+                <dd>{money(request.unitPrice)}</dd>
+              </div>
+              {request.total != null && (
+                <div>
+                  <dt>{t('orders.total')}</dt>
+                  <dd>{money(request.total)}</dd>
+                </div>
+              )}
+              {accepted && request.deadline && (
+                <div>
+                  <dt>{t('orders.deadline')}</dt>
+                  <dd>{formatDateTime(lang, request.deadline)}</dd>
+                </div>
+              )}
             </dl>
-            {request.noteToSeller && <p className={styles.note}><b>{t('orders.note')}:</b> {request.noteToSeller}</p>}
-            {accepted && <p className={styles.countdown}>{t('orders.expiresIn')}: <b>{countdownText(remaining)}</b></p>}
-            {view === 'buyer' && accepted && <div className={styles.actions}><FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>{t('orders.pay')}</FlairButton></div>}
+            {request.noteToSeller && (
+              <p className={styles.note}>
+                <b>{t('orders.note')}:</b> {request.noteToSeller}
+              </p>
+            )}
+            {accepted && (
+              <p className={styles.countdown}>
+                {t('orders.expiresIn')}: <b>{countdownText(remaining)}</b>
+              </p>
+            )}
+            {ORDER_CAPABILITIES.pay && view === 'buyer' && accepted && (
+              <div className={styles.actions}>
+                <FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>
+                  {t('orders.pay')}
+                </FlairButton>
+              </div>
+            )}
             {view === 'seller' && request.status === 'pending' && (
               <div className={styles.actions}>
-                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'accept')}>{t('orders.accept')}</FlairButton>
-                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'reject')}>{t('orders.reject')}</FlairButton>
+                {ORDER_CAPABILITIES.approve && (
+                  <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'accept')}>
+                    {t('orders.accept')}
+                  </FlairButton>
+                )}
+                {ORDER_CAPABILITIES.reject && (
+                  <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'reject')}>
+                    {t('orders.reject')}
+                  </FlairButton>
+                )}
+              </div>
+            )}
+            {ORDER_CAPABILITIES.cancel && view === 'buyer' && request.status === 'pending' && (
+              <div className={styles.actions}>
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, 'cancel')}>
+                  {t('orders.cancel')}
+                </FlairButton>
               </div>
             )}
             {failure.id === request.id && <p className={styles.error}>{t(`orders.err.${failure.code}`)}</p>}

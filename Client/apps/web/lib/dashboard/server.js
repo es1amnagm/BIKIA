@@ -113,7 +113,12 @@ function buildOverview(listings, auctions, requests, inspections) {
 
   return {
     stats: [
-      { key: 'listings', labelKey: 'dash.stats.activeListings', value: activeListings.length, icon: 'listings' },
+      {
+        key: 'listings',
+        labelKey: 'dash.stats.activeListings',
+        value: activeListings.length,
+        icon: 'listings',
+      },
       {
         key: 'auctions',
         labelKey: 'dash.stats.activeAuctions',
@@ -128,7 +133,12 @@ function buildOverview(listings, auctions, requests, inspections) {
         icon: 'orders',
         tone: 'amber',
       },
-      { key: 'sales', labelKey: 'dash.stats.paidSales', value: paidRequests.length, icon: 'sales' },
+      {
+        key: 'sales',
+        labelKey: 'dash.stats.paidSales',
+        value: paidRequests.length,
+        icon: 'sales',
+      },
     ],
     activity,
     recent: activity.slice(0, 6),
@@ -138,7 +148,9 @@ function buildOverview(listings, auctions, requests, inspections) {
 async function accountProfile(subject) {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) return null;
-  const result = await callBackend('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+  const result = await callBackend('/auth/me', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!result || result.status !== 200) return null;
   const user = result.data?.data?.user ?? result.data?.user ?? result.data;
   if (!user || typeof user !== 'object') return null;

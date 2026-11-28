@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
@@ -23,6 +23,9 @@ const ITEMS = [
 export default function Navbar({ authenticated = false }) {
   const { t } = usePreferences();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeSection = searchParams.get('section') || 'home';
+  const activeProfileHref = pathname.startsWith('/dashboard') ? `/dashboard?section=${activeSection}` : '';
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(null);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -79,7 +82,7 @@ export default function Navbar({ authenticated = false }) {
     setOpen(false);
     setMenu(null);
     setNotifOpen(false);
-  }, [pathname]);
+  }, [pathname, activeSection]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -173,7 +176,7 @@ export default function Navbar({ authenticated = false }) {
             </div>
             <div className={styles.wideOnly}>
               {authenticated ? (
-                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} pathname={pathname} onNavigate={() => setMenu(null)} />
+                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} />
               ) : (
                 <FlairButton href="/login" className={styles.navLogin}>
                   {t('nav.login') || 'Login'}
@@ -218,7 +221,7 @@ export default function Navbar({ authenticated = false }) {
             {authenticated ? (
               <>
                 {PROFILE_ITEMS.map((it) => (
-                  <ProfileRow key={it.id} item={it} active={it.href && pathname.startsWith(it.href)} onNavigate={close} className={styles.sheetLink} tagClass={styles.sheetSoon} iconClass={styles.sheetIcon} />
+                  <ProfileRow key={it.id} item={it} active={it.href === activeProfileHref} onNavigate={close} className={styles.sheetLink} iconClass={styles.sheetIcon} />
                 ))}
                 <form action="/api/auth/logout" method="post" className={styles.formReset}>
                   <button type="submit" className={styles.ghostPill}>

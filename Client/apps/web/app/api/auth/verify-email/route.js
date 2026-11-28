@@ -9,11 +9,15 @@ export async function GET(req) {
   const toLogin = () => NextResponse.redirect(new URL('/login', req.url), 303);
   if (!token || sessionConfigIssue()) return toLogin();
 
-  const verified = await callBackend('/auth/verify-email', { query: { token } });
+  const verified = await callBackend('/auth/verify-email', {
+    query: { token },
+  });
   const { accessToken, refreshToken } = verified?.data ?? {};
   if (verified?.status !== 200 || !accessToken) return toLogin();
 
-  const me = await callBackend('/auth/me', { headers: { Authorization: `Bearer ${accessToken}` } });
+  const me = await callBackend('/auth/me', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
   const userId = me?.data?.data?.user?.id;
   if (me?.status !== 200 || !userId) return toLogin();
 

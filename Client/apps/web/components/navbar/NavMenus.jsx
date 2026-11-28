@@ -7,10 +7,10 @@ import FlairButton from '@bikia/ui/FlairButton';
 import styles from './Navbar.module.css';
 
 export const PROFILE_ITEMS = [
-  { id: 'dashboard', href: '/dashboard', labelKey: 'nav.dashboard', icon: 'dashboard' },
-  { id: 'profile', labelKey: 'nav.myProfile', icon: 'user' },
-  { id: 'myListings', labelKey: 'nav.myListings', icon: 'listings' },
-  { id: 'settings', labelKey: 'nav.settings', icon: 'settings' },
+  { id: 'dashboard', href: '/dashboard?section=home', labelKey: 'nav.dashboard', icon: 'dashboard' },
+  { id: 'profile', href: '/dashboard?section=profile', labelKey: 'nav.myProfile', icon: 'user' },
+  { id: 'myListings', href: '/dashboard?section=listings', labelKey: 'nav.myListings', icon: 'listings' },
+  { id: 'settings', href: '/dashboard?section=settings', labelKey: 'nav.settings', icon: 'settings' },
 ];
 
 function onPanelKeyDown(e) {
@@ -110,7 +110,6 @@ export function ProfileRow({
   active,
   onNavigate,
   className = styles.menuItem,
-  tagClass = styles.soon,
   iconClass,
 }) {
   const icon = iconClass ? (
@@ -127,22 +126,14 @@ export function ProfileRow({
       <span>{t(item.labelKey)}</span>
     </>
   );
-  if (item.href) {
-    return (
-      <Link href={item.href} role="menuitem" className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>
-        {content}
-      </Link>
-    );
-  }
   return (
-    <button type="button" role="menuitem" className={className} aria-disabled="true" onClick={(e) => e.preventDefault()}>
+    <Link href={item.href} role="menuitem" className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>
       {content}
-      <em className={tagClass}>{t('nav.soon')}</em>
-    </button>
+    </Link>
   );
 }
 
-export function ProfileMenu({ open, onToggle, pathname, onNavigate }) {
+export function ProfileMenu({ open, onToggle, activeHref, onNavigate }) {
   const { t } = usePreferences();
   return (
     <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow}>
@@ -153,8 +144,8 @@ export function ProfileMenu({ open, onToggle, pathname, onNavigate }) {
         <b>{t('nav.signedIn')}</b>
       </div>
       <div className={styles.menuList}>
-        {PROFILE_ITEMS.map((it) => (
-          <ProfileRow key={it.id} item={it} active={it.href && pathname.startsWith(it.href)} onNavigate={onNavigate} />
+        {PROFILE_ITEMS.map((item) => (
+          <ProfileRow key={item.id} item={item} active={item.href === activeHref} onNavigate={onNavigate} />
         ))}
       </div>
       <div className={styles.divider} />

@@ -703,22 +703,9 @@
 .menuItem:hover,
 .menuItem:focus-visible { background: var(--tint); outline: 0; }
 .menuItem[aria-current="page"] { color: var(--lime-a); }
-.menuItem[aria-disabled="true"] { color: var(--dock-mut); cursor: default; }
 
 .menuDanger:hover,
 .menuDanger:focus-visible { background: rgba(255, 143, 122, .16); color: #ffb3a3; }
-
-.soon,
-.sheetSoon {
-    margin-inline-start: auto;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--tint);
-    color: var(--dock-mut);
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 700;
-}
 
 .divider { height: 1px; margin: 6px 8px; background: var(--tint-line); }
 

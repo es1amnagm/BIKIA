@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import CountUp from '@/components/home/CountUp';
@@ -265,7 +265,7 @@ function DashboardShell({ children, activeSection, onNavigate }) {
 
 function NavItem({ item, active, onNavigate }) {
   const { t } = usePreferences();
-  const label = t(`bd.nav.${item.key}`);
+  const label = t(item.labelKey ?? `bd.nav.${item.key}`);
   const content = (
     <>
       <span className={"db-icon"}>
@@ -1182,6 +1182,7 @@ const NAV_ITEMS = [
     href: '/dashboard/purchases',
     match: ['/dashboard/purchases', '/dashboard/requests'],
   },
+  { key: 'listings', icon: 'tag', section: 'listings', labelKey: 'nav.myListings' },
   { key: 'auctions', icon: 'auctions', href: '/auctions' },
   { key: 'favorites', icon: 'heart', section: 'favorites' },
   { key: 'addresses', icon: 'pin', section: 'addresses' },
@@ -1193,6 +1194,7 @@ const NAV_ITEMS = [
 ];
 
 const EMPTY_SECTIONS = {
+  listings: 'nav.myListings',
   addresses: 'bd.nav.addresses',
   delivery: 'bd.nav.delivery',
   messages: 'bd.nav.chat',
@@ -1221,11 +1223,19 @@ function DashboardView({ title, children }) {
 
 export default function DashboardClient({ stats }) {
   const { t, theme, lang, setTheme, setLang } = usePreferences();
-  const [activeSection, setActiveSection] = useState('home');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedSection = searchParams.get('section');
+  const activeSection = NAV_ITEMS.some((item) => item.section === requestedSection)
+    ? requestedSection
+    : 'home';
   const emptySection = EMPTY_SECTIONS[activeSection];
 
   const navigate = (section) => {
-    setActiveSection(section);
+    if (!section) {
+      return;
+    }
+    router.replace(`/dashboard?section=${section}`, { scroll: false });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

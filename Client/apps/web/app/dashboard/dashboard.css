@@ -177,6 +177,10 @@
     font-weight: 600;
 }
 
+html:not([data-theme="light"]) .db-statLabel {
+    color: #fff;
+}
+
 .db-statValue {
     min-block-size: 38px;
     color: var(--ink-strong);

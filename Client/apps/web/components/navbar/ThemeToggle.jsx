@@ -1,5 +1,6 @@
 'use client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { runThemeTransition } from '@/lib/theme/transition';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './Navbar.module.css';
 
@@ -7,44 +8,8 @@ export default function ThemeToggle() {
   const { theme, toggleTheme, t } = usePreferences();
   const label = theme === 'light' ? t('nav.themeToDark') : t('nav.themeToLight');
 
-  const flip = (e) => {
-    const plain = typeof document.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (plain) {
-      toggleTheme();
-      return;
-    }
-
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX || box.left + box.width / 2;
-    const y = e.clientY || box.top + box.height / 2;
-
-    const reach = Math.max(
-      Math.hypot(x, y),
-      Math.hypot(innerWidth - x, y),
-      Math.hypot(x, innerHeight - y),
-      Math.hypot(innerWidth - x, innerHeight - y),
-    );
-
-    document
-      .startViewTransition(toggleTheme)
-      .ready.then(() => document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${reach}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 700,
-          easing: 'cubic-bezier(.22, .61, .36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      ))
-      .catch(() => {});
-  };
-
   return (
-    <FlairButton type="button" className={`${styles.bubble} ${styles.themeBtn}`} aria-label={label} onClick={flip}>
+    <FlairButton type="button" className={`${styles.bubble} ${styles.themeBtn}`} aria-label={label} onClick={(event) => runThemeTransition(toggleTheme, event)}>
       <svg className={styles.sun} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />

@@ -1,0 +1,1263 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import CountUp from '@/components/home/CountUp';
+import Reveal from '@/components/home/Reveal';
+import ListingCard from '@/components/marketplace/listings/ListingCard';
+import { FAVORITES_EVENT, readFavorites } from '@/lib/listings/favorites';
+import { ORDER_CAPABILITIES } from '@/lib/orders/capabilities';
+import { runThemeTransition } from '@/lib/theme/transition';
+import { EmptySection, ProfileSection, SettingsSection } from '../../../Dashboard/components/shared/Header';
+
+const STATUS_ICON = {
+  completed: 'check',
+  pending: 'clock',
+  processing: 'spark',
+  active: 'tag',
+  rejected: 'close',
+  cancelled: 'close',
+};
+
+function ActivityItem({ activity }) {
+  const { t, date } = useFormat();
+  const when = date(activity.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  return (
+    <li className={"db-activity"}>
+      <span className={`db-activityIcon db-tone_${activity.status}`}>
+        <DashIcon name={STATUS_ICON[activity.status] ?? 'clock'} size={18} />
+      </span>
+      <div className={"db-activityBody"}>
+        <p className={"db-activityTitle"}>{t(activity.titleKey)}</p>
+        <p className={"db-activityMeta"}>
+          {activity.name && (
+            <Link href={activity.href} className={"db-activityLink"}>
+              {activity.name}
+            </Link>
+          )}
+          <time dateTime={activity.at}>{when}</time>
+        </p>
+      </div>
+      <StatusPill status={activity.status} />
+    </li>
+  );
+}
+
+function BuyerDashboard({ stats }) {
+  return (
+    <div className={"db-root"}>
+      <DashboardHeader />
+      <StatisticsGrid stats={stats} />
+      <PerformanceChart chart={stats.chart} available={stats.availability.orders} />
+      <MonthlyActivity stats={stats} />
+      <div className={"db-twoCol"}>
+        <RecentActivity activity={stats.activity} available={stats.availability.orders} />
+        <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+      </div>
+    </div>
+  );
+}
+
+function DashboardHeader() {
+  const { t } = usePreferences();
+  return (
+    <header className={"db-header"}>
+      <div className={"db-titleRow"}>
+        <h1 className={"db-title"}>{t('dash.title')}</h1>
+      </div>
+      <WelcomeSection />
+    </header>
+  );
+}
+
+const PATHS = {
+  home: (
+    <>
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5 10v10h14V10" />
+      <path d="M10 20v-6h4v6" />
+    </>
+  ),
+  orders: (
+    <>
+      <path d="M7 3h10a2 2 0 0 1 2 2v15l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2Z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
+  auctions: (
+    <>
+      <path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10" />
+      <path d="m16 16 6-6" />
+      <path d="m8 8 6-6" />
+      <path d="m9 7 8 8" />
+      <path d="m21 11-8-8" />
+    </>
+  ),
+  heart: <path d="M12 20s-7.5-4.6-9.2-9.4A5 5 0 0 1 12 6.6a5 5 0 0 1 9.2 4C19.5 15.4 12 20 12 20Z" />,
+  pin: (
+    <>
+      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" />
+      <circle cx="6.5" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" />
+      <path d="M8.5 11h7M8.5 14.5h4" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+      <path d="M10 20a2 2 0 0 0 4 0" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20.5c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+      <path d="m16 8 4 4-4 4M20 12H9" />
+    </>
+  ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  chevron: <path d="m9 6 6 6-6 6" />,
+  deals: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+    </>
+  ),
+  trend: (
+    <>
+      <path d="M3 17 9.5 10.5l4 4L21 7" />
+      <path d="M15 7h6v6" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3" />
+      <path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5Z" />
+      <circle cx="16.5" cy="13.5" r="1.2" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  inbox: (
+    <>
+      <path d="M3 13.5 5.8 5.8A2 2 0 0 1 7.7 4.5h8.6a2 2 0 0 1 1.9 1.3L21 13.5" />
+      <path d="M3 13.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4.5h-5.2a2 2 0 0 1-1.8 1.2h-4a2 2 0 0 1-1.8-1.2H3Z" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8 8a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0l-8-8a1 1 0 0 1-.3-.7Z" />
+      <circle cx="8" cy="8" r="1.4" />
+    </>
+  ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 20V4" />
+      <path d="M4 20h16" />
+      <path d="m8 15 3-4 3 2 4-6" />
+    </>
+  ),
+  spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
+};
+
+function DashIcon({ name, size = 20, className, strokeWidth = 1.8 }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+function DashboardShell({ children, activeSection, onNavigate }) {
+  const { t } = usePreferences();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const previous = document.body.style.overflow;
+    const trigger = triggerRef.current;
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+      trigger?.focus();
+    };
+  }, [open]);
+
+  const navigate = (section) => {
+    if (section) onNavigate(section);
+    setOpen(false);
+  };
+
+  return (
+    <div className={"db-page"}>
+      <div className={"db-shell"}>
+        <DashboardSidebar activeSection={activeSection} onNavigate={navigate} />
+
+        <div className={"db-main"}>
+          <div className={"db-mobileBar"}>
+            <button ref={triggerRef} type="button" className={"db-menuBtn"} aria-expanded={open} aria-controls="dash-drawer" onClick={() => setOpen(true)}>
+              <DashIcon name="menu" size={20} />
+              {t('bd.nav.menu')}
+            </button>
+          </div>
+          {children}
+        </div>
+      </div>
+
+      <div className={`${"db-backdrop"} ${open ? "db-backdropOpen" : ''}`} onClick={() => setOpen(false)} />
+      <div id="dash-drawer" className={`${"db-drawer"} ${open ? "db-drawerOpen" : ''}`} role="dialog" aria-modal="true" aria-label={t('bd.nav.menu')} inert={!open}>
+        <div className={"db-drawerHead"}>
+          <strong>{t('bd.nav.menu')}</strong>
+          <button ref={closeRef} type="button" className={"db-closeBtn"} aria-label={t('bd.nav.close')} onClick={() => setOpen(false)}>
+            <DashIcon name="close" size={20} />
+          </button>
+        </div>
+        <NavList activeSection={activeSection} onNavigate={navigate} />
+      </div>
+    </div>
+  );
+}
+
+function NavItem({ item, active, onNavigate }) {
+  const { t } = usePreferences();
+  const label = t(`bd.nav.${item.key}`);
+  const content = (
+    <>
+      <span className={"db-icon"}>
+        <DashIcon name={item.icon} size={22} />
+      </span>
+      <span className={"db-label"}>{label}</span>
+    </>
+  );
+
+  if (item.section) {
+    return (
+      <li>
+        <button type="button" className={`${"db-item"} ${active ? "db-itemActive" : ''}`} aria-current={active ? "page" : undefined} title={label} onClick={() => onNavigate(item.section)}>
+          {content}
+        </button>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link href={item.href} className={`${"db-item"} ${active ? "db-itemActive" : ''}`} aria-current={active ? 'page' : undefined} title={label} onClick={() => onNavigate(null)}>
+        {content}
+      </Link>
+    </li>
+  );
+}
+
+function NavList({ activeSection, onNavigate }) {
+  const { t } = usePreferences();
+  const pathname = usePathname();
+
+  return (
+    <nav className={"db-nav"} aria-label={t('bd.nav.label')}>
+      <ul className={"db-list"}>
+        {NAV_ITEMS.map((item) => (
+          <NavItem key={item.key} item={item} active={isActive(item, pathname, activeSection)} onNavigate={onNavigate} />
+        ))}
+      </ul>
+      <div className={"db-divider"} role="presentation" />
+      <form action="/api/auth/logout" method="post" className={"db-logoutForm"}>
+        <button type="submit" className={`${"db-item"} ${"db-itemLogout"}`} title={t('bd.nav.logout')}>
+          <span className={"db-icon"}>
+            <DashIcon name="logout" size={22} className={"db-flip"} />
+          </span>
+          <span className={"db-label"}>{t('bd.nav.logout')}</span>
+        </button>
+      </form>
+    </nav>
+  );
+}
+
+function DashboardSidebar({ activeSection, onNavigate }) {
+  return (
+    <aside className={"db-rail"}>
+      <div className={"db-dock"}>
+        <NavList activeSection={activeSection} onNavigate={onNavigate} />
+      </div>
+    </aside>
+  );
+}
+
+function FavoritesGrid() {
+  const { t } = usePreferences();
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    const sync = () => setFavorites(readFavorites());
+    sync();
+    window.addEventListener(FAVORITES_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(FAVORITES_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const labels = {
+    favorite: t('listings.favorite'),
+    removeFavorite: t('listings.removeFavorite'),
+    noImage: t('listings.noImage'),
+    noRatings: t('listings.noRatings'),
+    viewDetails: t('listings.viewDetails'),
+  };
+
+  return (
+    <div className={"db-root"}>
+      <header className={"db-header"}>
+        <div className={"db-titleRow"}>
+          <h1 className={"db-title"}>{t('dash.favorites')}</h1>
+          <span className={"db-countBadge"}>{favorites.length}</span>
+        </div>
+      </header>
+
+      {favorites.length ? (
+        <ul className={"db-favGrid"}>
+          {favorites.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} labels={labels} />
+          ))}
+        </ul>
+      ) : (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}>
+            <DashIcon name="heart" size={22} />
+          </span>
+          <strong>{t('dash.favoritesEmpty')}</strong>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const ACTIONS = [
+  { action: 'accept', labelKey: 'bd.req.approve', doneKey: 'bd.req.approved', enabled: ORDER_CAPABILITIES.approve },
+  { action: 'reject', labelKey: 'bd.req.reject', doneKey: 'bd.req.rejected', enabled: ORDER_CAPABILITIES.reject },
+];
+
+function IncomingRequests({ requests, total, available }) {
+  const router = useRouter();
+  const { t, money, number, date, fill } = useFormat();
+  const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState({ kind: '', text: '' });
+
+  const respond = async (request, entry) => {
+    setBusyId(request.id);
+    setNotice({ kind: '', text: '' });
+    try {
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: entry.action, requestId: request.id }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const known = payload.code ? t(`orders.err.${payload.code}`) : '';
+        setNotice({
+          kind: 'error',
+          text: known && known !== `orders.err.${payload.code}` ? known : t('bd.req.failed'),
+        });
+        return;
+      }
+      setNotice({ kind: 'ok', text: t(entry.doneKey) });
+      router.refresh();
+    } catch {
+      setNotice({ kind: 'error', text: t('bd.req.failed') });
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const hidden = Math.max(0, total - requests.length);
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-req-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-req-title" className={"db-sectionTitle"}>
+            {t('bd.req.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.req.sub')}</p>
+        </div>
+        <Link href="/dashboard/requests" className={"db-textLink"}>
+          {t('bd.req.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+
+      <p className={`${"db-notice"} ${notice.kind ? `db-notice_${notice.kind}` : ''}`} role="status" aria-live="polite">
+        {notice.text}
+      </p>
+
+      {!available ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="inbox" size={18} />
+          {t('bd.req.unavailable')}
+        </p>
+      ) : requests.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}>
+            <DashIcon name="inbox" size={22} />
+          </span>
+          <strong>{t('bd.req.empty')}</strong>
+          <span>{t('bd.req.emptyText')}</span>
+        </div>
+      ) : (
+        <ul className={"db-requestList"}>
+          {requests.map((request) => (
+            <li key={request.id} className={"db-request"}>
+              <div className={"db-requestTop"}>
+                <Link href={`/listings/${request.listingId}`} className={"db-requestTitle"}>
+                  {request.title}
+                </Link>
+                <StatusPill status="pending" />
+              </div>
+              <dl className={"db-requestFacts"}>
+                <div>
+                  <dt>{t('bd.req.buyer')}</dt>
+                  <dd>{request.buyer || t('bd.req.buyer')}</dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.quantity')}</dt>
+                  <dd>
+                    {number(request.quantity)} {request.unit}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.price')}</dt>
+                  <dd>{money(request.unitPrice)}</dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.date')}</dt>
+                  <dd>{date(request.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+                </div>
+              </dl>
+              <div className={"db-requestActions"}>
+                {ACTIONS.filter((entry) => entry.enabled).map((entry) => (
+                  <button key={entry.action} type="button" className={`${"db-actionBtn"} ${entry.action === 'accept' ? "db-actionPrimary" : ''}`} disabled={busyId === request.id} onClick={() => respond(request, entry)}>
+                    {busyId === request.id ? t('bd.req.working') : t(entry.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {hidden > 0 && <p className={"db-more"}>{fill(t('bd.req.more'), { n: number(hidden) })}</p>}
+    </Reveal>
+  );
+}
+
+function MonthlyActivity({ stats }) {
+  const { t } = useFormat();
+  const { availability, month } = stats;
+
+  const tiles = [
+    { key: 'sales', icon: 'trend', ok: availability.orders, value: <AnimatedMoney value={month.sales} /> },
+    { key: 'purchases', icon: 'wallet', ok: availability.orders, value: <AnimatedMoney value={month.purchases} /> },
+    { key: 'orders', icon: 'orders', ok: availability.orders, value: <CountUp value={month.orders} /> },
+    { key: 'deals', icon: 'deals', ok: availability.orders, value: <CountUp value={month.deals} /> },
+    { key: 'listings', icon: 'tag', ok: availability.listings, value: <CountUp value={stats.activeListings} /> },
+    { key: 'auctions', icon: 'auctions', ok: availability.auctions, value: <CountUp value={stats.activeAuctions} /> },
+  ];
+
+  return (
+    <Reveal as="section" className={"db-section"} aria-labelledby="bd-month-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-month-title" className={"db-sectionTitle"}>
+            {t('bd.month.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.month.sub')}</p>
+        </div>
+      </div>
+      <ul className={"db-tiles"}>
+        {tiles.map((tile) => (
+          <li key={tile.key} className={"db-tile"}>
+            <span className={"db-tileIcon"}>
+              <DashIcon name={tile.icon} size={18} />
+            </span>
+            <span className={"db-tileLabel"}>{t(`bd.month.${tile.key}`)}</span>
+            <span className={"db-tileValue"}>
+              {tile.ok ? (
+                tile.value
+              ) : (
+                <span className={"db-dash"} title={t('bd.unavailableHint')}>
+                  —
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Reveal>
+  );
+}
+
+const HEIGHT = 288;
+const MARGIN = { top: 18, right: 18, bottom: 36, left: 56 };
+const INSET = 12;
+const TICKS = 4;
+const MIN_LABEL_GAP = 58;
+
+const SERIES = {
+  sales: { labelKey: 'bd.sales', money: true },
+  purchases: { labelKey: 'bd.purchases', money: true },
+  orders: { labelKey: 'bd.orders', money: false },
+};
+
+const METRICS = {
+  overview: ['sales', 'purchases'],
+  sales: ['sales'],
+  purchases: ['purchases'],
+  orders: ['orders'],
+};
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+function useWidth(ref) {
+  const [width, setWidth] = useState(640);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(260, Math.round(entry.contentRect.width))));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+function useInView(ref) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setSeen(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return seen;
+}
+
+function PerformanceChart({ chart, available }) {
+  const { t, lang, money, compact, number, date } = useFormat();
+  const [metric, setMetric] = useState('overview');
+  const [range, setRange] = useState('monthly');
+  const [active, setActive] = useState(null);
+  const plotRef = useRef(null);
+  const width = useWidth(plotRef);
+  const seen = useInView(plotRef);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+
+  const token = `${metric}-${range}`;
+  const [drawnToken, setDrawnToken] = useState('');
+  const drawn = drawnToken === token;
+
+  useEffect(() => {
+    if (!seen) return undefined;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setDrawnToken(token));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [seen, token]);
+
+  const points = chart[range];
+  const keys = METRICS[metric];
+  const count = points.length;
+
+  const model = useMemo(() => {
+    const plotWidth = width - MARGIN.left - MARGIN.right;
+    const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
+    const maxValue = Math.max(0, ...keys.flatMap((key) => points.map((point) => point[key])));
+    const scale = niceScale(maxValue, { integers: !keys.some((key) => SERIES[key].money), count: TICKS });
+    const xAt = (index) => MARGIN.left + INSET + (plotWidth - INSET * 2) * (count === 1 ? 0.5 : index / (count - 1));
+    const yAt = (value) => MARGIN.top + plotHeight - (value / scale.top) * plotHeight;
+    const lines = keys.map((key) => {
+      const coords = points.map((point, index) => ({ x: xAt(index), y: yAt(point[key]) }));
+      return { key, coords, line: smoothPath(coords), area: areaPath(coords, MARGIN.top + plotHeight) };
+    });
+    return { plotWidth, plotHeight, scale, xAt, yAt, lines, hasData: maxValue > 0 };
+  }, [width, keys, points, count]);
+
+  const label = (point) =>
+    range === 'monthly'
+      ? date(point.at, { month: 'short', timeZone: 'UTC' })
+      : date(point.end, { day: 'numeric', month: 'short' });
+
+  const longLabel = (point) =>
+    range === 'monthly'
+      ? date(point.at, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      : `${date(Date.parse(point.end) - 6 * 864e5)} – ${date(point.end)}`;
+
+  const labelEvery = Math.max(1, Math.ceil(MIN_LABEL_GAP / ((model.plotWidth - INSET * 2) / Math.max(1, count - 1))));
+  const format = (key, value) => (SERIES[key].money ? money(value) : `${number(value)} ${t('bd.chart.ordersUnit')}`);
+
+  const onMove = (event) => {
+    const rect = plotRef.current.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    let nearest = 0;
+    for (let i = 1; i < count; i += 1) {
+      if (Math.abs(model.xAt(i) - x) < Math.abs(model.xAt(nearest) - x)) nearest = i;
+    }
+    setActive(nearest);
+  };
+
+  const onKey = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const delta = event.key === 'ArrowRight' ? 1 : -1;
+    setActive((current) => clamp((current ?? (delta > 0 ? -1 : count)) + delta, 0, count - 1));
+  };
+
+  const metricLabel = metric === 'overview' ? t('bd.chart.overview') : t(SERIES[metric].labelKey);
+  const tooltipPoint = active === null ? null : points[active];
+  const tooltipLeft = active === null ? 0 : clamp(model.xAt(active), 92, width - 92);
+
+  return (
+    <Reveal as="section" className={"db-section"} aria-labelledby="bd-chart-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-chart-title" className={"db-sectionTitle"}>
+            {t('bd.chart.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.chart.sub')}</p>
+        </div>
+        {available && (
+          <div className={"db-controls"}>
+            <div className={"db-segment"} role="group" aria-label={t('bd.chart.metric')}>
+              {Object.keys(METRICS).map((key) => (
+                <button key={key} type="button" className={"db-segBtn"} aria-pressed={metric === key} onClick={() => setMetric(key)}>
+                  {key === 'overview' ? t('bd.chart.overview') : t(SERIES[key].labelKey)}
+                </button>
+              ))}
+            </div>
+            <div className={"db-segment"} role="group" aria-label={t('bd.chart.range')}>
+              {['monthly', 'weekly'].map((key) => (
+                <button key={key} type="button" className={"db-segBtn"} aria-pressed={range === key} onClick={() => setRange(key)}>
+                  {t(`bd.chart.${key}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!available ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="chart" size={18} />
+          {t('bd.chart.unavailable')}
+        </p>
+      ) : (
+        <>
+          <div ref={plotRef} dir="ltr" className={`${"db-plot"} ${drawn ? "db-drawn" : ''}`} tabIndex={0} role="group" aria-label={t('bd.chart.aria').replace('{metric}', metricLabel)} onPointerMove={onMove} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} onKeyDown={onKey}>
+            <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
+              <defs>
+                {keys.map((key) => (
+                  <linearGradient key={key} id={`${uid}-${key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={`var(--c-${key})`} stopOpacity="0.28" />
+                    <stop offset="100%" stopColor={`var(--c-${key})`} stopOpacity="0" />
+                  </linearGradient>
+                ))}
+              </defs>
+
+              {Array.from({ length: TICKS + 1 }, (_, index) => {
+                const value = model.scale.step * index;
+                const y = model.yAt(value);
+                return (
+                  <g key={index}>
+                    <line className={"db-grid"} x1={MARGIN.left} x2={width - MARGIN.right} y1={y} y2={y} />
+                    <text className={"db-axis"} x={MARGIN.left - 10} y={y + 4} textAnchor="end">
+                      {compact(value)}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {points.map((point, index) =>
+                index % labelEvery === 0 || index === count - 1 ? (
+                  <text key={point.at} className={"db-axis"} x={model.xAt(index)} y={HEIGHT - 12} textAnchor="middle">
+                    {label(point)}
+                  </text>
+                ) : null,
+              )}
+
+              {model.hasData && (
+                <g key={token} className={"db-series"}>
+                  {model.lines.map((entry) => (
+                    <g key={entry.key} style={{ '--series': `var(--c-${entry.key})` }}>
+                      <path className={"db-area"} d={entry.area} fill={`url(#${uid}-${entry.key})`} />
+                      <path className={"db-line"} d={entry.line} pathLength="1" />
+                      {entry.coords.map((coord, index) => (
+                        <circle key={index} className={"db-dot"} cx={coord.x} cy={coord.y} r="3.5" style={{'--i': index}} />
+                      ))}
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {model.hasData && active !== null && (
+                <g className={"db-hover"}>
+                  <line x1={model.xAt(active)} x2={model.xAt(active)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} />
+                  {model.lines.map((entry) => (
+                    <circle key={entry.key} cx={entry.coords[active].x} cy={entry.coords[active].y} r="6" style={{'--series': `var(--c-${entry.key})`}} />
+                  ))}
+                </g>
+              )}
+            </svg>
+
+            {model.hasData && tooltipPoint && (
+              <div className={"db-tooltip"} style={{ insetInlineStart: tooltipLeft }} role="status">
+                <strong>{longLabel(tooltipPoint)}</strong>
+                {keys.map((key) => (
+                  <span key={key} className={"db-tipRow"}>
+                    <i style={{ background: `var(--c-${key})` }} aria-hidden="true" />
+                    {t(SERIES[key].labelKey)}
+                    <b>{format(key, tooltipPoint[key])}</b>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {!model.hasData && (
+              <div className={"db-chartEmpty"} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <DashIcon name="chart" size={22} />
+                <strong>{t('bd.chart.empty')}</strong>
+                <span>{t('bd.chart.emptyText')}</span>
+              </div>
+            )}
+          </div>
+
+          <ul className={"db-legend"}>
+            {keys.map((key) => (
+              <li key={key}>
+                <i style={{ background: `var(--c-${key})` }} aria-hidden="true" />
+                {t(SERIES[key].labelKey)}
+              </li>
+            ))}
+          </ul>
+
+          <table className={"db-srOnly"}>
+            <caption>{metricLabel}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('bd.chart.range')}</th>
+                {keys.map((key) => (
+                  <th key={key} scope="col">
+                    {t(SERIES[key].labelKey)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((point) => (
+                <tr key={point.at}>
+                  <th scope="row">{longLabel(point)}</th>
+                  {keys.map((key) => (
+                    <td key={key}>{format(key, point[key])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </Reveal>
+  );
+}
+
+function RecentActivity({ activity, available }) {
+  const { t } = useFormat();
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-activity-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-activity-title" className={"db-sectionTitle"}>
+            {t('bd.act.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.act.sub')}</p>
+        </div>
+        <Link href="/dashboard/purchases" className={"db-textLink"}>
+          {t('bd.act.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+
+      {!available && activity.length === 0 ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="clock" size={18} />
+          {t('bd.unavailableHint')}
+        </p>
+      ) : activity.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}>
+            <DashIcon name="clock" size={22} />
+          </span>
+          <strong>{t('bd.act.empty')}</strong>
+          <span>{t('bd.act.emptyText')}</span>
+        </div>
+      ) : (
+        <ul className={"db-activityList"}>
+          {activity.map((item) => (
+            <ActivityItem key={item.id} activity={item} />
+          ))}
+        </ul>
+      )}
+    </Reveal>
+  );
+}
+
+const DURATION = 1400;
+
+function AnimatedMoney({ value }) {
+  const { money } = useFormat();
+  const ref = useRef(null);
+  const [shown, setShown] = useState(value);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+    setShown(0);
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min(1, (now - start) / DURATION);
+          setShown(progress === 1 ? value : Math.round(value * (1 - Math.pow(1 - progress, 3))));
+          if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return <strong ref={ref}>{money(shown)}</strong>;
+}
+
+function StatisticCard({ icon, scope, label, sub, state = 'ready', empty, children }) {
+  const { t } = useFormat();
+  const unavailable = state === 'unavailable';
+
+  return (
+    <article className={"db-stat"}>
+      <div className={"db-statTop"}>
+        <span className={"db-statIcon"}>
+          <DashIcon name={icon} size={20} />
+        </span>
+        {scope && <span className={"db-scope"}>{t(`bd.scope.${scope}`)}</span>}
+      </div>
+      <h3 className={"db-statLabel"}>{label}</h3>
+      <div className={"db-statValue"}>
+        {unavailable ? (
+          <span className={"db-dash"} title={t('bd.unavailableHint')}>
+            —
+          </span>
+        ) : empty ? (
+          <span className={"db-statEmpty"}>
+            <DashIcon name="check" size={16} />
+            {empty}
+          </span>
+        ) : (
+          children
+        )}
+      </div>
+      <p className={"db-statSub"}>{unavailable ? t('bd.unavailable') : sub}</p>
+    </article>
+  );
+}
+
+function StatisticsGrid({ stats }) {
+  const { t, fill, money } = useFormat();
+  const { availability } = stats;
+  const ordersState = availability.orders ? 'ready' : 'unavailable';
+  const listingsState = availability.listings ? 'ready' : 'unavailable';
+  const auctionsState = availability.auctions ? 'ready' : 'unavailable';
+
+  const cards = [
+    {
+      key: 'orders',
+      icon: 'orders',
+      scope: 'buying',
+      label: t('bd.stat.orders'),
+      state: ordersState,
+      sub: fill(t('bd.stat.ordersSub'), { done: stats.orders.completed, pending: stats.orders.pending }),
+      value: <CountUp value={stats.orders.total} />,
+    },
+    {
+      key: 'deals',
+      icon: 'deals',
+      scope: 'overall',
+      label: t('bd.stat.deals'),
+      state: ordersState,
+      sub: fill(t('bd.stat.dealsSub'), { buyer: stats.deals.asBuyer, seller: stats.deals.asSeller }),
+      value: <CountUp value={stats.deals.total} />,
+    },
+    {
+      key: 'sales',
+      icon: 'trend',
+      scope: 'selling',
+      label: t('bd.stat.sales'),
+      state: ordersState,
+      sub: t('bd.stat.lifetime'),
+      value: <AnimatedMoney value={stats.totals.sales} />,
+    },
+    {
+      key: 'purchases',
+      icon: 'wallet',
+      scope: 'buying',
+      label: t('bd.stat.purchases'),
+      state: ordersState,
+      sub: t('bd.stat.lifetime'),
+      value: <AnimatedMoney value={stats.totals.purchases} />,
+    },
+    {
+      key: 'month',
+      icon: 'calendar',
+      scope: 'overall',
+      label: t('bd.stat.month'),
+      state: ordersState,
+      sub: t('bd.stat.monthSub'),
+      value: (
+        <dl className={"db-pair"}>
+          <div>
+            <dt>{t('bd.sales')}</dt>
+            <dd>{money(stats.month.sales)}</dd>
+          </div>
+          <div>
+            <dt>{t('bd.purchases')}</dt>
+            <dd>{money(stats.month.purchases)}</dd>
+          </div>
+        </dl>
+      ),
+    },
+    {
+      key: 'requests',
+      icon: 'inbox',
+      scope: 'selling',
+      label: t('bd.stat.requests'),
+      state: ordersState,
+      sub: t('bd.stat.requestsSub'),
+      empty: stats.pendingRequests === 0 ? t('bd.stat.requestsEmpty') : '',
+      value: <CountUp value={stats.pendingRequests} />,
+    },
+    {
+      key: 'listings',
+      icon: 'tag',
+      scope: 'selling',
+      label: t('bd.stat.listings'),
+      state: listingsState,
+      sub: t('bd.stat.listingsSub'),
+      value: <CountUp value={stats.activeListings} />,
+    },
+    {
+      key: 'auctions',
+      icon: 'auctions',
+      scope: 'selling',
+      label: t('bd.stat.auctions'),
+      state: auctionsState,
+      sub: t('bd.stat.auctionsSub'),
+      value: <CountUp value={stats.activeAuctions} />,
+    },
+  ];
+
+  return (
+    <section className={"db-statGrid"} aria-label={t('bd.chart.overview')}>
+      {cards.map((card, index) => (
+        <Reveal key={card.key} delay={index * 55}>
+          <StatisticCard icon={card.icon} scope={card.scope} label={card.label} sub={card.sub} state={card.state} empty={card.empty}>
+            {card.value}
+          </StatisticCard>
+        </Reveal>
+      ))}
+    </section>
+  );
+}
+
+function StatusPill({ status }) {
+  const { t } = usePreferences();
+  return (
+    <span className={`db-pill db-pill_${status}`}>
+      <i className={"db-pillDot"} aria-hidden="true" />
+      {t(`bd.status.${status}`)}
+    </span>
+  );
+}
+
+function WelcomeSection() {
+  const { t, fill } = useFormat();
+  const [state, setState] = useState({ status: 'loading', name: '' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        const name = typeof payload?.data?.name === 'string' ? payload.data.name.trim() : '';
+        setState({ status: 'done', name });
+      })
+      .catch((error) => {
+        if (error?.name !== 'AbortError') setState({ status: 'done', name: '' });
+      });
+    return () => controller.abort();
+  }, []);
+
+  const loading = state.status === 'loading';
+  const greeting = state.name ? fill(t('bd.welcome'), { name: `\u2068${state.name}\u2069` }) : t('bd.welcomeGeneric');
+
+  return (
+    <div className={"db-welcome"} aria-live="polite">
+      {loading ? (
+        <span className={"db-welcomeSkeleton"} aria-hidden="true" />
+      ) : (
+        <p className={"db-greeting"}>{greeting}</p>
+      )}
+      <p className={"db-subtitle"}>{t('bd.sub')}</p>
+    </div>
+  );
+}
+
+function niceScale(max, { integers = false, count = 4 } = {}) {
+  if (!(max > 0)) return { step: 1, top: count };
+  const raw = max / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const fraction = raw / power;
+  let nice = 10;
+  if (fraction <= 1) nice = 1;
+  else if (fraction <= 2) nice = 2;
+  else if (fraction <= 2.5) nice = 2.5;
+  else if (fraction <= 5) nice = 5;
+  const step = integers ? Math.max(1, Math.ceil(nice * power)) : nice * power;
+  return { step, top: step * count };
+}
+
+function smoothPath(points) {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M${points[0].x} ${points[0].y}`;
+  const count = points.length;
+  const dx = [];
+  const slope = [];
+  for (let i = 0; i < count - 1; i += 1) {
+    dx.push(points[i + 1].x - points[i].x);
+    slope.push((points[i + 1].y - points[i].y) / dx[i]);
+  }
+  const tangent = new Array(count);
+  tangent[0] = slope[0];
+  tangent[count - 1] = slope[count - 2];
+  for (let i = 1; i < count - 1; i += 1) {
+    tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+  }
+  for (let i = 0; i < count - 1; i += 1) {
+    if (slope[i] === 0) {
+      tangent[i] = 0;
+      tangent[i + 1] = 0;
+      continue;
+    }
+    const a = tangent[i] / slope[i];
+    const b = tangent[i + 1] / slope[i];
+    const size = a * a + b * b;
+    if (size > 9) {
+      const factor = 3 / Math.sqrt(size);
+      tangent[i] = factor * a * slope[i];
+      tangent[i + 1] = factor * b * slope[i];
+    }
+  }
+  let path = `M${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < count - 1; i += 1) {
+    const step = dx[i] / 3;
+    const c1 = `${points[i].x + step} ${points[i].y + tangent[i] * step}`;
+    const c2 = `${points[i + 1].x - step} ${points[i + 1].y - tangent[i + 1] * step}`;
+    path += ` C${c1} ${c2} ${points[i + 1].x} ${points[i + 1].y}`;
+  }
+  return path;
+}
+
+function areaPath(points, baseline) {
+  if (points.length < 2) return '';
+  const line = smoothPath(points);
+  const last = points[points.length - 1];
+  const first = points[0];
+  return `${line} L${last.x} ${baseline} L${first.x} ${baseline} Z`;
+}
+
+function useFormat() {
+  const { t, lang } = usePreferences();
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+  const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const compactFormat = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+  const currency = t('auc.unit.egp');
+
+  return {
+    t,
+    lang,
+    currency,
+    number: (value) => numberFormat.format(value),
+    compact: (value) => compactFormat.format(value),
+    money: (value) => `${numberFormat.format(value)} ${currency}`,
+    date: (value, options = { day: 'numeric', month: 'short' }) =>
+      new Intl.DateTimeFormat(dateLocale, options).format(new Date(value)),
+    fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? ''),
+  };
+}
+
+const NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  {
+    key: 'orders',
+    icon: 'orders',
+    href: '/dashboard/purchases',
+    match: ['/dashboard/purchases', '/dashboard/requests'],
+  },
+  { key: 'auctions', icon: 'auctions', href: '/auctions' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'addresses', icon: 'pin', section: 'addresses' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const EMPTY_SECTIONS = {
+  addresses: 'bd.nav.addresses',
+  delivery: 'bd.nav.delivery',
+  messages: 'bd.nav.chat',
+  notifications: 'bd.nav.notifications',
+};
+
+function isActive(item, pathname, activeSection) {
+  if (item.section) return activeSection === item.section;
+  const targets = item.match ?? [item.href];
+
+  return targets.some((target) => pathname === target || pathname.startsWith(`${target}/`));
+}
+
+function DashboardView({ title, children }) {
+  return (
+    <div className="db-root">
+      <header className="db-header">
+        <div className="db-titleRow">
+          <h1 className="db-title">{title}</h1>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+export default function DashboardClient({ stats }) {
+  const { t, theme, lang, setTheme, setLang } = usePreferences();
+  const [activeSection, setActiveSection] = useState('home');
+  const emptySection = EMPTY_SECTIONS[activeSection];
+
+  const navigate = (section) => {
+    setActiveSection(section);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const changeTheme = (nextTheme, event) => {
+    runThemeTransition(() => setTheme(nextTheme), event);
+  };
+
+  return (
+    <DashboardShell activeSection={activeSection} onNavigate={navigate}>
+      <div className="db-dashboardContent">
+        {activeSection === 'home' && <BuyerDashboard stats={stats} />}
+        {(activeSection === 'home' || activeSection === 'favorites') && (
+          <section id="favorites" aria-label={t('dash.favorites')}>
+            <FavoritesGrid />
+          </section>
+        )}
+        {activeSection === 'profile' && (
+          <DashboardView title={t('bd.nav.profile')}>
+            <ProfileSection t={t} />
+          </DashboardView>
+        )}
+        {activeSection === 'settings' && (
+          <DashboardView title={t('bd.nav.settings')}>
+            <SettingsSection t={t} theme={theme} language={lang} onThemeChange={changeTheme} onLanguageChange={setLang} />
+          </DashboardView>
+        )}
+        {emptySection && (
+          <DashboardView title={t(emptySection)}>
+            <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
+          </DashboardView>
+        )}
+      </div>
+    </DashboardShell>
+  );
+}

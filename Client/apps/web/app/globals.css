@@ -87,7 +87,7 @@ html:has(header[data-surface="clear"])::-webkit-scrollbar {
 }
 
 [id] {
-    scroll-margin-top: calc(var(--nav-h) + 8px)
+    scroll-margin-top: calc(72px + 8px)
 }
 
 html[lang="ar"] body {
@@ -877,7 +877,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* start dashboard */
 .dash {
     min-height: 100dvh;
-    padding: calc(var(--nav-h) + 40px) clamp(20px, 5vw, 64px) 28px;
+    padding: 40px clamp(20px, 5vw, 64px) 28px;
     animation: fi 1s ease
 }
 

@@ -1,10 +1,6 @@
-import { auctionState } from '@bikia/catalog/auctions';
-import { completeInspection as completeInspectionState, createInspection } from '@bikia/catalog/inspections';
-import { getAuction } from '@/lib/auctions/backend';
-import { getListingById } from '@/lib/listings/backend';
-import { findInspection, findViewerInspection, insertInspection, updateInspection } from './mock-store';
-
-const fail = (status, code) => ({ ok: false, status, code });
+import { cookies } from 'next/headers';
+import { callBackend } from '@/lib/backend/client';
+import { ACCESS_COOKIE } from '@/lib/backend/tokens';
 
 function publicInspection(inspection) {
   if (!inspection) return null;
@@ -20,55 +16,42 @@ function publicInspection(inspection) {
   };
 }
 
-export function getInspection(listingId, viewerId) {
-  return publicInspection(findViewerInspection({ listingId }, viewerId));
+function inspectionFrom(data) {
+  if (Array.isArray(data)) return data[0] ?? null;
+  if (data && typeof data === 'object') return data.inspection ?? data;
+  return null;
 }
 
-export function getAuctionInspection(auctionId, viewerId) {
-  return publicInspection(findViewerInspection({ auctionId }, viewerId));
-}
-
-export async function requestInspection({ listingId, auctionId, actorId, now = Date.now() }) {
-  if (!actorId) return fail(401, 'auth');
-  if (Boolean(listingId) === Boolean(auctionId)) return fail(400, 'invalidData');
-
-  let target;
-  let sellerId;
-  if (auctionId) {
-    const auction = await getAuction(auctionId).catch(() => null);
-    if (!auction) return fail(404, 'notFound');
-    if (!['upcoming', 'live', 'ending'].includes(auctionState(auction))) return fail(409, 'invalidState');
-    target = { auctionId: String(auction.id) };
-    sellerId = auction.creatorId;
-  } else {
-    const listing = await getListingById(listingId).catch(() => null);
-    if (!listing) return fail(404, 'notFound');
-    target = { listingId: String(listing.id) };
-    sellerId = listing.sellerId ?? listing.ownerId ?? 'demo-seller';
-  }
-
-  const existing = findViewerInspection(target, actorId);
-  if (existing) return { ok: true, data: publicInspection(existing) };
-
-  const result = createInspection({
-    ...target,
-    buyerId: actorId,
-    sellerId,
-    now,
+async function readInspection(query) {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) return null;
+  const result = await callBackend('/inspections', {
+    query,
+    headers: { Authorization: `Bearer ${token}` },
   });
-  if (!result.ok) return fail(400, result.code);
-
-  const stored = insertInspection(result.inspection);
-  return { ok: true, data: publicInspection(stored) };
+  if (!result || result.status !== 200) return null;
+  return publicInspection(inspectionFrom(result.data?.data ?? result.data));
 }
 
-export async function completeInspection({ id, actorId, now = Date.now() }) {
-  if (!actorId) return fail(401, 'auth');
-  const inspection = findInspection(id);
-  if (!inspection) return fail(404, 'notFound');
+export async function getInspection(listingId, viewerId) {
+  if (!viewerId) return null;
+  return readInspection({ listingId: String(listingId), viewerId: String(viewerId) });
+}
 
-  const result = completeInspectionState(inspection, { actorId, now });
-  if (!result.ok) return fail(403, result.code);
-  const updated = updateInspection(id, result.inspection);
-  return { ok: true, data: publicInspection(updated) };
+export async function getAuctionInspection(auctionId, viewerId) {
+  if (!viewerId) return null;
+  return readInspection({ auctionId: String(auctionId), viewerId: String(viewerId) });
+}
+
+export async function listSellerInspections(sellerId) {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) return [];
+  const result = await callBackend('/inspections', {
+    query: { sellerId: String(sellerId) },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!result || result.status !== 200) return [];
+  const data = result.data?.data ?? result.data;
+  const inspections = Array.isArray(data) ? data : (data?.inspections ?? []);
+  return inspections.map(publicInspection).filter(Boolean);
 }

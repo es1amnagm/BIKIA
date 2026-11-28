@@ -1,0 +1,273 @@
+.dashboard-layout {
+  --dashboard-overlay: rgba(0, 0, 0, 0.42);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px));
+  background-image: linear-gradient(var(--dashboard-overlay), var(--dashboard-overlay)),
+    url('/images/dashboard/background.webp');
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  color: var(--neon-soft);
+}
+
+.dashboard-layout[data-theme='light'] {
+  --dashboard-overlay: rgba(255, 255, 255, 0.48);
+}
+
+.dashboard-layout[data-theme='dark'] {
+  --dashboard-overlay: rgba(0, 0, 0, 0.42);
+}
+
+.dashboard-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+}
+
+.dashboard-page-header {
+  margin-bottom: 24px;
+}
+
+.dashboard-page-header h1 {
+  margin: 0;
+  color: var(--neon-soft);
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.dashboard-page-subtitle {
+  margin: 0 0 8px;
+  color: var(--neon-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dashboard-empty-state {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--dash-card);
+  color: var(--neon-soft);
+}
+
+.seller-overview,
+.seller-settings {
+  display: grid;
+  gap: 18px;
+}
+
+.seller-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.seller-panel,
+.seller-metric-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--dash-card);
+}
+
+.seller-metric-card {
+  display: grid;
+  gap: 14px;
+}
+
+.seller-metric-card span,
+.seller-performance p,
+.seller-field > span {
+  color: var(--neon-soft);
+  font-size: 13px;
+}
+
+.seller-metric-card strong {
+  color: var(--neon-soft);
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.seller-performance h2,
+.seller-panel h2 {
+  margin: 0;
+  color: var(--neon-soft);
+  font-size: 18px;
+}
+
+.seller-performance p {
+  margin: 7px 0 18px;
+}
+
+.seller-performance svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.seller-chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.seller-chart-line {
+  fill: none;
+  stroke: var(--neon);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.seller-chart-axis {
+  stroke: var(--neon-soft);
+  stroke-width: 1.5;
+}
+
+.seller-chart-label {
+  fill: var(--neon-soft);
+  font-size: 12px;
+}
+
+.seller-empty-section > p {
+  margin: 10px 0 0;
+  color: var(--neon-soft);
+  line-height: 1.6;
+}
+
+.seller-actions,
+.seller-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.seller-actions button,
+.seller-profile button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--neon-soft);
+  font: inherit;
+}
+
+.seller-actions button:disabled {
+  opacity: 0.55;
+}
+
+.seller-profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.seller-profile-photo > span,
+.seller-profile-photo img {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--neon);
+  font-size: 25px;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.seller-profile-photo button,
+.seller-secondary-button {
+  cursor: pointer;
+}
+
+.seller-profile-fields,
+.seller-settings {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seller-profile-fields {
+  display: grid;
+  gap: 16px;
+}
+
+.seller-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.seller-field input,
+.seller-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--neon-soft);
+  font: inherit;
+}
+
+.seller-field input:disabled {
+  color: var(--neon-soft);
+  opacity: 0.8;
+}
+
+.seller-profile-actions {
+  justify-content: flex-end;
+}
+
+.seller-profile .seller-primary-button {
+  border-color: var(--neon);
+  background: var(--neon);
+  color: var(--bg);
+  cursor: pointer;
+}
+
+.seller-setting-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  color: var(--neon-soft);
+  font-size: 14px;
+}
+
+.seller-setting-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--neon);
+}
+
+.seller-settings .seller-field {
+  margin-top: 14px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 64px 18px 24px;
+  }
+
+  .seller-profile-fields,
+  .seller-settings {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .seller-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-panel,
+  .seller-metric-card {
+    padding: 18px;
+  }
+}

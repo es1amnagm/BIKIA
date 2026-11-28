@@ -6,8 +6,6 @@ import { useRouter } from 'next/navigation';
 import { AUCTION_SELLER_ACTIONS } from '@bikia/catalog/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import { buildConvertedListing, buildRelaunchedAuction } from '@/lib/auctions/demo';
-import { writeDemoRecord } from '@/lib/demo/client';
 import styles from './AuctionSellerChoices.module.css';
 
 export default function AuctionSellerChoices({ auction, decision, canChoose }) {
@@ -18,24 +16,21 @@ export default function AuctionSellerChoices({ auction, decision, canChoose }) {
   const [completedDecision, setCompletedDecision] = useState(null);
   const currentDecision = decision ?? completedDecision;
 
-  const choose = (action) => {
+  const choose = async (action) => {
     if (busy || !canChoose || !auction) return;
     setBusy(action);
     setError('');
-    const now = Date.now();
     try {
-      let sellerDecision = { action, decidedAt: new Date(now).toISOString() };
-      if (action === AUCTION_SELLER_ACTIONS.RELAUNCH) {
-        const relaunched = buildRelaunchedAuction(auction, now);
-        writeDemoRecord('auction', relaunched.id, relaunched);
-        sellerDecision = { ...sellerDecision, relaunchedAuctionId: relaunched.id };
-      } else if (action === AUCTION_SELLER_ACTIONS.CONVERT) {
-        const listing = buildConvertedListing(auction, auction.creatorId, now);
-        writeDemoRecord('listing', listing.id, listing);
-        sellerDecision = { ...sellerDecision, listingId: listing.id };
+      const response = await fetch(`/api/auctions/${encodeURIComponent(auction.id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'seller-decision', decision: action }),
+      });
+      if (!response.ok) {
+        setError('unavailable');
+        return;
       }
-      writeDemoRecord('auction-patch', auction.id, { id: auction.id, sellerDecision });
-      setCompletedDecision(sellerDecision);
+      setCompletedDecision({ action, decidedAt: new Date().toISOString() });
       router.refresh();
     } catch {
       setError('unavailable');
@@ -44,7 +39,11 @@ export default function AuctionSellerChoices({ auction, decision, canChoose }) {
     }
   };
 
-  const targetHref = currentDecision?.relaunchedAuctionId ? `/auctions/${currentDecision.relaunchedAuctionId}` : currentDecision?.listingId ? `/listings/${currentDecision.listingId}` : '';
+  const targetHref = currentDecision?.relaunchedAuctionId
+    ? `/auctions/${currentDecision.relaunchedAuctionId}`
+    : currentDecision?.listingId
+      ? `/listings/${currentDecision.listingId}`
+      : '';
 
   return (
     <section className={styles.panel} aria-labelledby="auction-seller-choice-title">

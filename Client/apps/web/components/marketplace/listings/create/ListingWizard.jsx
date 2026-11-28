@@ -5,7 +5,6 @@ import FlairButton from '@bikia/ui/FlairButton';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { DIRS } from '@bikia/i18n/config';
 import { translate } from '@bikia/i18n/dictionaries';
-import { writeDemoRecord } from '@/lib/demo/client';
 import {
   LISTINGS_ENDPOINT,
   STEPS,
@@ -122,8 +121,6 @@ export default function ListingWizard() {
         setBanner(res.status === 401 || res.status === 403 ? 'listings.new.err.submitAuth' : 'listings.new.err.submit');
         return;
       }
-      const payload = await res.json().catch(() => null);
-      if (payload?.demo && payload.data) writeDemoRecord('listing', payload.data.id, payload.data);
       setDone(STEP_COUNT);
       setSubmitted(buildPendingListing(form));
       requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));

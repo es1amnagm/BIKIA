@@ -45,7 +45,12 @@
     --logo-filter: brightness(2.5) saturate(1.15);
     --scroll-track: #0e110e;
     --scroll-thumb: var(--neon-fill);
-    --nav-h: 72px;
+    --dash-bg: #090c0a;
+    --dash-layer: rgba(6, 10, 8, .62);
+    --dash-card: rgba(18, 22, 20, .66);
+    --dash-card-strong: rgba(18, 22, 20, .86);
+    --dash-line: rgba(255, 255, 255, .11);
+    --dash-glow: rgba(104, 168, 84, .12);
     --flair: #68A854
 }
 
@@ -88,6 +93,12 @@
     --logo-filter: none;
     --scroll-track: #e7ebe2;
     --scroll-thumb: var(--neon);
+    --dash-bg: #eef2ea;
+    --dash-layer: rgba(243, 245, 239, .76);
+    --dash-card: rgba(255, 255, 255, .62);
+    --dash-card-strong: rgba(255, 255, 255, .84);
+    --dash-line: rgba(20, 32, 20, .14);
+    --dash-glow: rgba(104, 168, 84, .14);
     --flair: linear-gradient(180deg, #cff77a, #98e442)
 }
 /* end theme */

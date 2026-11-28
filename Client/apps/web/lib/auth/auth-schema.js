@@ -60,12 +60,7 @@ function egyptianLocal(localNumber) {
 
 export const PHONE_HINT = 'Enter a valid phone number with country code, for example +20 100 123 4567.';
 
-export const ACCOUNT_TYPES = [
-  { value: 'buyer', label: 'Buyer — I want to source scrap' },
-  { value: 'seller', label: 'Seller — I want to list scrap' },
-];
-
-export const ACCOUNT_FIELDS = ['firstName', 'lastName', 'phone', 'accountType', 'email', 'password', 'confirmPassword'];
+export const ACCOUNT_FIELDS = ['firstName', 'lastName', 'phone', 'email', 'password', 'confirmPassword'];
 
 export const COMPANY_FIELDS = [
   'companyName',
@@ -90,7 +85,6 @@ export const registerSchema = z
     firstName: requiredText('first name', 60),
     lastName: requiredText('last name', 60),
     email,
-    accountType: z.enum(['buyer', 'seller'], { message: 'Choose whether you are buyer or seller.' }),
     phone: phone('your phone number'),
     password: newPassword,
     confirmPassword: z.string().min(1, 'Confirm your password.'),

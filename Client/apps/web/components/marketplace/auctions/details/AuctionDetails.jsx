@@ -114,13 +114,15 @@ export default function AuctionDetails({
             </section>
           )}
           {(state === 'upcoming' || active) && (
-            <div className={styles.inspectAction}>
-              <AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} />
-            </div>
-          )}
-          {active && (
-            <div className={styles.bidAction}>
-              <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} />
+            <div className={styles.detailActions}>
+              <div className={styles.actionSlot}>
+                <AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} />
+              </div>
+              {active && (
+                <div className={styles.actionSlot}>
+                  <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} />
+                </div>
+              )}
             </div>
           )}
           {viewerSettlement && <AuctionSettlementAction auction={visibleAuction} viewer={viewerSettlement} />}

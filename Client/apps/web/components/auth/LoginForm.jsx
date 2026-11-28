@@ -113,7 +113,7 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
         <label htmlFor={`${id}-e`}>{t('login.email')}</label>
         <div className="lf-input">
           <Icon>{FIELD_ICONS.mail}</Icon>
-          <input ref={emailRef} id={`${id}-e`} type="email" autoComplete="email" inputMode="email" placeholder="demo@example.com" disabled={busy} readOnly={editing !== 'email'} onFocus={() => setEditing('email')} onBlur={blurField('email')} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} aria-invalid={!!shownError('email')} aria-describedby={shownError('email') ? `${id}-ee` : undefined} />
+          <input ref={emailRef} id={`${id}-e`} type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" disabled={busy} readOnly={editing !== 'email'} onFocus={() => setEditing('email')} onBlur={blurField('email')} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} aria-invalid={!!shownError('email')} aria-describedby={shownError('email') ? `${id}-ee` : undefined} />
         </div>
         <span id={`${id}-ee`} className="lf-err" aria-live="polite">
           {shownError('email') ?? '\u00a0'}

@@ -98,10 +98,22 @@
     margin-top: 0;
 }
 
-.inspectAction,
-.bidAction {
+.detailActions {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
     width: 100%;
-    margin-top: 10px;
+}
+
+.detailActions>* {
+    flex: 1;
+    min-width: 0;
+}
+
+.actionSlot {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
 }
 
 .detailBody .timer {
@@ -153,6 +165,7 @@
     line-height: 1.65;
     white-space: pre-wrap;
 }
+
 /* end details */
 
 /* start outcome */
@@ -178,6 +191,7 @@
     border-color: color-mix(in srgb, var(--err) 35%, var(--line));
     background: color-mix(in srgb, var(--err) 7%, transparent);
 }
+
 /* end outcome */
 
 /* start responsive */
@@ -195,5 +209,14 @@
     .detailFacts {
         grid-template-columns: 1fr;
     }
+
+    .detailActions {
+        flex-wrap: wrap;
+    }
+
+    .detailActions>* {
+        flex-basis: 100%;
+    }
 }
+
 /* end responsive */

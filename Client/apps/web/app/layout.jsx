@@ -4,7 +4,7 @@ import { getLang, getTheme } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth/server/guard';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { LoginGateProvider } from '@/components/auth/LoginGate';
-import Navbar from '@/components/navbar/Navbar';
+import DashboardNavbar from '@/components/navbar/DashboardNavbar/DashboardNavbar';
 import BootSplash from '@/components/loading/BootSplash';
 
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }) {
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
           <LoginGateProvider authenticated={signedIn}>
-            <Navbar authenticated={signedIn} />
+            <DashboardNavbar authenticated={signedIn} />
             {children}
           </LoginGateProvider>
         </PreferencesProvider>

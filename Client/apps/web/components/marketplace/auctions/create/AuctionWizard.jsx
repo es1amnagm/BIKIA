@@ -4,10 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import FlairButton from '@bikia/ui/FlairButton';
 import { DIRS } from '@bikia/i18n/config';
-import { publicAuction } from '@bikia/catalog/auctions';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import { buildDemoAuction } from '@/lib/auctions/demo';
-import { writeDemoRecord } from '@/lib/demo/client';
 import {
   STEPS,
   STEP_COUNT,
@@ -42,7 +39,7 @@ const Check = () => (
   </svg>
 );
 
-export default function AuctionWizard({ creatorId }) {
+export default function AuctionWizard() {
   const { t, lang } = usePreferences();
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState(1);
@@ -103,7 +100,7 @@ export default function AuctionWizard({ creatorId }) {
     goto(n);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (sending) return;
     const problem = validateAll(form);
     if (problem) {
@@ -117,11 +114,24 @@ export default function AuctionWizard({ creatorId }) {
     setBanner('');
     try {
       const payload = buildAuctionPayload(form);
-      const auction = buildDemoAuction(payload, { actorId: creatorId });
-      writeDemoRecord('auction', auction.id, auction);
+      const response = await fetch('/api/auctions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        setBanner('auc.new.err.submit');
+        return;
+      }
+      const body = await response.json().catch(() => null);
+      const auction = body?.data;
+      if (!auction?.id || !auction?.title || !auction?.endAt) {
+        setBanner('auc.new.err.submit');
+        return;
+      }
       logAction('auctions.create', { id: auction.id, title: auction.title });
       setDone(STEP_COUNT);
-      setSubmitted(publicAuction(auction));
+      setSubmitted(auction);
       scrollTop();
     } catch {
       setBanner('auc.new.err.submit');

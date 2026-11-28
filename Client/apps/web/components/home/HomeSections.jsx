@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth/server/guard';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
-import { STATS, STATS_ARE_DEMO } from '@/lib/home/stats';
+import { STATS } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
 import CountUp from './CountUp';
 import HomeIcon from './HomeIcons';
@@ -55,20 +55,28 @@ export async function StatsSection() {
     <section className={styles.section} aria-labelledby="stats-title">
       <span className={`${styles.blob} ${styles.blobA}`} aria-hidden />
       <div className={styles.container}>
-        <Head id="stats-title" eyebrow={t('h.stats.eyebrow')} title={t('h.stats.title')}>
-          {STATS_ARE_DEMO && <span className={styles.demoTag}>{t('h.stats.demo')}</span>}
-        </Head>
-        <ul className={styles.statGrid}>
-          {STATS.map((s, i) => (
-            <Reveal as="li" key={s.id} delay={i * 90} className={styles.statCard}>
-              <span className={styles.statIcon}>
-                <HomeIcon name={s.icon} />
-              </span>
-              <CountUp value={s.value} unit={s.unit === 'tonnes' ? ` ${t('h.stats.tonnes')}` : undefined} />
-              <span className={styles.statLabel}>{t(`h.stats.${s.id}`)}</span>
-            </Reveal>
-          ))}
-        </ul>
+        <Head id="stats-title" eyebrow={t('h.stats.eyebrow')} title={t('h.stats.title')} />
+        {STATS.length ? (
+          <ul className={styles.statGrid}>
+            {STATS.map((s, i) => (
+              <Reveal as="li" key={s.id} delay={i * 90} className={styles.statCard}>
+                <span className={styles.statIcon}>
+                  <HomeIcon name={s.icon} />
+                </span>
+                <CountUp value={s.value} unit={s.unit === 'tonnes' ? ` ${t('h.stats.tonnes')}` : undefined} />
+                <span className={styles.statLabel}>{t(`h.stats.${s.id}`)}</span>
+              </Reveal>
+            ))}
+          </ul>
+        ) : (
+          <Reveal className={styles.emptyCard}>
+            <span className={styles.emptyOrb}>
+              <HomeIcon name="recycle" size={34} />
+            </span>
+            <h3>{t('h.stats.emptyTitle')}</h3>
+            <p>{t('h.stats.emptyText')}</p>
+          </Reveal>
+        )}
       </div>
     </section>
   );

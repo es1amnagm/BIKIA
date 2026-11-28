@@ -4,7 +4,7 @@
 .wizard {
     max-width: 860px;
     margin-inline: auto;
-    scroll-margin-top: calc(var(--nav-h) + 16px);
+    scroll-margin-top: calc(72px + 16px);
 }
 
 /* start progress */

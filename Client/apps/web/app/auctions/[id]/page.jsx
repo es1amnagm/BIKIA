@@ -5,10 +5,10 @@ import {
   auctionState,
   auctionViewerDeposit,
   auctionViewerSettlement,
+  publicAuction,
 } from '@bikia/catalog/auctions';
 import AuctionDetails from '@/components/marketplace/auctions/details/AuctionDetails';
 import { getAuction } from '@/lib/auctions/backend';
-import { sellerAuctionCopy } from '@/lib/auctions/demo';
 import { getAuctionInspection } from '@/lib/inspections/backend';
 import { getSession } from '@/lib/auth/server/guard';
 import { getLang, getT } from '@/lib/i18n/server';
@@ -29,9 +29,9 @@ export default async function AuctionDetailsPage({ params }) {
   const state = auctionState(auction);
   const viewerDeposit = auctionViewerDeposit(auction, viewerId);
   const viewerSettlement = auctionViewerSettlement(auction, viewerId);
-  const viewerInspection = getAuctionInspection(id, viewerId);
+  const viewerInspection = await getAuctionInspection(id, viewerId);
   const sellerDecision = auctionSellerDecision(auction, viewerId);
   const canChooseSellerAction = auctionSellerChoices(auction, viewerId);
-  const sellerAuction = canChooseSellerAction || sellerDecision ? sellerAuctionCopy(auction) : null;
+  const sellerAuction = canChooseSellerAction || sellerDecision ? publicAuction(auction) : null;
   return <AuctionDetails auction={auction} state={state} lang={lang} t={t} viewerDeposit={viewerDeposit} viewerSettlement={viewerSettlement} viewerInspection={viewerInspection} sellerDecision={sellerDecision} canChooseSellerAction={canChooseSellerAction} sellerAuction={sellerAuction} />;
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ACCOUNT_FIELDS, ACCOUNT_TYPES, COMPANY_FIELDS, firstErrors, registerSchema } from '@/lib/auth/auth-schema';
+import { ACCOUNT_FIELDS, COMPANY_FIELDS, firstErrors, registerSchema } from '@/lib/auth/auth-schema';
 import { registerAccount } from '@/lib/auth/auth-service';
 import { translate } from '@bikia/i18n/dictionaries';
 import { localizeFields, localizeMessage } from '@bikia/i18n/auth-messages';
@@ -15,7 +15,6 @@ import {
   MailIcon,
   PasswordField,
   PhoneField,
-  SelectField,
   TextAreaField,
   TextField,
 } from './Fields';
@@ -24,7 +23,6 @@ const EMPTY = {
   firstName: '',
   lastName: '',
   email: '',
-  accountType: '',
   phone: '',
   password: '',
   confirmPassword: '',
@@ -47,16 +45,10 @@ export default function RegisterForm({ lang = 'en', onBack }) {
 export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   const dir = DIRS[lang] ?? 'ltr';
 
-  const typeOptions = ACCOUNT_TYPES.map((option) => ({
-    value: option.value,
-    label: translate(lang, `register.type.${option.value}`),
-  }));
-
   const refs = {
     firstName: useRef(null),
     lastName: useRef(null),
     email: useRef(null),
-    accountType: useRef(null),
     phone: useRef(null),
     password: useRef(null),
     confirmPassword: useRef(null),
@@ -236,7 +228,6 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
             <TextField id={`${id}-fn`} name="given-name" label={t('register.firstName')} icon="user" placeholder={t('register.ph.firstName')} autoComplete="given-name" autoCapitalize="words" lang={lang} {...field('firstName')} />
             <TextField id={`${id}-ln`} name="family-name" label={t('register.lastName')} icon="user" placeholder={t('register.ph.lastName')} autoComplete="family-name" autoCapitalize="words" lang={lang} {...field('lastName')} />
             <PhoneField id={`${id}-ph`} label={t('register.phone')} lang={lang} {...field('phone')} />
-            <SelectField id={`${id}-at`} name="account-type" label={t('register.accountType')} icon="role" placeholder={t('register.selectType')} options={typeOptions} lang={lang} {...field('accountType')} />
             <EmailField id={`${id}-e`} label={t('register.email')} {...field('email')} />
             <div className="lf-pw-pair">
               <PasswordField id={`${id}-p`} label={t('register.password')} autoComplete="new-password" rules lang={lang} {...field('password')} />

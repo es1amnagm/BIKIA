@@ -112,17 +112,6 @@
 /* end buttons */
 
 /* start stats */
-.demoTag {
-    display: inline-block;
-    margin-top: 16px;
-    padding: 5px 12px;
-    border: 1px dashed var(--field-line-hover);
-    border-radius: 999px;
-    color: var(--mut);
-    font-size: 12.5px;
-    font-weight: 600;
-}
-
 .statGrid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

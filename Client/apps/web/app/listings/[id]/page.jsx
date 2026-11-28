@@ -10,6 +10,6 @@ export default async function ListingDetailsPage({ params }) {
   const listing = await getListingById(id);
   if (!listing) notFound();
 
-  const viewerInspection = getInspection(id, session?.sub ?? null);
+  const viewerInspection = await getInspection(id, session?.sub ?? null);
   return <ListingDetails listing={listing} t={t} viewerInspection={viewerInspection} />;
 }

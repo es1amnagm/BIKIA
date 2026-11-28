@@ -1,7 +1,10 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ensureDevEnv } from './setup-env.mjs';
 
+const APP_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DEFAULT_PORT = '3001';
 
 if (process.env.NODE_ENV === 'production') {
@@ -18,9 +21,9 @@ const args = process.argv.slice(2);
 const hasPort = args.some((arg) => arg === '-p' || arg === '--port' || arg.startsWith('--port='));
 const portArgs = hasPort ? [] : ['-p', process.env.PORT || DEFAULT_PORT];
 
-console.log('[dev] DEMO_MODE=true uses local data and accounts; DEMO_MODE=false uses BACKEND_API_URL.');
+console.log('[dev] using BACKEND_API_URL for marketplace and account data.');
 
-const child = spawn(process.execPath, [nextBin, 'dev', ...portArgs, ...args], { stdio: 'inherit' });
+const child = spawn(process.execPath, [nextBin, 'dev', ...portArgs, ...args], { cwd: APP_ROOT, stdio: 'inherit' });
 
 child.on('exit', (code) => process.exit(code ?? 0));
 

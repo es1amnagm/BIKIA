@@ -70,7 +70,7 @@
 .sidebar {
     grid-area: side;
     position: sticky;
-    top: calc(var(--nav-h) + 16px);
+    top: calc(72px + 16px);
     align-self: start;
     display: grid;
     grid-template-rows: 1fr;
@@ -125,7 +125,7 @@
     border-end-start-radius: 0;
     background: var(--card);
     box-shadow: var(--card-shadow);
-    max-height: calc(100vh - var(--nav-h) - 42px);
+    max-height: calc(100vh - 72px - 42px);
     overflow-y: auto;
 }
 

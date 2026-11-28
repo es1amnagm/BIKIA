@@ -6,7 +6,7 @@
     min-height: 100dvh;
     max-width: 1180px;
     margin-inline: auto;
-    padding: calc(var(--nav-h) + 28px) clamp(20px, 5vw, 64px) 72px;
+    padding: calc(72px + 28px) clamp(20px, 5vw, 64px) 72px;
 }
 
 :global([data-theme="light"]) .page {

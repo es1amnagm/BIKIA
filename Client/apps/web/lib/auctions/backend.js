@@ -25,10 +25,10 @@ export async function listSellerAuctions(sellerId, now = Date.now()) {
     .map((auction) => settledAuction(auction, now));
 }
 
-export async function getAuction(id, now = Date.now()) {
+export async function getAuction(id, now = Date.now(), { settle = true } = {}) {
   const result = await callBackend(`/auctions/${encodeURIComponent(id)}`);
   if (!result || result.status !== 200) return null;
   const auction = result.data?.data ?? result.data;
   if (!auction || typeof auction !== 'object') return null;
-  return settledAuction(auction, now);
+  return settle ? settledAuction(auction, now) : auction;
 }

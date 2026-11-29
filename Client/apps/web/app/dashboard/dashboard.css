@@ -753,6 +753,11 @@ html:not([data-theme="light"]) .db-statLabel {
 /* end activity */
 
 /* start requests */
+.db-buyerOrders {
+    display: grid;
+    gap: 18px;
+}
+
 .db-request {
     display: grid;
     gap: 12px;
@@ -806,6 +811,11 @@ html:not([data-theme="light"]) .db-statLabel {
     font-size: 13.5px;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+.db-requestFacts b {
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
 }
 
 .db-requestActions {

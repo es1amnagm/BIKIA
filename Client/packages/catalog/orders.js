@@ -12,8 +12,7 @@ export const PAYMENT_WINDOW_MS = 48 * 3600_000;
 export const NOTE_MAX = 500;
 
 export function acceptedDeadline(request) {
-  if (!request?.acceptedAt) return null;
-  return new Date(request.acceptedAt).getTime() + PAYMENT_WINDOW_MS;
+  return request?.deadline ?? request?.paymentDeadline ?? request?.responseDeadline ?? null;
 }
 
 export function isOverdue(request, now = Date.now()) {

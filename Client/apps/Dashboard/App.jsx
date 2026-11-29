@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { translate } from '@bikia/i18n/dictionaries';
 import DashboardLayout from './layouts/DashboardLayout';
 import { findDashboardSection } from './config/sidebarConfig';
-import BuyerDashboard from './components/roles/BuyerDashboard';
+import BuyerDashboard from './components/roles/BuyerDashboard/BuyerDashboard';
 import CompanyAdminDashboard from './components/roles/CompanyAdminDashboard';
 import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard';
 import DriverDashboard from './components/roles/DriverDashboard';
@@ -58,7 +58,7 @@ function SharedSection({
   onPhotoChange,
   onSaveSettings,
 }) {
-  const profile = data?.user?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
+  const profile = data?.user?.profile ?? data?.buyer?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
 
   if (section === 'overview') return <OverviewSection t={t} role={role} />;
   if (section === 'profile') {
@@ -79,7 +79,7 @@ function SharedSection({
         t={t}
         theme={theme}
         language={language}
-        settings={data?.seller?.settings ?? data?.settings ?? {}}
+        settings={data?.buyer?.settings ?? data?.seller?.settings ?? data?.settings ?? {}}
         onThemeChange={onThemeChange}
         onLanguageChange={onLanguageChange}
         onSave={onSaveSettings}
@@ -105,6 +105,8 @@ export default function DashboardApp({
   error = '',
   handleApprove,
   handleDecline,
+  handlePay,
+  handleCancel,
   onSaveProfile,
   onChangePassword,
   onPhotoChange,
@@ -190,6 +192,8 @@ export default function DashboardApp({
           error={error}
           handleApprove={handleApprove}
           handleDecline={handleDecline}
+          handlePay={handlePay}
+          handleCancel={handleCancel}
         />
       )}
     </DashboardLayout>

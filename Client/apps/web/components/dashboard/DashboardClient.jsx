@@ -11,7 +11,7 @@ import AuctionCard from '@/components/marketplace/auctions/AuctionCard';
 import { auctionState } from '@bikia/catalog/auctions';
 import { FAVORITES_EVENT, readFavorites } from '@/lib/listings/favorites';
 import { runThemeTransition } from '@/lib/theme/transition';
-import { EmptySection, ProfileSection, SettingsSection } from '../../../Dashboard/components/shared/Header';
+import { EmptySection, ProfileSection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
 
 const STATUS_ICON = {
   completed: 'check',

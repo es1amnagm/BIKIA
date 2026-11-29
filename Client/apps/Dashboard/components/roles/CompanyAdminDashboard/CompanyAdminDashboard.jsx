@@ -1,4 +1,4 @@
-import Header, { EmptySection } from '../../shared/Header';
+import Header, { EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage, sectionHasItemActions } from '../../../config/dashboardConfig';
 
 export default function CompanyOwnerDashboard({ title, roleLabel, activeSection, t }) {

@@ -20,7 +20,7 @@ const ITEMS = [
   { id: 'auctions', href: '/auctions', labelKey: 'nav.auctions', icon: 'auctions' },
 ];
 
-export default function Navbar({ authenticated = false }) {
+export default function Navbar({ authenticated = false, userName = '' }) {
   const { t } = usePreferences();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -176,7 +176,7 @@ export default function Navbar({ authenticated = false }) {
             </div>
             <div className={styles.wideOnly}>
               {authenticated ? (
-                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} />
+                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={userName} />
               ) : (
                 <FlairButton href="/login" className={styles.navLogin}>
                   {t('nav.login') || 'Login'}

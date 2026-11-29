@@ -33,7 +33,7 @@ const DASHBOARD_GROUPS = [
       section('listings', 'dash.nav.listings', 'listings', SELLER_ROLES),
       section('auctions', 'dash.nav.auctions', 'auctions', SELLER_ROLES),
       section('sales', 'dash.nav.sales', 'sales', [...SELLER_ROLES, ...PLATFORM_ROLES]),
-      section('orders', 'dash.nav.orders', 'orders', BUYER_MENU_ROLES),
+      section('orders', 'dash.nav.orders', 'orders', [...BUYER_MENU_ROLES, ...SELLER_ROLES]),
     ],
   },
   {
@@ -51,13 +51,17 @@ const DASHBOARD_GROUPS = [
 
 function normalizeRoles(role) {
   const roles = Array.isArray(role) ? role : [role];
-  return roles
-    .map((item) =>
-      String(item ?? '')
-        .trim()
-        .toUpperCase(),
-    )
-    .filter(Boolean);
+  const result = [];
+
+  for (const item of roles) {
+    const name = String(item ?? '')
+      .trim()
+      .toUpperCase();
+
+    if (name) result.push(name);
+  }
+
+  return result;
 }
 
 export function visibleDashboardGroups(role) {

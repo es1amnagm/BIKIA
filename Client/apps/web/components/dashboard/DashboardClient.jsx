@@ -7,8 +7,9 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import CountUp from '@/components/home/CountUp';
 import Reveal from '@/components/home/Reveal';
 import ListingCard from '@/components/marketplace/listings/ListingCard';
+import AuctionCard from '@/components/marketplace/auctions/AuctionCard';
+import { auctionState } from '@bikia/catalog/auctions';
 import { FAVORITES_EVENT, readFavorites } from '@/lib/listings/favorites';
-import { ORDER_CAPABILITIES } from '@/lib/orders/capabilities';
 import { runThemeTransition } from '@/lib/theme/transition';
 import { EmptySection, ProfileSection, SettingsSection } from '../../../Dashboard/components/shared/Header';
 
@@ -62,13 +63,10 @@ function BuyerDashboard({ stats }) {
 }
 
 function DashboardHeader() {
-  const { t } = usePreferences();
   return (
     <header className={"db-header"}>
       <div className={"db-titleRow"}>
-        <h1 className={"db-title"}>{t('dash.title')}</h1>
       </div>
-      <WelcomeSection />
     </header>
   );
 }
@@ -355,7 +353,7 @@ function FavoritesGrid() {
     <div className={"db-root"}>
       <header className={"db-header"}>
         <div className={"db-titleRow"}>
-          <h1 className={"db-title"}>{t('dash.favorites')}</h1>
+          <DashboardTitle title={t('dash.favorites')} />
           <span className={"db-countBadge"}>{favorites.length}</span>
         </div>
       </header>
@@ -378,9 +376,31 @@ function FavoritesGrid() {
   );
 }
 
+function MyAuctions({ auctions = [] }) {
+  const { t, date } = useFormat();
+
+  if (!auctions.length) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.auctions')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <ul className="db-auctionGrid">
+      {auctions.map((auction) => (
+        <li key={auction.id}>
+          <AuctionCard auction={auction} state={auctionState(auction)} endsOn={date(auction.endAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const ACTIONS = [
-  { action: 'accept', labelKey: 'bd.req.approve', doneKey: 'bd.req.approved', enabled: ORDER_CAPABILITIES.approve },
-  { action: 'reject', labelKey: 'bd.req.reject', doneKey: 'bd.req.rejected', enabled: ORDER_CAPABILITIES.reject },
+  { action: 'accept', labelKey: 'bd.req.approve', doneKey: 'bd.req.approved' },
+  { action: 'reject', labelKey: 'bd.req.reject', doneKey: 'bd.req.rejected' },
 ];
 
 function IncomingRequests({ requests, total, available }) {
@@ -481,7 +501,7 @@ function IncomingRequests({ requests, total, available }) {
                 </div>
               </dl>
               <div className={"db-requestActions"}>
-                {ACTIONS.filter((entry) => entry.enabled).map((entry) => (
+                {ACTIONS.map((entry) => (
                   <button key={entry.action} type="button" className={`${"db-actionBtn"} ${entry.action === 'accept' ? "db-actionPrimary" : ''}`} disabled={busyId === request.id} onClick={() => respond(request, entry)}>
                     {busyId === request.id ? t('bd.req.working') : t(entry.labelKey)}
                   </button>
@@ -1057,39 +1077,6 @@ function StatusPill({ status }) {
   );
 }
 
-function WelcomeSection() {
-  const { t, fill } = useFormat();
-  const [state, setState] = useState({ status: 'loading', name: '' });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload) => {
-        const name = typeof payload?.data?.name === 'string' ? payload.data.name.trim() : '';
-        setState({ status: 'done', name });
-      })
-      .catch((error) => {
-        if (error?.name !== 'AbortError') setState({ status: 'done', name: '' });
-      });
-    return () => controller.abort();
-  }, []);
-
-  const loading = state.status === 'loading';
-  const greeting = state.name ? fill(t('bd.welcome'), { name: `\u2068${state.name}\u2069` }) : t('bd.welcomeGeneric');
-
-  return (
-    <div className={"db-welcome"} aria-live="polite">
-      {loading ? (
-        <span className={"db-welcomeSkeleton"} aria-hidden="true" />
-      ) : (
-        <p className={"db-greeting"}>{greeting}</p>
-      )}
-      <p className={"db-subtitle"}>{t('bd.sub')}</p>
-    </div>
-  );
-}
-
 function niceScale(max, { integers = false, count = 4 } = {}) {
   if (!(max > 0)) return { step: 1, top: count };
   const raw = max / count;
@@ -1179,11 +1166,10 @@ const NAV_ITEMS = [
   {
     key: 'orders',
     icon: 'orders',
-    href: '/dashboard/purchases',
-    match: ['/dashboard/purchases', '/dashboard/requests'],
+    section: 'orders'
   },
   { key: 'listings', icon: 'tag', section: 'listings', labelKey: 'nav.myListings' },
-  { key: 'auctions', icon: 'auctions', href: '/auctions' },
+  { key: 'auctions', icon: 'auctions', section: 'auctions' },
   { key: 'favorites', icon: 'heart', section: 'favorites' },
   { key: 'addresses', icon: 'pin', section: 'addresses' },
   { key: 'delivery', icon: 'truck', section: 'delivery' },
@@ -1208,12 +1194,26 @@ function isActive(item, pathname, activeSection) {
   return targets.some((target) => pathname === target || pathname.startsWith(`${target}/`));
 }
 
+function DashboardTitle({ title }) {
+  const words = String(title ?? "").trim().split(/\s+/);
+  const lastWord = words.pop() ?? "";
+  const firstWords = words.join(" ");
+
+  return (
+    <h1 className="db-title">
+      {firstWords && <span className="db-title-start">{firstWords}</span>}
+      {firstWords && ' '}
+      <span className={firstWords ? "db-title-end" : undefined}>{lastWord}</span>
+    </h1>
+  );
+}
+
 function DashboardView({ title, children }) {
   return (
     <div className="db-root">
       <header className="db-header">
         <div className="db-titleRow">
-          <h1 className="db-title">{title}</h1>
+          <DashboardTitle title={title} />
         </div>
       </header>
       {children}
@@ -1247,10 +1247,15 @@ export default function DashboardClient({ stats }) {
     <DashboardShell activeSection={activeSection} onNavigate={navigate}>
       <div className="db-dashboardContent">
         {activeSection === 'home' && <BuyerDashboard stats={stats} />}
-        {(activeSection === 'home' || activeSection === 'favorites') && (
+        {activeSection === 'favorites' && (
           <section id="favorites" aria-label={t('dash.favorites')}>
             <FavoritesGrid />
           </section>
+        )}
+        {activeSection === 'auctions' && (
+          <DashboardView title={t('bd.nav.auctions')}>
+            <MyAuctions auctions={stats.myAuctions ?? []} />
+          </DashboardView>
         )}
         {activeSection === 'profile' && (
           <DashboardView title={t('bd.nav.profile')}>
@@ -1264,7 +1269,9 @@ export default function DashboardClient({ stats }) {
         )}
         {emptySection && (
           <DashboardView title={t(emptySection)}>
-            <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
+            <div className="db-centeredEmpty">
+              <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
+            </div>
           </DashboardView>
         )}
       </div>

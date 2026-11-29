@@ -2,6 +2,6 @@
 
 import Navbar from '../Navbar';
 
-export default function DashboardNavbar({ authenticated }) {
-  return <Navbar authenticated={authenticated} />;
+export default function DashboardNavbar({ authenticated , userName}) {
+    return <Navbar authenticated={authenticated} userName={userName} />;
 }

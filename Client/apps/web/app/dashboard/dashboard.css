@@ -48,53 +48,17 @@
 /* end root */
 
 /* start header */
-.db-header {
-    display: grid;
-    gap: 14px;
-}
-
-.db-titleRow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-}
 
 .db-title {
-    margin: 0;
-    font-size: clamp(30px, 3.6vw, 40px);
-    font-weight: 700;
-    letter-spacing: -.02em;
     color: var(--ink-strong);
 }
 
-.db-welcome {
-    display: grid;
-    gap: 4px;
+.db-title-start {
+    color: var(--ink-strong);
 }
 
-.db-greeting {
-    margin: 0;
-    font-size: clamp(18px, 2.1vw, 22px);
-    font-weight: 600;
-    color: var(--ink);
-}
-
-.db-subtitle {
-    margin: 0;
-    color: var(--mut);
-    font-size: 15px;
-    line-height: 1.6;
-}
-
-.db-welcomeSkeleton {
-    display: block;
-    inline-size: min(320px, 70%);
-    block-size: 26px;
-    border-radius: 10px;
-    background: linear-gradient(90deg, var(--dash-soft), color-mix(in srgb, var(--ink) 9%, transparent), var(--dash-soft));
-    background-size: 200% 100%;
-    animation: shimmer 1.3s ease infinite;
+.db-title-end {
+    color: var(--neon);
 }
 
 @keyframes shimmer {
@@ -746,6 +710,19 @@ html:not([data-theme="light"]) .db-statLabel {
     color: var(--dash-status-ink);
 }
 
+/* start centered empty */
+.db-centeredEmpty {
+    display: grid;
+    min-height: calc(100dvh - 220px);
+    place-items: center;
+}
+
+.db-centeredEmpty .seller-empty-section {
+    inline-size: min(100%, 560px);
+    text-align: center;
+}
+/* end centered empty */
+
 .db-empty {
     display: grid;
     justify-items: center;
@@ -958,7 +935,6 @@ html:not([data-theme="light"]) .db-statLabel {
     .db-root,
     .db-stat,
     .db-statIcon,
-    .db-welcomeSkeleton,
     .db-textLink,
     .db-actionBtn,
     .db-series .db-line,
@@ -987,7 +963,8 @@ html:not([data-theme="light"]) .db-statLabel {
     font-weight: 700;
 }
 
-.db-favGrid {
+.db-favGrid,
+.db-auctionGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 16px;
@@ -1023,7 +1000,6 @@ html:not([data-theme="light"]) .db-statLabel {
     background-position: center;
     background-size: cover;
     background-attachment: fixed;
-    isolation: isolate;
 }
 
 [data-theme="light"] .db-page {
@@ -1040,7 +1016,7 @@ html:not([data-theme="light"]) .db-statLabel {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
 }
 
@@ -1061,6 +1037,8 @@ html:not([data-theme="light"]) .db-statLabel {
 }
 
 .db-shell {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: flex-start;
     gap: clamp(20px, 2.4vw, 32px);
@@ -1093,6 +1071,7 @@ html:not([data-theme="light"]) .db-statLabel {
     z-index: 30;
     flex: none;
     inline-size: var(--dock-w);
+    transition: inline-size .3s cubic-bezier(.2, .7, .2, 1);
 }
 
 .db-dock {
@@ -1120,6 +1099,11 @@ html:not([data-theme="light"]) .db-statLabel {
 .db-dock:focus-within {
     inline-size: var(--dock-w-open);
     box-shadow: var(--dock-shadow), 0 30px 60px -24px rgba(0, 0, 0, .55);
+}
+
+.db-rail:has(.db-dock:hover),
+.db-rail:has(.db-dock:focus-within) {
+    inline-size: var(--dock-w-open);
 }
 
 .db-nav {
@@ -1177,6 +1161,7 @@ html:not([data-theme="light"]) .db-statLabel {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    color: var(--ink-strong);
     text-overflow: ellipsis;
     opacity: 0;
     transition: opacity .18s ease;
@@ -1344,7 +1329,7 @@ html:not([data-theme="light"]) .db-statLabel {
 
 @media (max-width: 768px) {
     .db-shell {
-        padding: 48px 16px;
+        padding: calc(80px + env(safe-area-inset-top, 0px)) 16px 48px;
     }
 }
 

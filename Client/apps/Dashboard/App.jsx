@@ -43,17 +43,46 @@ function getDashboardRole(role) {
   return roles.find((item) => ROLE_DASHBOARDS[item]) ?? 'COMPANY_OWNER';
 }
 
-function SharedSection({ section, title, t, role, theme, language, onThemeChange, onLanguageChange }) {
+function SharedSection({
+  section,
+  title,
+  t,
+  role,
+  theme,
+  language,
+  data,
+  onThemeChange,
+  onLanguageChange,
+  onSaveProfile,
+  onChangePassword,
+  onPhotoChange,
+  onSaveSettings,
+}) {
+  const profile = data?.user?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
+
   if (section === 'overview') return <OverviewSection t={t} role={role} />;
-  if (section === 'profile') return <ProfileSection t={t} />;
+  if (section === 'profile') {
+    return (
+      <ProfileSection
+        t={t}
+        language={language}
+        profile={profile}
+        onSave={onSaveProfile}
+        onChangePassword={onChangePassword}
+        onPhotoChange={onPhotoChange}
+      />
+    );
+  }
   if (section === 'settings') {
     return (
       <SettingsSection
         t={t}
         theme={theme}
         language={language}
+        settings={data?.seller?.settings ?? data?.settings ?? {}}
         onThemeChange={onThemeChange}
         onLanguageChange={onLanguageChange}
+        onSave={onSaveSettings}
       />
     );
   }
@@ -72,6 +101,14 @@ export default function DashboardApp({
   onTheme,
   onLanguageChange,
   onLanguage,
+  loading = false,
+  error = '',
+  handleApprove,
+  handleDecline,
+  onSaveProfile,
+  onChangePassword,
+  onPhotoChange,
+  onSaveSettings,
 }) {
   const sourceRole = role ?? data?.role ?? data?.user?.role ?? data?.user?.roles ?? 'SELLER';
   const sourceLanguage = language ?? lang ?? 'en';
@@ -131,8 +168,13 @@ export default function DashboardApp({
             role={dashboardRole}
             theme={activeTheme}
             language={currentLanguage}
+            data={data}
             onThemeChange={changeTheme}
             onLanguageChange={changeLanguage}
+            onSaveProfile={onSaveProfile}
+            onChangePassword={onChangePassword}
+            onPhotoChange={onPhotoChange}
+            onSaveSettings={onSaveSettings}
           />
         </>
       ) : (
@@ -142,6 +184,12 @@ export default function DashboardApp({
           activeSection={activeSection}
           t={t}
           role={dashboardRole}
+          language={currentLanguage}
+          data={data}
+          loading={loading}
+          error={error}
+          handleApprove={handleApprove}
+          handleDecline={handleDecline}
         />
       )}
     </DashboardLayout>

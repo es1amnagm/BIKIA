@@ -66,7 +66,7 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
         </h2>
         <p className="lf-sub">
           {t('forgot.sentText1')} <b>{email.trim()}</b>
-          {lang === 'ar' ? '، ' : ', '}
+          {t('forgot.separator')}
           {t('forgot.sentText2')}
         </p>
         <div className="lf-actions">

@@ -9,7 +9,6 @@ import styles from './Navbar.module.css';
 export const PROFILE_ITEMS = [
   { id: 'dashboard', href: '/dashboard?section=home', labelKey: 'nav.dashboard', icon: 'dashboard' },
   { id: 'profile', href: '/dashboard?section=profile', labelKey: 'nav.myProfile', icon: 'user' },
-  { id: 'myListings', href: '/dashboard?section=listings', labelKey: 'nav.myListings', icon: 'listings' },
   { id: 'settings', href: '/dashboard?section=settings', labelKey: 'nav.settings', icon: 'settings' },
 ];
 
@@ -133,7 +132,7 @@ export function ProfileRow({
   );
 }
 
-export function ProfileMenu({ open, onToggle, activeHref, onNavigate }) {
+export function ProfileMenu({ open, onToggle, activeHref, onNavigate,userName = ''  }) {
   const { t } = usePreferences();
   return (
     <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow}>
@@ -141,7 +140,7 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate }) {
         <span className={styles.headAvatar}>
           <Icon name="user" size={20} />
         </span>
-        <b>{t('nav.signedIn')}</b>
+        <b>{userName || t('nav.signedIn')}</b>
       </div>
       <div className={styles.menuList}>
         {PROFILE_ITEMS.map((item) => (

@@ -58,7 +58,7 @@ export default function ListingCard({ listing, labels }) {
             <span>{listing.quantity}</span>
           </p>
           <div className={styles.cardPrice}>
-            <b>{listing.price} EGP</b>
+            <b>{listing.price} SPX</b>
             <span>/ {listing.unit}</span>
           </div>
           <div className={styles.rating} aria-label={`${rating} / 5`}>

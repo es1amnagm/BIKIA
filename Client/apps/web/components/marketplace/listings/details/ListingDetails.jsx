@@ -96,7 +96,7 @@ export default function ListingDetails({ listing, t, viewerInspection }) {
           {listing.category && <span className={sharedStyles.cardCat}>{listing.category}</span>}
           <h1 className={sharedStyles.title}>{listing.title}</h1>
           <div className={sharedStyles.cardPrice}>
-            <b>{listing.price} EGP</b>
+            <b>{listing.price} SPX</b>
             <span>/ {listing.unit}</span>
           </div>
           <div className={sharedStyles.rating} aria-label={`${rating} / 5`}>

@@ -120,6 +120,7 @@
 
 .sidebar-item-label {
   flex: 1;
+  color: var(--ink-strong, #eef0ea);
   text-align: start;
 }
 

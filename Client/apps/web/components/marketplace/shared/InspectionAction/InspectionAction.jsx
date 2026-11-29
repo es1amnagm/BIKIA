@@ -92,7 +92,7 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
             ) : (
               <>
                 <p className={styles.total}>
-                  {t('listings.inspect.fee')}: <b>{fee.toLocaleString('en-US')} EGP</b>
+                  {t('listings.inspect.fee')}: <b>{fee.toLocaleString('en-US')} SPX</b>
                 </p>
                 <p className={styles.status}>{t(independentKey)}</p>
               </>

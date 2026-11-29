@@ -2,6 +2,7 @@ import './globals.css';
 import { DIRS, THEME_COOKIE } from '@bikia/i18n/config';
 import { getLang, getTheme } from '@/lib/i18n/server';
 import { getSession } from '@/lib/auth/server/guard';
+import { accountProfile } from '@/lib/dashboard/server';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { LoginGateProvider } from '@/components/auth/LoginGate';
 import DashboardNavbar from '@/components/navbar/DashboardNavbar/DashboardNavbar';
@@ -19,16 +20,10 @@ document.documentElement.setAttribute('data-theme',t);}
 catch(e){}
 })();`;
 
-async function isSignedIn() {
-  try {
-    return Boolean(await getSession());
-  } catch {
-    return false;
-  }
-}
-
 export default async function RootLayout({ children }) {
-  const [lang, theme, signedIn] = await Promise.all([getLang(), getTheme(), isSignedIn()]);
+  const session = await getSession().catch(() => null);
+  const profile = session ? await accountProfile(session.sub).catch(() => null) : null;
+  const [lang, theme] = await Promise.all([getLang(), getTheme()]);
   return (
     <html lang={lang} dir={DIRS[lang]} data-theme={theme ?? undefined} suppressHydrationWarning>
       <head>
@@ -37,8 +32,8 @@ export default async function RootLayout({ children }) {
       <body>
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
-          <LoginGateProvider authenticated={signedIn}>
-            <DashboardNavbar authenticated={signedIn} />
+          <LoginGateProvider authenticated={Boolean(session)}>
+            <DashboardNavbar authenticated={Boolean(session)} userName={profile?.name ?? ''} />
             {children}
           </LoginGateProvider>
         </PreferencesProvider>

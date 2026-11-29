@@ -139,7 +139,7 @@ export default function ListingActions({ listing, viewerInspection }) {
                   <textarea maxLength="500" rows="3" placeholder={t('orders.notePlaceholder')} value={note} onChange={(event) => setNote(event.target.value)} />
                 </label>
                 <p className={styles.buyTotal}>
-                  {t('listings.buy.total')}: <b>{estimatedTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} EGP</b>
+                  {t('listings.buy.total')}: <b>{estimatedTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} SPX</b>
                 </p>
                 {buyError && <p className={styles.buyError}>{t(`orders.err.${buyError}`)}</p>}
               </>

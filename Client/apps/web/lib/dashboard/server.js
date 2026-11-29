@@ -145,7 +145,7 @@ function buildOverview(listings, auctions, requests, inspections) {
   };
 }
 
-async function accountProfile(subject) {
+export async function accountProfile(subject) {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) return null;
   const result = await callBackend('/auth/me', {

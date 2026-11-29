@@ -282,6 +282,7 @@ function buildDashboardStats({
     },
     pendingRequests: incoming.length,
     activeListings: activeListings.length,
+    myAuctions,
     activeAuctions: myAuctions.filter((auction) => countActiveAuction(auction, now)).length,
     incoming: incoming.slice(0, INCOMING_LIMIT),
     activity,

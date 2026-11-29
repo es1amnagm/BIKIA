@@ -1,4 +1,4 @@
-import Header, { EmptySection } from '../../shared/Header';
+import Header, { EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage } from '../../../config/dashboardConfig';
 
 export default function DriverDashboard({ title, roleLabel, activeSection, t }) {

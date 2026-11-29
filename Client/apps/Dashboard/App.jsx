@@ -5,14 +5,21 @@ import { translate } from '@bikia/i18n/dictionaries';
 import DashboardLayout from './layouts/DashboardLayout';
 import { findDashboardSection } from './config/sidebarConfig';
 import BuyerDashboard from './components/roles/BuyerDashboard/BuyerDashboard';
-import CompanyAdminDashboard from './components/roles/CompanyAdminDashboard';
-import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard';
-import DriverDashboard from './components/roles/DriverDashboard';
-import SellerDashboard from './components/roles/SellerDashboard';
-import WebsiteAdminDashboard from './components/roles/WebsiteAdminDashboard';
-import Header, { EmptySection, ProfileSection, SettingsSection } from './components/shared/Header';
+import CompanyAdminDashboard from './components/roles/CompanyAdminDashboard/CompanyAdminDashboard';
+import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard/CompanyOwnerDashboard';
+import DriverDashboard from './components/roles/DriverDashboard/DriverDashboard';
+import SellerDashboard from './components/roles/SellerDashboard/SellerDashboard';
+import WebsiteAdminDashboard from './components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
+import Header, { EmptySection, ProfileSection, SettingsSection } from './components/shared/Header/Header';
 import OverviewSection from './sections/OverviewSection/OverviewSection';
 import { runThemeTransition } from '../web/lib/theme/transition';
+import { SellerOrdersPage } from './components/shared/sections/Orders';
+import OrdersEmptyState from './components/shared/sections/Orders/components/EmptyState';
+import { STRINGS as ORDERS_STRINGS } from './components/shared/sections/Orders/strings';
+import DeliveryPickup from './components/shared/sections/Delivery/DeliveryPickup';
+import { DELIVERY_STRINGS } from './components/shared/sections/Delivery/strings';
+import ChatMessaging from './components/shared/sections/Messages/ChatMessaging';
+import { CHAT_STRINGS } from './components/shared/sections/Messages/strings';
 
 const ROLE_DASHBOARDS = {
   SELLER: { Component: SellerDashboard, labelKey: 'dash.role.seller' },
@@ -29,6 +36,27 @@ const ROLE_DASHBOARDS = {
 };
 
 const SHARED_SECTIONS = ['overview', 'favourites', 'messages', 'notifications', 'profile', 'settings'];
+
+const MIGRATED_SECTIONS = ['orders', 'delivery', 'messages'];
+
+function MigratedSection({ section, language, subtitle }) {
+  if (section === 'orders') {
+    const o = ORDERS_STRINGS[language] ?? ORDERS_STRINGS.en;
+    return (
+      <SellerOrdersPage lang={language}>
+        <OrdersEmptyState title={o.emptyTitle_orders} description={o.emptyDesc_orders} />
+      </SellerOrdersPage>
+    );
+  }
+  const strings = section === 'delivery' ? DELIVERY_STRINGS : CHAT_STRINGS;
+  const View = section === 'delivery' ? DeliveryPickup : ChatMessaging;
+  return (
+    <>
+      <Header title={(strings[language] ?? strings.en).title} subtitle={subtitle} />
+      <View lang={language} />
+    </>
+  );
+}
 
 function normalizeRole(role) {
   return String(role ?? '').trim().toUpperCase();
@@ -58,7 +86,7 @@ function SharedSection({
   onPhotoChange,
   onSaveSettings,
 }) {
-  const profile = data?.user?.profile ?? data?.buyer?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
+  const profile = data?.user?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
 
   if (section === 'overview') return <OverviewSection t={t} role={role} />;
   if (section === 'profile') {
@@ -79,7 +107,7 @@ function SharedSection({
         t={t}
         theme={theme}
         language={language}
-        settings={data?.buyer?.settings ?? data?.seller?.settings ?? data?.settings ?? {}}
+        settings={data?.seller?.settings ?? data?.settings ?? {}}
         onThemeChange={onThemeChange}
         onLanguageChange={onLanguageChange}
         onSave={onSaveSettings}
@@ -105,8 +133,6 @@ export default function DashboardApp({
   error = '',
   handleApprove,
   handleDecline,
-  handlePay,
-  handleCancel,
   onSaveProfile,
   onChangePassword,
   onPhotoChange,
@@ -123,6 +149,7 @@ export default function DashboardApp({
   const t = (key) => translate(currentLanguage, key);
   const section = findDashboardSection(activeSection);
   const title = section ? t(section.labelKey) : t('dash.nav.overview');
+  const isMigrated = MIGRATED_SECTIONS.includes(activeSection);
   const isSharedSection = SHARED_SECTIONS.includes(activeSection);
 
   useEffect(() => {
@@ -160,7 +187,9 @@ export default function DashboardApp({
       language={currentLanguage}
       theme={activeTheme}
     >
-      {isSharedSection ? (
+      {isMigrated ? (
+        <MigratedSection section={activeSection} language={currentLanguage} subtitle={t(dashboard.labelKey)} />
+      ) : isSharedSection ? (
         <>
           <Header title={title} subtitle={t(dashboard.labelKey)} />
           <SharedSection
@@ -192,8 +221,6 @@ export default function DashboardApp({
           error={error}
           handleApprove={handleApprove}
           handleDecline={handleDecline}
-          handlePay={handlePay}
-          handleCancel={handleCancel}
         />
       )}
     </DashboardLayout>

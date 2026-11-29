@@ -34,6 +34,7 @@ const DASHBOARD_GROUPS = [
       section('auctions', 'dash.nav.auctions', 'auctions', SELLER_ROLES),
       section('sales', 'dash.nav.sales', 'sales', [...SELLER_ROLES, ...PLATFORM_ROLES]),
       section('orders', 'dash.nav.orders', 'orders', [...BUYER_MENU_ROLES, ...SELLER_ROLES]),
+      section('delivery', 'bd.nav.delivery', 'delivery', [...BUYER_MENU_ROLES, ...SELLER_ROLES]),
     ],
   },
   {

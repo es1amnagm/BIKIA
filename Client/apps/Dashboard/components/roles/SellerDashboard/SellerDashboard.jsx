@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Header, { EmptySection } from '../../shared/Header';
+import Header, { EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage, sectionHasItemActions } from '../../../config/dashboardConfig';
 import './SellerDashboard.css';
 

@@ -1,4 +1,4 @@
-import { acceptedDeadline, NOTE_MAX } from '@bikia/catalog/orders';
+import { REQUEST_STATUS, acceptedDeadline, isOverdue, NOTE_MAX } from '@bikia/catalog/orders';
 
 const ORDERS_API = process.env.ORDERS_API_URL?.trim().replace(/\/+$/, '') || null;
 
@@ -26,23 +26,16 @@ async function callRemote(path, options = {}) {
   }
 }
 
-function normalizeStatus(status) {
-  const value = String(status ?? '').toLowerCase();
-  if (value === 'approved') return 'accepted';
-  if (value === 'price_change_pending') return 'pending';
-  return value;
-}
-
-function normalizeRequest(request) {
+function normalizeRequest(request, now = Date.now()) {
   if (!request) return null;
-  const acceptedUnitPrice = request.acceptedUnitPrice ?? request.agreedUnitPrice;
+  const status = isOverdue(request, now) ? REQUEST_STATUS.EXPIRED : request.status;
   return {
     ...request,
-    status: normalizeStatus(request.status),
-    quantity: Number(request.quantity ?? request.requestedQuantity ?? 0),
-    unitPrice: Number(request.unitPrice ?? request.listingPriceAtRequest ?? 0),
+    status,
+    quantity: Number(request.quantity ?? 0),
+    unitPrice: Number(request.unitPrice ?? 0),
     acceptedQuantity: request.acceptedQuantity == null ? null : Number(request.acceptedQuantity),
-    acceptedUnitPrice: acceptedUnitPrice == null ? null : Number(acceptedUnitPrice),
+    acceptedUnitPrice: request.acceptedUnitPrice == null ? null : Number(request.acceptedUnitPrice),
     total: request.total == null ? null : Number(request.total),
     deadline: acceptedDeadline(request),
   };

@@ -12,6 +12,8 @@ const ICON_PATHS = {
   sales: "M3 5h18l-2 14H5L3 5z M3 5 2 2 M8 9h8 M8 13h5",
   messages:
     "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z",
+  delivery:
+    "M3 6h11v10H3z M14 10h4l3 3v3h-7 M5.2 17.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0 M15.2 17.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0",
   notifications: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
   wallet: "M3 5h18v15H3z M3 8h18 M16 14h2 M6 5V3h13v2",
   profile: "M20 21a8 8 0 0 0-16 0 M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
@@ -52,6 +54,7 @@ const ICONS = {
   auctions: "auctions",
   sales: "sales",
   orders: "sales",
+  delivery: "delivery",
   messages: "messages",
   notifications: "notifications",
   wallet: "wallet",

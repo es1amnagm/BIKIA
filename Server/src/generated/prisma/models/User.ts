@@ -262,6 +262,11 @@ export type UserWhereInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   roles?: Prisma.RoleListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  assignedInspections?: Prisma.InspectionRequestListRelationFilter
+  assignedInspectionRequests?: Prisma.InspectionRequestListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -287,6 +292,11 @@ export type UserOrderByWithRelationInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
   company?: Prisma.CompanyOrderByWithRelationInput
   roles?: Prisma.RoleOrderByRelationAggregateInput
+  bids?: Prisma.BidOrderByRelationAggregateInput
+  auctionDeposits?: Prisma.AuctionDepositOrderByRelationAggregateInput
+  inspectionRequests?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  assignedInspections?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  assignedInspectionRequests?: Prisma.InspectionRequestOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -315,6 +325,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   roles?: Prisma.RoleListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  assignedInspections?: Prisma.InspectionRequestListRelationFilter
+  assignedInspectionRequests?: Prisma.InspectionRequestListRelationFilter
 }, "id" | "email" | "phone" | "resetPasswordToken">
 
 export type UserOrderByWithAggregationInput = {
@@ -379,6 +394,11 @@ export type UserCreateInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -403,6 +423,11 @@ export type UserUncheckedCreateInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUpdateInput = {
@@ -427,6 +452,11 @@ export type UserUpdateInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -451,6 +481,11 @@ export type UserUncheckedUpdateInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -620,10 +655,6 @@ export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type UserCreateNestedManyWithoutRolesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput> | Prisma.UserCreateWithoutRolesInput[] | Prisma.UserUncheckedCreateWithoutRolesInput[]
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRolesInput | Prisma.UserCreateOrConnectWithoutRolesInput[]
@@ -706,6 +737,80 @@ export type UserUpdateOneWithoutManagedListingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedListingsInput, Prisma.UserUpdateWithoutManagedListingsInput>, Prisma.UserUncheckedUpdateWithoutManagedListingsInput>
 }
 
+export type UserCreateNestedOneWithoutBidsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBidsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBidsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBidsInput
+  upsert?: Prisma.UserUpsertWithoutBidsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBidsInput, Prisma.UserUpdateWithoutBidsInput>, Prisma.UserUncheckedUpdateWithoutBidsInput>
+}
+
+export type UserCreateNestedOneWithoutAuctionDepositsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuctionDepositsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuctionDepositsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuctionDepositsInput
+  upsert?: Prisma.UserUpsertWithoutAuctionDepositsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuctionDepositsInput, Prisma.UserUpdateWithoutAuctionDepositsInput>, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type UserCreateNestedOneWithoutInspectionRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedInspectionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedInspectionRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutInspectionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInspectionRequestsInput
+  upsert?: Prisma.UserUpsertWithoutInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInspectionRequestsInput, Prisma.UserUpdateWithoutInspectionRequestsInput>, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
+export type UserUpdateOneWithoutAssignedInspectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedInspectionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedInspectionsInput, Prisma.UserUpdateWithoutAssignedInspectionsInput>, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+}
+
+export type UserUpdateOneWithoutAssignedInspectionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionRequestsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedInspectionRequestsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedInspectionRequestsInput, Prisma.UserUpdateWithoutAssignedInspectionRequestsInput>, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+}
+
 export type UserCreateNestedOneWithoutListingHistoriesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutListingHistoriesInput, Prisma.UserUncheckedCreateWithoutListingHistoriesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutListingHistoriesInput
@@ -771,6 +876,11 @@ export type UserCreateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
@@ -794,6 +904,11 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -863,6 +978,11 @@ export type UserCreateWithoutRolesInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -886,6 +1006,11 @@ export type UserUncheckedCreateWithoutRolesInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -930,6 +1055,11 @@ export type UserCreateWithoutSentInvitationsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -953,6 +1083,11 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -992,6 +1127,11 @@ export type UserUpdateWithoutSentInvitationsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -1015,6 +1155,11 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserCreateWithoutCreatedListingsInput = {
@@ -1038,6 +1183,11 @@ export type UserCreateWithoutCreatedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedListingsInput = {
@@ -1061,6 +1211,11 @@ export type UserUncheckedCreateWithoutCreatedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedListingsInput = {
@@ -1089,6 +1244,11 @@ export type UserCreateWithoutManagedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutManagedListingsInput = {
@@ -1112,6 +1272,11 @@ export type UserUncheckedCreateWithoutManagedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutManagedListingsInput = {
@@ -1151,6 +1316,11 @@ export type UserUpdateWithoutCreatedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedListingsInput = {
@@ -1174,6 +1344,11 @@ export type UserUncheckedUpdateWithoutCreatedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUpsertWithoutManagedListingsInput = {
@@ -1208,6 +1383,11 @@ export type UserUpdateWithoutManagedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedListingsInput = {
@@ -1231,6 +1411,651 @@ export type UserUncheckedUpdateWithoutManagedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserUncheckedCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserCreateOrConnectWithoutBidsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+}
+
+export type UserUpsertWithoutBidsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBidsInput, Prisma.UserUncheckedUpdateWithoutBidsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBidsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBidsInput, Prisma.UserUncheckedUpdateWithoutBidsInput>
+}
+
+export type UserUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserUncheckedCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserCreateOrConnectWithoutAuctionDepositsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+}
+
+export type UserUpsertWithoutAuctionDepositsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuctionDepositsInput, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuctionDepositsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuctionDepositsInput, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type UserUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserUncheckedCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserCreateOrConnectWithoutInspectionRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+}
+
+export type UserCreateWithoutAssignedInspectionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserUncheckedCreateWithoutAssignedInspectionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+}
+
+export type UserCreateOrConnectWithoutAssignedInspectionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+}
+
+export type UserCreateWithoutAssignedInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+}
+
+export type UserUncheckedCreateWithoutAssignedInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+}
+
+export type UserCreateOrConnectWithoutAssignedInspectionRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+}
+
+export type UserUpsertWithoutInspectionRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInspectionRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
+export type UserUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUpsertWithoutAssignedInspectionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedInspectionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+}
+
+export type UserUpdateWithoutAssignedInspectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedInspectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+}
+
+export type UserUpsertWithoutAssignedInspectionRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedInspectionRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+}
+
+export type UserUpdateWithoutAssignedInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
 }
 
 export type UserCreateWithoutListingHistoriesInput = {
@@ -1254,6 +2079,11 @@ export type UserCreateWithoutListingHistoriesInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutListingHistoriesInput = {
@@ -1277,6 +2107,11 @@ export type UserUncheckedCreateWithoutListingHistoriesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutListingHistoriesInput = {
@@ -1316,6 +2151,11 @@ export type UserUpdateWithoutListingHistoriesInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingHistoriesInput = {
@@ -1339,6 +2179,11 @@ export type UserUncheckedUpdateWithoutListingHistoriesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserCreateWithoutPurchaseRequestsInput = {
@@ -1362,6 +2207,11 @@ export type UserCreateWithoutPurchaseRequestsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -1385,6 +2235,11 @@ export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -1413,6 +2268,11 @@ export type UserCreateWithoutRespondedPurchaseRequestsInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
@@ -1436,6 +2296,11 @@ export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
 }
 
 export type UserCreateOrConnectWithoutRespondedPurchaseRequestsInput = {
@@ -1475,6 +2340,11 @@ export type UserUpdateWithoutPurchaseRequestsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -1498,6 +2368,11 @@ export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUpsertWithoutRespondedPurchaseRequestsInput = {
@@ -1532,6 +2407,11 @@ export type UserUpdateWithoutRespondedPurchaseRequestsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
@@ -1555,6 +2435,11 @@ export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserCreateManyCompanyInput = {
@@ -1594,6 +2479,11 @@ export type UserUpdateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -1617,6 +2507,11 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutCompanyInput = {
@@ -1656,6 +2551,11 @@ export type UserUpdateWithoutRolesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -1679,6 +2579,11 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRolesInput = {
@@ -1711,6 +2616,11 @@ export type UserCountOutputType = {
   purchaseRequests: number
   respondedPurchaseRequests: number
   roles: number
+  bids: number
+  auctionDeposits: number
+  inspectionRequests: number
+  assignedInspections: number
+  assignedInspectionRequests: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1721,6 +2631,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   purchaseRequests?: boolean | UserCountOutputTypeCountPurchaseRequestsArgs
   respondedPurchaseRequests?: boolean | UserCountOutputTypeCountRespondedPurchaseRequestsArgs
   roles?: boolean | UserCountOutputTypeCountRolesArgs
+  bids?: boolean | UserCountOutputTypeCountBidsArgs
+  auctionDeposits?: boolean | UserCountOutputTypeCountAuctionDepositsArgs
+  inspectionRequests?: boolean | UserCountOutputTypeCountInspectionRequestsArgs
+  assignedInspections?: boolean | UserCountOutputTypeCountAssignedInspectionsArgs
+  assignedInspectionRequests?: boolean | UserCountOutputTypeCountAssignedInspectionRequestsArgs
 }
 
 /**
@@ -1782,6 +2697,41 @@ export type UserCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.RoleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BidWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuctionDepositWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedInspectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1806,6 +2756,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  bids?: boolean | Prisma.User$bidsArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.User$auctionDepositsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.User$inspectionRequestsArgs<ExtArgs>
+  assignedInspections?: boolean | Prisma.User$assignedInspectionsArgs<ExtArgs>
+  assignedInspectionRequests?: boolean | Prisma.User$assignedInspectionRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1872,6 +2827,11 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  bids?: boolean | Prisma.User$bidsArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.User$auctionDepositsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.User$inspectionRequestsArgs<ExtArgs>
+  assignedInspections?: boolean | Prisma.User$assignedInspectionsArgs<ExtArgs>
+  assignedInspectionRequests?: boolean | Prisma.User$assignedInspectionRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1892,6 +2852,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     respondedPurchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
     company: Prisma.$CompanyPayload<ExtArgs>
     roles: Prisma.$RolePayload<ExtArgs>[]
+    bids: Prisma.$BidPayload<ExtArgs>[]
+    auctionDeposits: Prisma.$AuctionDepositPayload<ExtArgs>[]
+    inspectionRequests: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    assignedInspections: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    assignedInspectionRequests: Prisma.$InspectionRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2310,6 +3275,11 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   respondedPurchaseRequests<T extends Prisma.User$respondedPurchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bids<T extends Prisma.User$bidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auctionDeposits<T extends Prisma.User$auctionDepositsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auctionDepositsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuctionDepositPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inspectionRequests<T extends Prisma.User$inspectionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inspectionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedInspections<T extends Prisma.User$assignedInspectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedInspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedInspectionRequests<T extends Prisma.User$assignedInspectionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedInspectionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2919,6 +3889,126 @@ export type User$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.RoleScalarFieldEnum | Prisma.RoleScalarFieldEnum[]
+}
+
+/**
+ * User.bids
+ */
+export type User$bidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bid
+   */
+  select?: Prisma.BidSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bid
+   */
+  omit?: Prisma.BidOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BidInclude<ExtArgs> | null
+  where?: Prisma.BidWhereInput
+  orderBy?: Prisma.BidOrderByWithRelationInput | Prisma.BidOrderByWithRelationInput[]
+  cursor?: Prisma.BidWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BidScalarFieldEnum | Prisma.BidScalarFieldEnum[]
+}
+
+/**
+ * User.auctionDeposits
+ */
+export type User$auctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuctionDeposit
+   */
+  select?: Prisma.AuctionDepositSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuctionDeposit
+   */
+  omit?: Prisma.AuctionDepositOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuctionDepositInclude<ExtArgs> | null
+  where?: Prisma.AuctionDepositWhereInput
+  orderBy?: Prisma.AuctionDepositOrderByWithRelationInput | Prisma.AuctionDepositOrderByWithRelationInput[]
+  cursor?: Prisma.AuctionDepositWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuctionDepositScalarFieldEnum | Prisma.AuctionDepositScalarFieldEnum[]
+}
+
+/**
+ * User.inspectionRequests
+ */
+export type User$inspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * User.assignedInspections
+ */
+export type User$assignedInspectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * User.assignedInspectionRequests
+ */
+export type User$assignedInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
 }
 
 /**

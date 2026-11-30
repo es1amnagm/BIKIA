@@ -88,6 +88,70 @@ const main = async () => {
         },
     });
 
+    // 5. Create or update test seller
+  const seller = await prisma.user.upsert({
+    where: {
+      email: "seller.test@example.com",
+    },
+    update: {
+      name: "BIKIA Test Seller",
+      password: await bcryptjs.hash("Test@12345", 10),
+      phone: "201000000003",
+      status: "ACTIVE",
+      company: {
+        connect: { id: company.id },
+      },
+      roles: {
+        set: [{ id: sellerRole.id }],
+      },
+    },
+    create: {
+      name: "BIKIA Test Seller",
+      email: "seller.test@example.com",
+      password: await bcryptjs.hash("Test@12345", 10),
+      phone: "201000000003",
+      status: "ACTIVE",
+      company: {
+        connect: { id: company.id },
+      },
+      roles: {
+        connect: [{ id: sellerRole.id }],
+      },
+    },
+  });
+
+  // 6. Create or update test buyer
+  const buyer = await prisma.user.upsert({
+    where: {
+      email: "buyer.test@example.com",
+    },
+    update: {
+      name: "BIKIA Test Buyer",
+      password: await bcryptjs.hash("Test@12345", 10),
+      phone: "201000000004",
+      status: "ACTIVE",
+      company: {
+        connect: { id: company.id },
+      },
+      roles: {
+        set: [{ id: buyerRole.id }],
+      },
+    },
+    create: {
+      name: "BIKIA Test Buyer",
+      email: "buyer.test@example.com",
+      password: await bcryptjs.hash("Test@12345", 10),
+      phone: "201000000004",
+      status: "ACTIVE",
+      company: {
+        connect: { id: company.id },
+      },
+      roles: {
+        connect: [{ id: buyerRole.id }],
+      },
+    },
+  });
+
     console.log("\nSeed completed successfully!");
     console.log("--------------------------------");
     console.log("Company:", company.name);

@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { fileToAvatarDataUrl, readProfileUpdate, writeProfileUpdate } from '../../../../../web/lib/profile-update';
+import {
+  PROFILE_EVENT,
+  fileToAvatarDataUrl,
+  readProfileUpdate,
+  reloadProfileUpdate,
+  writeProfileUpdate,
+} from '../../../../../web/lib/profile-update';
 import RoleBadge from '../../RoleBadge/RoleBadge';
 import '../../Header/Header.css';
 
@@ -24,6 +30,17 @@ function profileValues(profile) {
   };
 }
 
+function applyStoredProfile(stored, setValues, setPhotoSrc) {
+  setValues((current) => ({
+    ...current,
+    ...(stored.name ? { name: stored.name } : {}),
+    ...(stored.username ? { username: stored.username } : {}),
+    ...(stored.email ? { email: stored.email } : {}),
+    ...(stored.phone ? { phone: stored.phone } : {}),
+  }));
+  if (stored.avatar) setPhotoSrc(stored.avatar);
+}
+
 export function ProfileSection({ t, profile = {}, role, onSave, onChangePassword, onPhotoChange }) {
   const [passwordEditing, setPasswordEditing] = useState(false);
   const [values, setValues] = useState(() => profileValues(profile));
@@ -32,15 +49,15 @@ export function ProfileSection({ t, profile = {}, role, onSave, onChangePassword
   const photoInput = useRef(null);
 
   useEffect(() => {
-    const stored = readProfileUpdate();
-    setValues((current) => ({
-      ...current,
-      ...(stored.name ? { name: stored.name } : {}),
-      ...(stored.username ? { username: stored.username } : {}),
-      ...(stored.email ? { email: stored.email } : {}),
-      ...(stored.phone ? { phone: stored.phone } : {}),
-    }));
-    if (stored.avatar) setPhotoSrc(stored.avatar);
+    const sync = (event) => applyStoredProfile(event?.detail ?? readProfileUpdate(), setValues, setPhotoSrc);
+    const syncStorage = () => applyStoredProfile(reloadProfileUpdate(), setValues, setPhotoSrc);
+    applyStoredProfile(readProfileUpdate(), setValues, setPhotoSrc);
+    window.addEventListener(PROFILE_EVENT, sync);
+    window.addEventListener('storage', syncStorage);
+    return () => {
+      window.removeEventListener(PROFILE_EVENT, sync);
+      window.removeEventListener('storage', syncStorage);
+    };
   }, []);
 
   const choosePhoto = () => {

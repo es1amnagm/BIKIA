@@ -52,10 +52,15 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Company: 'Company',
+  CompanyDocument: 'CompanyDocument',
   User: 'User',
   Role: 'Role',
   Invitation: 'Invitation',
   Listing: 'Listing',
+  Auction: 'Auction',
+  Bid: 'Bid',
+  AuctionDeposit: 'AuctionDeposit',
+  InspectionRequest: 'InspectionRequest',
   ListingHistory: 'ListingHistory',
   ListingMedia: 'ListingMedia',
   PurchaseRequest: 'PurchaseRequest',
@@ -97,6 +102,24 @@ export const CompanyScalarFieldEnum = {
 } as const
 
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
+
+
+export const CompanyDocumentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  documentType: 'documentType',
+  url: 'url',
+  publicId: 'publicId',
+  resourceType: 'resourceType',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  reviewedAt: 'reviewedAt',
+  reviewNotes: 'reviewNotes',
+  reviewedById: 'reviewedById',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyDocumentScalarFieldEnum = (typeof CompanyDocumentScalarFieldEnum)[keyof typeof CompanyDocumentScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -171,10 +194,90 @@ export const ListingScalarFieldEnum = {
   companyId: 'companyId',
   createdById: 'createdById',
   managerId: 'managerId',
-  categoryId: 'categoryId'
+  categoryId: 'categoryId',
+  reservedQuantity: 'reservedQuantity',
+  salesMethod: 'salesMethod'
 } as const
 
 export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
+
+
+export const AuctionScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  startingPrice: 'startingPrice',
+  reservePrice: 'reservePrice',
+  minimumBidIncrement: 'minimumBidIncrement',
+  depositPercentage: 'depositPercentage',
+  depositAmount: 'depositAmount',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  originalEndsAt: 'originalEndsAt',
+  status: 'status',
+  cancellationReason: 'cancellationReason',
+  winnerBidId: 'winnerBidId',
+  offeredToBidId: 'offeredToBidId',
+  winnerPaymentDeadline: 'winnerPaymentDeadline',
+  secondBidderPaymentDeadline: 'secondBidderPaymentDeadline',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AuctionScalarFieldEnum = (typeof AuctionScalarFieldEnum)[keyof typeof AuctionScalarFieldEnum]
+
+
+export const BidScalarFieldEnum = {
+  id: 'id',
+  auctionId: 'auctionId',
+  userId: 'userId',
+  companyId: 'companyId',
+  amount: 'amount',
+  createdAt: 'createdAt'
+} as const
+
+export type BidScalarFieldEnum = (typeof BidScalarFieldEnum)[keyof typeof BidScalarFieldEnum]
+
+
+export const AuctionDepositScalarFieldEnum = {
+  id: 'id',
+  auctionId: 'auctionId',
+  userId: 'userId',
+  companyId: 'companyId',
+  amount: 'amount',
+  status: 'status',
+  paymentReference: 'paymentReference',
+  paidAt: 'paidAt',
+  refundedAt: 'refundedAt',
+  forfeitedAt: 'forfeitedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AuctionDepositScalarFieldEnum = (typeof AuctionDepositScalarFieldEnum)[keyof typeof AuctionDepositScalarFieldEnum]
+
+
+export const InspectionRequestScalarFieldEnum = {
+  id: 'id',
+  auctionId: 'auctionId',
+  requestedById: 'requestedById',
+  companyId: 'companyId',
+  assignedToId: 'assignedToId',
+  assignedById: 'assignedById',
+  status: 'status',
+  paymentStatus: 'paymentStatus',
+  serviceFee: 'serviceFee',
+  paymentReference: 'paymentReference',
+  paidAt: 'paidAt',
+  scheduledAt: 'scheduledAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  result: 'result',
+  internalNotes: 'internalNotes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InspectionRequestScalarFieldEnum = (typeof InspectionRequestScalarFieldEnum)[keyof typeof InspectionRequestScalarFieldEnum]
 
 
 export const ListingHistoryScalarFieldEnum = {

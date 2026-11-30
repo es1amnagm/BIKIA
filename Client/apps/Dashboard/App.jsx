@@ -21,6 +21,9 @@ import DeliveryPickup from './components/shared/sections/Delivery/DeliveryPickup
 import { DELIVERY_STRINGS } from './components/shared/sections/Delivery/strings';
 import ChatMessaging from './components/shared/sections/Messages/ChatMessaging';
 import { CHAT_STRINGS } from './components/shared/sections/Messages/strings';
+import AdminFavorites from './components/shared/sections/AdminFavorites/AdminFavorites';
+import AdminAddresses from './components/shared/sections/AdminAddresses/AdminAddresses';
+import AdminNotifications from './components/shared/sections/AdminNotifications/AdminNotifications';
 
 const ROLE_DASHBOARDS = {
   SELLER: { Component: SellerDashboard, labelKey: 'dash.role.seller' },
@@ -37,6 +40,9 @@ const ROLE_DASHBOARDS = {
 };
 
 const SHARED_SECTIONS = ['overview', 'favourites', 'messages', 'notifications', 'profile', 'settings'];
+
+// Frontend-only pages (mock data + local state) shown for every role in this dashboard.
+const ADMIN_PAGES = ['favourites', 'addresses', 'notifications'];
 
 const MIGRATED_SECTIONS = ['orders', 'delivery', 'messages'];
 
@@ -58,6 +64,11 @@ function MigratedSection({ section, language, subtitle }) {
       <View lang={language} />
     </DashboardSection>
   );
+}
+
+function section_for_role(id, role) {
+  const found = findDashboardSection(id);
+  return found && found.roles.includes(role) ? found : null;
 }
 
 function normalizeRole(role) {
@@ -173,6 +184,8 @@ export default function DashboardApp({
   const isMigrated = MIGRATED_SECTIONS.includes(activeSection)
     && !(COMPANY_ROLES.includes(dashboardRole) && activeSection === 'orders');
   const isSharedSection = SHARED_SECTIONS.includes(activeSection);
+  const isAdminPage = ADMIN_PAGES.includes(activeSection);
+  const canOpenSection = (id) => Boolean(section_for_role(id, dashboardRole));
 
   useEffect(() => {
     setActiveTheme(theme);
@@ -209,7 +222,15 @@ export default function DashboardApp({
       language={currentLanguage}
       theme={activeTheme}
     >
-      {isMigrated ? (
+      {isAdminPage ? (
+        activeSection === 'favourites' ? (
+          <AdminFavorites lang={currentLanguage} />
+        ) : activeSection === 'addresses' ? (
+          <AdminAddresses lang={currentLanguage} />
+        ) : (
+          <AdminNotifications lang={currentLanguage} onNavigate={setActiveSection} canOpen={canOpenSection} />
+        )
+      ) : isMigrated ? (
         <MigratedSection section={activeSection} language={currentLanguage} subtitle={t(dashboard.labelKey)} />
       ) : isSharedSection ? (
         <DashboardSection title={title} subtitle={t(dashboard.labelKey)}>

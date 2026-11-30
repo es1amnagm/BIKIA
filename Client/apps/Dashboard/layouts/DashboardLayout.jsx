@@ -1,5 +1,6 @@
 import Sidebar from '../components/shared/Sidebar/Sidebar';
 import './DashboardLayout.css';
+import './admin-light.css';
 
 export default function DashboardLayout({
   role,
@@ -12,7 +13,7 @@ export default function DashboardLayout({
   children,
 }) {
   return (
-    <div className="dashboard-layout" dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
+    <div className="dashboard-layout admin-ui" dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <Sidebar
         role={role}
         activeSection={activeSection}

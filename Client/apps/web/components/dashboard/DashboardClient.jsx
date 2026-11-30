@@ -8,17 +8,16 @@ import CountUp from '@/components/home/CountUp';
 import Reveal from '@/components/home/Reveal';
 import ListingCard from '@/components/marketplace/listings/ListingCard';
 import AuctionCard from '@/components/marketplace/auctions/AuctionCard';
-import { auctionState } from '@bikia/catalog/auctions';
-import { FAVORITES_EVENT, readFavorites } from '@/lib/listings/favorites';
+import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions';
 import { runThemeTransition } from '@/lib/theme/transition';
-import { EmptySection, ProfileSection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
-import { SellerOrdersPage } from '../../../Dashboard/components/shared/sections/Orders';
-import OrdersEmptyState from '../../../Dashboard/components/shared/sections/Orders/components/EmptyState';
-import { STRINGS as ORDERS_STRINGS } from '../../../Dashboard/components/shared/sections/Orders/strings';
+import { EmptySection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
 import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delivery/DeliveryPickup';
 import { DELIVERY_STRINGS } from '../../../Dashboard/components/shared/sections/Delivery/strings';
 import ChatMessaging from '../../../Dashboard/components/shared/sections/Messages/ChatMessaging';
 import { CHAT_STRINGS } from '../../../Dashboard/components/shared/sections/Messages/strings';
+import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
+import ProfileSection from '../../../Dashboard/components/shared/sections/Profile/Profile';
+import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
 
 const STATUS_ICON = {
   completed: 'check',
@@ -28,6 +27,42 @@ const STATUS_ICON = {
   rejected: 'close',
   cancelled: 'close',
 };
+
+const SELLER_ROLES = ['SELLER', 'SELLER_BUYER', 'COMPANY_OWNER', 'COMPANY_ADMIN'];
+
+const COMPANY_ROLES = [
+  'COMPANY_OWNER',
+  'OWNER_COMPANY',
+  'OWNER',
+  'COMPANY_ADMIN',
+  'ADMIN_COMPANY',
+  'ADMIN',
+];
+
+const OWNER_ROLES = ['COMPANY_OWNER', 'OWNER_COMPANY', 'OWNER'];
+
+const ROLE_LABEL_KEYS = {
+  COMPANY_OWNER: 'dash.role.companyOwner',
+  COMPANY_ADMIN: 'dash.role.companyAdmin',
+  PLATFORM_ADMIN: 'dash.role.websiteAdmin',
+  ADMIN_WEBSITE: 'dash.role.websiteAdmin',
+  SUPPORT: 'dash.role.websiteAdmin',
+  DRIVER: 'dash.role.driver',
+};
+
+function roleKind(role) {
+  if (role === 'BUYER') return 'BUYER';
+  if (SELLER_ROLES.includes(role)) return 'SELLER';
+  return 'SUPPORT';
+}
+
+function memberId(member) {
+  return member?.id ?? member?.email ?? '';
+}
+
+function replaceMember(list, member) {
+  return list.map((item) => (memberId(item) === memberId(member) ? member : item));
+}
 
 function ActivityItem({ activity }) {
   const { t, date } = useFormat();
@@ -54,16 +89,39 @@ function ActivityItem({ activity }) {
   );
 }
 
-function BuyerDashboard({ stats }) {
+function DashboardOverview({ stats, role }) {
+  const ordersAvailable = role === 'BUYER'
+    ? stats.availability.buyerOrders || stats.availability.auctions
+    : stats.availability.orders;
+  const buyerOrders = buildBuyerOrders(stats.buyerRequests ?? [], stats.buyerAuctionOrders ?? []);
+
   return (
     <div className={"db-root"}>
       <DashboardHeader />
-      <StatisticsGrid stats={stats} />
-      <PerformanceChart chart={stats.chart} available={stats.availability.orders} />
-      <MonthlyActivity stats={stats} />
+      <StatisticsGrid stats={stats} role={role} />
+      <PerformanceChart chart={stats.chart} available={ordersAvailable} />
+      <MonthlyActivity stats={stats} role={role} />
       <div className={"db-twoCol"}>
-        <RecentActivity activity={stats.activity} available={stats.availability.orders} />
-        <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+        <RecentActivity activity={stats.activity} available={ordersAvailable} role={role} />
+        {role === 'BUYER' ? (
+          <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
+        ) : (
+          <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SupportOverview({ role }) {
+  const { t } = useFormat();
+  const titleKey = ROLE_LABEL_KEYS[role] ?? 'dash.role.websiteAdmin';
+
+  return (
+    <div className="db-root">
+      <DashboardHeader />
+      <div className="db-centeredEmpty">
+        <EmptySection title={t(titleKey)} message={t('dash.common.noData')} t={t} />
       </div>
     </div>
   );
@@ -131,6 +189,13 @@ const PATHS = {
     <>
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20.5c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7" />
+      <path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17.5 14.8c2.2.6 3.5 2.4 3.5 5.7" />
     </>
   ),
   settings: (
@@ -210,7 +275,7 @@ function DashIcon({ name, size = 20, className, strokeWidth = 1.8 }) {
   );
 }
 
-function DashboardShell({ children, activeSection, onNavigate }) {
+function DashboardShell({ children, activeSection, onNavigate, role }) {
   const { t } = usePreferences();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
@@ -241,7 +306,7 @@ function DashboardShell({ children, activeSection, onNavigate }) {
   return (
     <div className={"db-page"}>
       <div className={"db-shell"}>
-        <DashboardSidebar activeSection={activeSection} onNavigate={navigate} />
+        <DashboardSidebar activeSection={activeSection} onNavigate={navigate} role={role} />
 
         <div className={"db-main"}>
           <div className={"db-mobileBar"}>
@@ -262,7 +327,7 @@ function DashboardShell({ children, activeSection, onNavigate }) {
             <DashIcon name="close" size={20} />
           </button>
         </div>
-        <NavList activeSection={activeSection} onNavigate={navigate} />
+        <NavList activeSection={activeSection} onNavigate={navigate} role={role} />
       </div>
     </div>
   );
@@ -299,14 +364,15 @@ function NavItem({ item, active, onNavigate }) {
   );
 }
 
-function NavList({ activeSection, onNavigate }) {
+function NavList({ activeSection, onNavigate, role }) {
   const { t } = usePreferences();
   const pathname = usePathname();
+  const navItems = navItemsForRole(role);
 
   return (
     <nav className={"db-nav"} aria-label={t('bd.nav.label')}>
       <ul className={"db-list"}>
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <NavItem key={item.key} item={item} active={isActive(item, pathname, activeSection)} onNavigate={onNavigate} />
         ))}
       </ul>
@@ -323,63 +389,40 @@ function NavList({ activeSection, onNavigate }) {
   );
 }
 
-function DashboardSidebar({ activeSection, onNavigate }) {
+function DashboardSidebar({ activeSection, onNavigate, role }) {
   return (
     <aside className={"db-rail"}>
       <div className={"db-dock"}>
-        <NavList activeSection={activeSection} onNavigate={onNavigate} />
+        <NavList activeSection={activeSection} onNavigate={onNavigate} role={role} />
       </div>
     </aside>
   );
 }
 
-function FavoritesGrid() {
-  const { t } = usePreferences();
-  const [favorites, setFavorites] = useState([]);
-
-  useEffect(() => {
-    const sync = () => setFavorites(readFavorites());
-    sync();
-    window.addEventListener(FAVORITES_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(FAVORITES_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
+function MyListings({ listings = [] }) {
+  const { t } = useFormat();
   const labels = {
+    noImage: t('listings.noImage'),
     favorite: t('listings.favorite'),
     removeFavorite: t('listings.removeFavorite'),
-    noImage: t('listings.noImage'),
     noRatings: t('listings.noRatings'),
     viewDetails: t('listings.viewDetails'),
   };
 
-  return (
-    <div className={"db-root"}>
-      <header className={"db-header"}>
-        <div className={"db-titleRow"}>
-          <DashboardTitle title={t('dash.favorites')} />
-          <span className={"db-countBadge"}>{favorites.length}</span>
-        </div>
-      </header>
+  if (!listings.length) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('nav.myListings')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
 
-      {favorites.length ? (
-        <ul className={"db-favGrid"}>
-          {favorites.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} labels={labels} />
-          ))}
-        </ul>
-      ) : (
-        <div className={"db-empty"}>
-          <span className={"db-emptyIcon"}>
-            <DashIcon name="heart" size={22} />
-          </span>
-          <strong>{t('dash.favoritesEmpty')}</strong>
-        </div>
-      )}
-    </div>
+  return (
+    <ul className="db-favGrid">
+      {listings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} labels={labels} />
+      ))}
+    </ul>
   );
 }
 
@@ -402,6 +445,465 @@ function MyAuctions({ auctions = [] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const ORDER_SECTIONS = [
+  {
+    key: 'requests',
+    titleKey: 'dash.orders.section.requests',
+    badgeKey: 'dash.orders.badge.requests',
+  },
+  {
+    key: 'payment',
+    titleKey: 'dash.orders.section.awaitingPayment',
+    badgeKey: 'dash.orders.badge.awaitingPayment',
+  },
+  {
+    key: 'history',
+    titleKey: 'dash.orders.section.inProgress',
+    badgeKey: 'dash.orders.badge.inProgress',
+  },
+];
+
+function orderStatus(status) {
+  if (status === 'paid') return 'completed';
+  if (status === 'accepted') return 'processing';
+  if (status === 'rejected') return 'rejected';
+  if (status === 'expired' || status === 'cancelled') return 'cancelled';
+  return 'pending';
+}
+
+function orderSection(status) {
+  if (status === 'pending') return 'requests';
+  if (status === 'accepted') return 'payment';
+  return 'history';
+}
+
+function orderAmount(request) {
+  if (request.total != null) return Number(request.total);
+  const quantity = Number(request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity ?? 0);
+  const unitPrice = Number(
+    request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest
+      ?? 0,
+  );
+  return quantity * unitPrice;
+}
+
+function buildBuyerOrders(requests = [], auctionOrders = []) {
+  const listingOrders = requests.map((request) => {
+    const listingId = request.listingId ?? request.listing?.id ?? '';
+    const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
+    const unitPrice = request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest;
+    return {
+      id: `listing-${request.id}`,
+      sourceId: request.id,
+      kind: 'listing',
+      title: request.listingTitle ?? request.listing?.title ?? '',
+      href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
+      seller: request.sellerName ?? request.seller?.name ?? request.sellerCompany?.name ?? '',
+      quantity,
+      unit: request.unit ?? request.listing?.unit ?? '',
+      unitPrice,
+      amount: orderAmount(request),
+      status: String(request.status ?? '').toLowerCase(),
+      deadline: request.deadline ?? request.paymentDeadline ?? request.responseDeadline ?? null,
+      createdAt: request.createdAt ?? null,
+      fulfillmentStatus: request.fulfillmentStatus ?? request.orderStatus ?? '',
+    };
+  });
+  const wonAuctions = auctionOrders.map((order) => ({
+    ...order,
+    id: `auction-${order.sourceId ?? order.id}`,
+    sourceId: order.sourceId ?? order.id,
+    kind: 'auction',
+    status: String(order.status ?? '').toLowerCase(),
+  }));
+  const orders = listingOrders.concat(wonAuctions);
+  return orders.sort((first, second) => String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')));
+}
+
+function handle(id) {
+  const local = String(id ?? '')
+    .split(':')
+    .pop()
+    .split('@')[0];
+
+  return local || '';
+}
+
+function buildSellerOrders(requests = [], auctions = []) {
+  const listingOrders = requests.map((request) => {
+    const listingId = request.listingId ?? request.listing?.id ?? '';
+    const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
+    const unitPrice = request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest;
+
+    return {
+      id: `listing-${request.id}`,
+      sourceId: request.id,
+      kind: 'listing',
+      title: request.listingTitle ?? request.listing?.title ?? '',
+      href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
+      buyer: request.buyerName ?? request.buyer?.name ?? handle(request.buyerId),
+      quantity,
+      unit: request.unit ?? request.listing?.unit ?? '',
+      unitPrice,
+      amount: orderAmount(request),
+      status: String(request.status ?? '').toLowerCase(),
+      deadline: request.deadline ?? request.paymentDeadline ?? request.responseDeadline ?? null,
+      createdAt: request.createdAt ?? null,
+    };
+  });
+
+  const auctionOrders = auctions
+    .filter((auction) => {
+      const status = auction.settlement?.status;
+      return status === AUCTION_SETTLEMENT_STATES.PAID
+        || status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER_ACCEPTED;
+    })
+    .map((auction) => {
+      const settlement = auction.settlement;
+
+      return {
+        id: `auction-${auction.id}`,
+        sourceId: auction.id,
+        kind: 'auction',
+        title: auction.title ?? auction.listing?.title ?? '',
+        href: `/auctions/${auction.id}`,
+        buyer: settlement.soldToName
+          ?? settlement.winnerName
+          ?? auction.winnerName
+          ?? handle(settlement.soldToId ?? settlement.winnerId),
+        quantity: auction.quantity ?? auction.listing?.quantity ?? null,
+        unit: auction.unit ?? auction.listing?.unit ?? '',
+        unitPrice: null,
+        amount: Number(settlement.soldAmount ?? 0),
+        status: 'paid',
+        deadline: settlement.paymentDeadline ?? null,
+        createdAt: settlement.winnerPaidAt
+          ?? settlement.offerAcceptedAt
+          ?? settlement.closedAt
+          ?? auction.endAt
+          ?? auction.createdAt
+          ?? null,
+      };
+    });
+
+  const orders = listingOrders.concat(auctionOrders);
+
+  return orders.sort((first, second) =>
+    String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')),
+  );
+}
+
+function formatCountdown(deadline, now) {
+  const deadlineTime = new Date(deadline).getTime();
+  if (!Number.isFinite(deadlineTime)) return '--:--:--';
+  const remaining = Math.max(0, deadlineTime - now);
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+}
+
+function BuyerOrders({ requests = [], auctionOrders = [], available = true }) {
+  const { t, money, number, date } = useFormat();
+  const router = useRouter();
+  const [busyId, setBusyId] = useState('');
+  const [expandedId, setExpandedId] = useState('');
+  const [notice, setNotice] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const orders = buildBuyerOrders(requests, auctionOrders);
+  const groupedOrders = { requests: [], payment: [], history: [] };
+  const hasDeadline = orders.some((order) => order.status === 'accepted' && order.deadline);
+
+  orders.forEach((order) => {
+    groupedOrders[orderSection(order.status)].push(order);
+  });
+
+  useEffect(() => {
+    if (!hasDeadline) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [hasDeadline]);
+
+  const toggleDetails = (orderId) => {
+    setExpandedId((current) => current === orderId ? '' : orderId);
+  };
+
+  const payOrder = async (order) => {
+    setBusyId(order.id);
+    setNotice('');
+    try {
+      const endpoint = order.kind === 'auction'
+        ? `/api/auctions/${encodeURIComponent(order.sourceId)}`
+        : '/api/purchase-requests';
+      const body = order.kind === 'auction'
+        ? { action: 'pay' }
+        : { action: 'pay', requestId: order.sourceId };
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        setNotice(t('bd.req.failed'));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setNotice(t('bd.req.failed'));
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  if (!available) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.buyer.orders.empty')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="db-buyerOrders">
+      <p className={`db-notice ${notice ? 'db-notice_error' : ''}`} role="status">{notice}</p>
+      {ORDER_SECTIONS.map((section) => {
+        const sectionOrders = groupedOrders[section.key];
+        return (
+          <section className="db-section" key={section.key}>
+            <div className="db-sectionHead">
+              <h2 className="db-sectionTitle">{t(section.titleKey)}</h2>
+              <span className="db-countBadge">{t(section.badgeKey)} ({sectionOrders.length})</span>
+            </div>
+            {sectionOrders.length === 0 ? (
+              <div className="db-empty"><p>{t('dash.buyer.orders.noMatches')}</p></div>
+            ) : (
+              <div className="db-requestList">
+                {sectionOrders.map((order) => {
+                  const expanded = expandedId === order.id;
+                  const title = order.href
+                    ? <Link className="db-requestTitle" href={order.href}>{order.title || '—'}</Link>
+                    : <h3 className="db-requestTitle">{order.title || '—'}</h3>;
+                  const typeLabel = order.kind === 'auction' ? t('nav.auctions') : t('nav.listings');
+                  return (
+                    <article className="db-request" key={order.id}>
+                      <div className="db-requestTop">
+                        <div>
+                          <p className="db-sectionSub">#{order.sourceId} · {typeLabel}</p>
+                          {title}
+                        </div>
+                        <StatusPill status={orderStatus(order.status)} />
+                      </div>
+                      <dl className="db-requestFacts">
+                        <div><dt>{t('dash.buyer.orders.seller')}</dt><dd>{order.seller || '—'}</dd></div>
+                        {order.quantity != null && <div><dt>{t('orders.qty')}</dt><dd>{number(order.quantity)} {order.unit}</dd></div>}
+                        {order.kind === 'listing' && <div><dt>{t('orders.unitPrice')}</dt><dd>{money(order.unitPrice)}</dd></div>}
+                        <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                        {order.status === 'accepted' && order.deadline && (
+                          <div><dt>{t('dash.orders.timeRemaining')}</dt><dd><b dir="ltr">{formatCountdown(order.deadline, now)}</b></dd></div>
+                        )}
+                      </dl>
+                      {expanded && (
+                        <dl className="db-requestFacts">
+                          <div><dt>{t('dash.orders.requestDate')}</dt><dd>{order.createdAt ? date(order.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
+                          {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                          {order.fulfillmentStatus && <div><dt>{t('dash.orders.delivery')}</dt><dd>{order.fulfillmentStatus}</dd></div>}
+                        </dl>
+                      )}
+                      <div className="db-requestActions">
+                        {order.status === 'accepted' && (
+                          <button type="button" className="db-actionBtn db-actionPrimary" disabled={busyId === order.id} onClick={() => payOrder(order)}>
+                            {busyId === order.id ? t('bd.req.working') : t('orders.pay')}
+                          </button>
+                        )}
+                        <button type="button" className="db-actionBtn" onClick={() => toggleDetails(order.id)}>
+                          {expanded ? t('dash.orders.hideDetails') : t('dash.common.viewDetails')}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function SellerOrders({ requests = [], auctions = [], available = true }) {
+  const { t, money, number, date } = useFormat();
+  const router = useRouter();
+  const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState('');
+  const orders = buildSellerOrders(requests, auctions);
+  const groupedOrders = { requests: [], payment: [], history: [] };
+
+  orders.forEach((order) => {
+    groupedOrders[orderSection(order.status)].push(order);
+  });
+
+  const respond = async (order, action) => {
+    setBusyId(order.id);
+    setNotice('');
+
+    try {
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, requestId: order.sourceId }),
+      });
+
+      if (!response.ok) {
+        setNotice(t('bd.req.failed'));
+        return;
+      }
+
+      router.refresh();
+    } catch {
+      setNotice(t('bd.req.failed'));
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  if (!available) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="db-buyerOrders">
+      <p className={`db-notice ${notice ? 'db-notice_error' : ''}`} role="status">{notice}</p>
+      {ORDER_SECTIONS.map((section) => {
+        const sectionOrders = groupedOrders[section.key];
+
+        return (
+          <section className="db-section" key={section.key}>
+            <div className="db-sectionHead">
+              <h2 className="db-sectionTitle">{t(section.titleKey)}</h2>
+              <span className="db-countBadge">{t(section.badgeKey)} ({sectionOrders.length})</span>
+            </div>
+            {sectionOrders.length === 0 ? (
+              <div className="db-empty"><p>{t('dash.orders.noMatches')}</p></div>
+            ) : (
+              <div className="db-requestList">
+                {sectionOrders.map((order) => {
+                  const title = order.href
+                    ? <Link className="db-requestTitle" href={order.href}>{order.title || '—'}</Link>
+                    : <h3 className="db-requestTitle">{order.title || '—'}</h3>;
+                  const typeLabel = order.kind === 'auction' ? t('nav.auctions') : t('nav.listings');
+
+                  return (
+                    <article className="db-request" key={order.id}>
+                      <div className="db-requestTop">
+                        <div>
+                          <p className="db-sectionSub">#{order.sourceId} · {typeLabel}</p>
+                          {title}
+                        </div>
+                        <StatusPill status={orderStatus(order.status)} />
+                      </div>
+                      <dl className="db-requestFacts">
+                        <div><dt>{t('bd.req.buyer')}</dt><dd>{order.buyer || '—'}</dd></div>
+                        {order.quantity != null && <div><dt>{t('orders.qty')}</dt><dd>{number(order.quantity)} {order.unit}</dd></div>}
+                        {order.kind === 'listing' && <div><dt>{t('orders.unitPrice')}</dt><dd>{money(order.unitPrice)}</dd></div>}
+                        <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                        {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                        {order.createdAt && <div><dt>{t('dash.orders.requestDate')}</dt><dd>{date(order.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                      </dl>
+                      {order.kind === 'listing' && order.status === 'pending' && (
+                        <div className="db-requestActions">
+                          <button type="button" className="db-actionBtn db-actionPrimary" disabled={busyId === order.id} onClick={() => respond(order, 'accept')}>
+                            {busyId === order.id ? t('bd.req.working') : t('bd.req.approve')}
+                          </button>
+                          <button type="button" className="db-actionBtn" disabled={busyId === order.id} onClick={() => respond(order, 'reject')}>
+                            {t('bd.req.reject')}
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function BuyerOrdersPreview({ orders, available }) {
+  const { t, money, date } = useFormat();
+  const latestOrders = orders.slice(0, 3);
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-buyer-orders-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-buyer-orders-title" className={"db-sectionTitle"}>{t('bd.nav.orders')}</h2>
+          <p className={"db-sectionSub"}>{t('dash.subtitles.overview')}</p>
+        </div>
+        <Link href="/dashboard?section=orders" className={"db-textLink"}>
+          {t('bd.req.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+      {!available ? (
+        <p className={"db-chartNote"}>{t('bd.unavailableHint')}</p>
+      ) : latestOrders.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}><DashIcon name="orders" size={22} /></span>
+          <strong>{t('dash.buyer.orders.empty')}</strong>
+        </div>
+      ) : (
+        <ul className={"db-requestList"}>
+          {latestOrders.map((order) => (
+            <li className={"db-request"} key={order.id}>
+              <div className={"db-requestTop"}>
+                <Link href={order.href} className={"db-requestTitle"}>{order.title || '—'}</Link>
+                <StatusPill status={orderStatus(order.status)} />
+              </div>
+              <div className={"db-requestFacts"}>
+                <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Reveal>
   );
 }
 
@@ -524,18 +1026,24 @@ function IncomingRequests({ requests, total, available }) {
   );
 }
 
-function MonthlyActivity({ stats }) {
+function MonthlyActivity({ stats, role = 'SELLER' }) {
   const { t } = useFormat();
   const { availability, month } = stats;
+  const ordersAvailable = role === 'BUYER'
+    ? availability.buyerOrders || availability.auctions
+    : availability.orders;
 
   const tiles = [
-    { key: 'sales', icon: 'trend', ok: availability.orders, value: <AnimatedMoney value={month.sales} /> },
-    { key: 'purchases', icon: 'wallet', ok: availability.orders, value: <AnimatedMoney value={month.purchases} /> },
-    { key: 'orders', icon: 'orders', ok: availability.orders, value: <CountUp value={month.orders} /> },
-    { key: 'deals', icon: 'deals', ok: availability.orders, value: <CountUp value={month.deals} /> },
+    { key: 'sales', icon: 'trend', ok: ordersAvailable, value: <AnimatedMoney value={month.sales} /> },
+    { key: 'purchases', icon: 'wallet', ok: ordersAvailable, value: <AnimatedMoney value={month.purchases} /> },
+    { key: 'orders', icon: 'orders', ok: ordersAvailable, value: <CountUp value={month.orders} /> },
+    { key: 'deals', icon: 'deals', ok: ordersAvailable, value: <CountUp value={month.deals} /> },
     { key: 'listings', icon: 'tag', ok: availability.listings, value: <CountUp value={stats.activeListings} /> },
     { key: 'auctions', icon: 'auctions', ok: availability.auctions, value: <CountUp value={stats.activeAuctions} /> },
   ];
+  const visibleTiles = role === 'BUYER'
+    ? tiles.filter((tile) => ['purchases', 'orders', 'deals'].includes(tile.key))
+    : tiles;
 
   return (
     <Reveal as="section" className={"db-section"} aria-labelledby="bd-month-title">
@@ -548,7 +1056,7 @@ function MonthlyActivity({ stats }) {
         </div>
       </div>
       <ul className={"db-tiles"}>
-        {tiles.map((tile) => (
+        {visibleTiles.map((tile) => (
           <li key={tile.key} className={"db-tile"}>
             <span className={"db-tileIcon"}>
               <DashIcon name={tile.icon} size={18} />
@@ -856,8 +1364,9 @@ function PerformanceChart({ chart, available }) {
   );
 }
 
-function RecentActivity({ activity, available }) {
+function RecentActivity({ activity, available, role = 'SELLER' }) {
   const { t } = useFormat();
+  const viewAllHref = role === 'BUYER' ? '/dashboard?section=orders' : '/dashboard/purchases';
 
   return (
     <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-activity-title">
@@ -868,7 +1377,7 @@ function RecentActivity({ activity, available }) {
           </h2>
           <p className={"db-sectionSub"}>{t('bd.act.sub')}</p>
         </div>
-        <Link href="/dashboard/purchases" className={"db-textLink"}>
+        <Link href={viewAllHref} className={"db-textLink"}>
           {t('bd.act.viewAll')}
           <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
         </Link>
@@ -967,10 +1476,13 @@ function StatisticCard({ icon, scope, label, sub, state = 'ready', empty, childr
   );
 }
 
-function StatisticsGrid({ stats }) {
+function StatisticsGrid({ stats, role = 'SELLER' }) {
   const { t, fill, money } = useFormat();
   const { availability } = stats;
-  const ordersState = availability.orders ? 'ready' : 'unavailable';
+  const ordersAvailable = role === 'BUYER'
+    ? availability.buyerOrders || availability.auctions
+    : availability.sellerOrders;
+  const ordersState = ordersAvailable ? 'ready' : 'unavailable';
   const listingsState = availability.listings ? 'ready' : 'unavailable';
   const auctionsState = availability.auctions ? 'ready' : 'unavailable';
 
@@ -1061,9 +1573,13 @@ function StatisticsGrid({ stats }) {
     },
   ];
 
+  const visibleCards = role === 'BUYER'
+    ? cards.filter((card) => ['orders', 'deals', 'purchases', 'month'].includes(card.key))
+    : cards;
+
   return (
     <section className={"db-statGrid"} aria-label={t('bd.chart.overview')}>
-      {cards.map((card, index) => (
+      {visibleCards.map((card, index) => (
         <Reveal key={card.key} delay={index * 55}>
           <StatisticCard icon={card.icon} scope={card.scope} label={card.label} sub={card.sub} state={card.state} empty={card.empty}>
             {card.value}
@@ -1168,12 +1684,12 @@ function useFormat() {
   };
 }
 
-const NAV_ITEMS = [
+const SELLER_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
   {
     key: 'orders',
     icon: 'orders',
-    section: 'orders'
+    section: 'orders',
   },
   { key: 'listings', icon: 'tag', section: 'listings', labelKey: 'nav.myListings' },
   { key: 'auctions', icon: 'auctions', section: 'auctions' },
@@ -1186,9 +1702,65 @@ const NAV_ITEMS = [
   { key: 'settings', icon: 'settings', section: 'settings' },
 ];
 
+const BUYER_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'addresses', icon: 'pin', section: 'addresses' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const SUPPORT_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const DRIVER_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const PERMISSIONS_NAV_ITEM = {
+  key: 'permissions',
+  icon: 'users',
+  section: 'permissions',
+  labelKey: 'dash.nav.permissions',
+};
+
+function withPermissions(items) {
+  const index = items.findIndex((item) => item.section === 'notifications');
+  const next = [...items];
+  next.splice(index + 1, 0, PERMISSIONS_NAV_ITEM);
+  return next;
+}
+
+function navItemsForRole(role) {
+  if (role === 'BUYER') return BUYER_NAV_ITEMS;
+  if (COMPANY_ROLES.includes(role)) return withPermissions(SELLER_NAV_ITEMS);
+  if (SELLER_ROLES.includes(role)) return SELLER_NAV_ITEMS;
+  if (role === 'DRIVER') return DRIVER_NAV_ITEMS;
+  return SUPPORT_NAV_ITEMS;
+}
+
 const EMPTY_SECTIONS = {
-  listings: 'nav.myListings',
   addresses: 'bd.nav.addresses',
+  delivery: 'bd.nav.delivery',
+  messages: 'bd.nav.chat',
   notifications: 'bd.nav.notifications',
 };
 
@@ -1226,15 +1798,51 @@ function DashboardView({ title, children }) {
   );
 }
 
-export default function DashboardClient({ stats }) {
+export default function DashboardClient({
+  stats,
+  role = 'SELLER',
+  profile = null,
+  onSaveProfile,
+  onChangePassword,
+  onPhotoChange,
+  onSaveSettings,
+  onUpdateMember,
+  onRemoveMember,
+  onInviteMember,
+}) {
   const { t, theme, lang, setTheme, setLang } = usePreferences();
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedSection = searchParams.get('section');
-  const activeSection = NAV_ITEMS.some((item) => item.section === requestedSection)
+  const navItems = navItemsForRole(role);
+  const defaultSection = 'home';
+  const activeSection = navItems.some((item) => item.section === requestedSection)
     ? requestedSection
-    : 'home';
+    : defaultSection;
   const emptySection = EMPTY_SECTIONS[activeSection];
+  const kind = roleKind(role);
+  const canEditBusiness = ['COMPANY_OWNER', 'OWNER_COMPANY', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(String(role).trim().toUpperCase());
+  const account = profile ?? stats?.user?.profile ?? stats?.profile ?? stats?.user ?? {};
+  const accountSettings = stats?.settings ?? {};
+  const canManagePermissions = COMPANY_ROLES.includes(role);
+  const showPermissionAdmins = OWNER_ROLES.includes(role);
+  const permissionData = stats?.permissions ?? stats?.company ?? {};
+  const [members, setMembers] = useState(permissionData.members ?? permissionData.employees ?? []);
+
+  const updateMember = (member) => {
+    setMembers((current) => replaceMember(current, member));
+    onUpdateMember?.(member);
+  };
+
+  const removeMember = (member) => {
+    setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
+    onRemoveMember?.(member);
+  };
+
+  const inviteMember = (member) => {
+    setMembers((current) => [...current, member]);
+    onInviteMember?.(member);
+  };
 
   const navigate = (section) => {
     if (!section) {
@@ -1248,27 +1856,50 @@ export default function DashboardClient({ stats }) {
     runThemeTransition(() => setTheme(nextTheme), event);
   };
 
+  const buyerRequests = stats.buyerRequests ?? [];
+  const buyerAuctionOrders = stats.buyerAuctionOrders ?? [];
+  const buyerOrdersAvailable = (stats.availability?.buyerOrders ?? false)
+    || (stats.availability?.auctions ?? false);
+  const sellerRequests = stats.sellerRequests ?? [];
+  const sellerAuctions = stats.myAuctions ?? [];
+  const sellerOrdersAvailable = stats.availability?.sellerOrders ?? false;
+
   return (
-    <DashboardShell activeSection={activeSection} onNavigate={navigate}>
+    <DashboardShell activeSection={activeSection} onNavigate={navigate} role={role}>
       <div className="db-dashboardContent">
-        {activeSection === 'home' && <BuyerDashboard stats={stats} />}
+        {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={role} />}
+        {activeSection === 'home' && kind !== 'SUPPORT' && <DashboardOverview stats={stats} role={kind} />}
+        {kind === 'BUYER' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />
+          </DashboardView>
+        )}
+        {kind === 'SELLER' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <div className="db-centeredEmpty">
+              <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+            </div>
+          </DashboardView>
+        )}
         {activeSection === 'favorites' && (
           <section id="favorites" aria-label={t('dash.favorites')}>
             <FavoritesGrid />
           </section>
         )}
-        {activeSection === 'auctions' && (
+        {kind === 'SELLER' && activeSection === 'listings' && (
+          <DashboardView title={t('nav.myListings')}>
+            <MyListings listings={stats.myListings ?? []} />
+          </DashboardView>
+        )}
+        {kind === 'SELLER' && activeSection === 'auctions' && (
           <DashboardView title={t('bd.nav.auctions')}>
             <MyAuctions auctions={stats.myAuctions ?? []} />
           </DashboardView>
-        )}
-        {activeSection === 'orders' && (
-          <SellerOrdersPage lang={lang}>
-            <OrdersEmptyState
-              title={(ORDERS_STRINGS[lang] ?? ORDERS_STRINGS.en).emptyTitle_orders}
-              description={(ORDERS_STRINGS[lang] ?? ORDERS_STRINGS.en).emptyDesc_orders}
-            />
-          </SellerOrdersPage>
         )}
         {activeSection === 'delivery' && (
           <DashboardView title={(DELIVERY_STRINGS[lang] ?? DELIVERY_STRINGS.en).title}>
@@ -1282,12 +1913,17 @@ export default function DashboardClient({ stats }) {
         )}
         {activeSection === 'profile' && (
           <DashboardView title={t('bd.nav.profile')}>
-            <ProfileSection t={t} />
+            <ProfileSection t={t} profile={account} role={role} onSave={onSaveProfile} onChangePassword={onChangePassword} onPhotoChange={onPhotoChange} />
           </DashboardView>
         )}
         {activeSection === 'settings' && (
           <DashboardView title={t('bd.nav.settings')}>
-            <SettingsSection t={t} theme={theme} language={lang} onThemeChange={changeTheme} onLanguageChange={setLang} />
+            <SettingsSection t={t} theme={theme} language={lang} role={role} settings={accountSettings} canEditBusiness={canEditBusiness} onThemeChange={changeTheme} onLanguageChange={setLang} onSave={onSaveSettings} />
+          </DashboardView>
+        )}
+        {activeSection === 'permissions' && canManagePermissions && (
+          <DashboardView title={t('dash.nav.permissions')}>
+            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} onUpdateMember={updateMember} onRemoveMember={removeMember} onInviteMember={inviteMember} />
           </DashboardView>
         )}
         {emptySection && (

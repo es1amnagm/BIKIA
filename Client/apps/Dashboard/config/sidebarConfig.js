@@ -14,6 +14,8 @@ const ALL_ROLES = [
 
 const PLATFORM_ROLES = ['ADMIN_WEBSITE', 'PLATFORM_ADMIN', 'SUPPORT'];
 
+const COMPANY_ROLES = ['OWNER_COMPANY', 'COMPANY_OWNER', 'ADMIN_COMPANY', 'COMPANY_ADMIN'];
+
 const SELLER_ROLES = ['SELLER', 'SELLER_BUYER', 'OWNER_COMPANY', 'COMPANY_OWNER', 'ADMIN_COMPANY', 'COMPANY_ADMIN'];
 
 const BUYER_ROLES = ['BUYER', 'SELLER_BUYER', 'OWNER_COMPANY', 'COMPANY_OWNER', 'ADMIN_COMPANY', 'COMPANY_ADMIN'];
@@ -28,24 +30,26 @@ const DASHBOARD_GROUPS = [
     id: 'main',
     labelKey: 'dash.group.main',
     sections: [
-      section('overview', 'dash.nav.overview', 'overview', ALL_ROLES),
-      section('favourites', 'dash.nav.favourites', 'favourites', ALL_ROLES),
+      section('overview', 'bd.nav.home', 'overview', ALL_ROLES),
+      section('orders', 'bd.nav.orders', 'orders', ALL_ROLES),
+      section('favourites', 'bd.nav.favorites', 'favourites', ALL_ROLES),
+      section('addresses', 'bd.nav.addresses', 'addresses', ALL_ROLES),
+      section('delivery', 'bd.nav.delivery', 'delivery', ALL_ROLES),
       section('listings', 'dash.nav.listings', 'listings', SELLER_ROLES),
       section('auctions', 'dash.nav.auctions', 'auctions', SELLER_ROLES),
       section('sales', 'dash.nav.sales', 'sales', [...SELLER_ROLES, ...PLATFORM_ROLES]),
-      section('orders', 'dash.nav.orders', 'orders', [...BUYER_MENU_ROLES, ...SELLER_ROLES]),
-      section('delivery', 'bd.nav.delivery', 'delivery', [...BUYER_MENU_ROLES, ...SELLER_ROLES]),
     ],
   },
   {
     id: 'account',
     labelKey: 'dash.group.account',
     sections: [
-      section('messages', 'dash.nav.messages', 'messages', ALL_ROLES),
-      section('notifications', 'dash.nav.notifications', 'notifications', ALL_ROLES),
+      section('messages', 'bd.nav.chat', 'messages', ALL_ROLES),
+      section('notifications', 'bd.nav.notifications', 'notifications', ALL_ROLES),
+      section('permissions', 'dash.nav.permissions', 'permissions', COMPANY_ROLES),
+      section('profile', 'bd.nav.profile', 'profile', ALL_ROLES),
+      section('settings', 'bd.nav.settings', 'settings', ALL_ROLES),
       section('wallet', 'dash.nav.wallet', 'wallet', BUYER_MENU_ROLES),
-      section('profile', 'dash.nav.profile', 'profile', ALL_ROLES),
-      section('settings', 'dash.nav.settings', 'settings', ALL_ROLES),
     ],
   },
 ];

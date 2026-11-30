@@ -33,7 +33,7 @@ export default async function RootLayout({ children }) {
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
           <LoginGateProvider authenticated={Boolean(session)}>
-            <DashboardNavbar authenticated={Boolean(session)} userName={profile?.name ?? ''} />
+            <DashboardNavbar authenticated={Boolean(session)} userName={profile?.name ?? ''} role={profile?.role ?? ''} />
             {children}
           </LoginGateProvider>
         </PreferencesProvider>

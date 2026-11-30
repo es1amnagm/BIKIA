@@ -7,6 +7,7 @@ const ICON_PATHS = {
   overview: "M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
   favourites:
     "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z",
+  addresses: "M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z M12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5",
   listings: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5",
   auctions: "m3 21 6-6 M14 3l7 7 M5 9l4-4 10 10-4 4z M12 5l4 4",
   sales: "M3 5h18l-2 14H5L3 5z M3 5 2 2 M8 9h8 M8 13h5",
@@ -15,6 +16,7 @@ const ICON_PATHS = {
   delivery:
     "M3 6h11v10H3z M14 10h4l3 3v3h-7 M5.2 17.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0 M15.2 17.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0",
   notifications: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
+  permissions: "M12 3 4 6v6c0 4.6 3.4 8 8 9 4.6-1 8-4.4 8-9V6l-8-3z M9 12l2 2 4-4",
   wallet: "M3 5h18v15H3z M3 8h18 M16 14h2 M6 5V3h13v2",
   profile: "M20 21a8 8 0 0 0-16 0 M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
   settings:
@@ -50,6 +52,7 @@ function SidebarIcon({ name, size = 20 }) {
 const ICONS = {
   overview: "overview",
   favourites: "favourites",
+  addresses: "addresses",
   listings: "listings",
   auctions: "auctions",
   sales: "sales",
@@ -57,6 +60,7 @@ const ICONS = {
   delivery: "delivery",
   messages: "messages",
   notifications: "notifications",
+  permissions: "permissions",
   wallet: "wallet",
   profile: "profile",
   settings: "settings",
@@ -173,11 +177,11 @@ export default function Sidebar({
             type="button"
             className="sidebar-item sidebar-logout"
             onClick={onLogout}
-            title={collapsed ? translate("dash.nav.logout") : undefined}
-            aria-label={translate("dash.nav.logout")}
+            title={collapsed ? translate("bd.nav.logout") : undefined}
+            aria-label={translate("bd.nav.logout")}
           >
             <SidebarIcon name="logout" size={19} />
-            {!collapsed && <span>{translate("dash.nav.logout")}</span>}
+            {!collapsed && <span>{translate("bd.nav.logout")}</span>}
           </button>
         </div>
       </aside>

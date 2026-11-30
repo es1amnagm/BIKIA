@@ -18,7 +18,9 @@ function normalizeRole(role) {
     .trim()
     .toUpperCase();
   const aliases = {
+    OWNER: 'COMPANY_OWNER',
     OWNER_COMPANY: 'COMPANY_OWNER',
+    ADMIN: 'COMPANY_ADMIN',
     ADMIN_COMPANY: 'COMPANY_ADMIN',
   };
 

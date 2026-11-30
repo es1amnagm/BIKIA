@@ -1,12 +1,8 @@
 import { useRef, useState } from 'react';
+import { fileToAvatarDataUrl, writeProfileUpdate } from '../../../../web/lib/profile-update';
+import { initials } from '../sections/Profile/Profile';
+import RoleBadge from '../RoleBadge/RoleBadge';
 import './Header.css';
-
-const PROFILE_FIELDS = [
-  ['username', 'dash.seller.username'],
-  ['name', 'dash.profile.fullName'],
-  ['email', 'dash.profile.email'],
-  ['phone', 'dash.profile.phone'],
-];
 
 const SETTINGS_SECTIONS = [
   { key: 'account', titleKey: 'dash.settings.section.account' },
@@ -32,21 +28,6 @@ function DashboardTitle({ title }) {
   );
 }
 
-function initials(name) {
-  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
-  return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '—';
-}
-
-function profileValues(form) {
-  const data = new FormData(form);
-  return {
-    username: String(data.get('username') ?? ''),
-    name: String(data.get('name') ?? ''),
-    email: String(data.get('email') ?? ''),
-    phone: String(data.get('phone') ?? ''),
-  };
-}
-
 function settingsValues(form) {
   const data = new FormData(form);
   const values = Object.fromEntries(data.entries());
@@ -67,6 +48,15 @@ export default function Header({ title, subtitle }) {
   );
 }
 
+export function DashboardSection({ title, subtitle, children }) {
+  return (
+    <>
+      <Header title={title} subtitle={subtitle} />
+      {children}
+    </>
+  );
+}
+
 export function EmptySection({ title, message, t, actions = false }) {
   return (
     <section className="seller-panel seller-empty-section">
@@ -79,96 +69,6 @@ export function EmptySection({ title, message, t, actions = false }) {
           <button type="button" disabled>{t('dash.seller.delete')}</button>
         </div>
       )}
-    </section>
-  );
-}
-
-export function ProfileSection({ t, profile = {}, onSave, onChangePassword, onPhotoChange }) {
-  const [editing, setEditing] = useState(false);
-  const [passwordEditing, setPasswordEditing] = useState(false);
-  const profileForm = useRef(null);
-  const passwordForm = useRef(null);
-  const photoInput = useRef(null);
-  const photo = profile.avatar ?? profile.photo ?? profile.image ?? '';
-  const fullName = profile.name ?? profile.fullName ?? '';
-
-  const choosePhoto = () => {
-    photoInput.current?.click();
-  };
-
-  const changePhoto = (event) => {
-    const file = event.target.files?.[0];
-    if (file) onPhotoChange?.(file);
-    event.target.value = '';
-  };
-
-  const saveProfile = async (event) => {
-    event.preventDefault();
-    if (!onSave) return;
-    await onSave(profileValues(event.currentTarget));
-    setEditing(false);
-  };
-
-  const cancelProfile = () => {
-    profileForm.current?.reset();
-    setEditing(false);
-  };
-
-  const savePassword = async (event) => {
-    event.preventDefault();
-    if (!onChangePassword) return;
-    const data = new FormData(event.currentTarget);
-    await onChangePassword({
-      currentPassword: String(data.get('currentPassword') ?? ''),
-      newPassword: String(data.get('newPassword') ?? ''),
-      confirmPassword: String(data.get('confirmPassword') ?? ''),
-    });
-    passwordForm.current?.reset();
-    setPasswordEditing(false);
-  };
-
-  return (
-    <section className="seller-panel seller-profile">
-      <form id="seller-profile-form" ref={profileForm} onSubmit={saveProfile}>
-        <div className="seller-profile-photo">
-          {photo ? <img src={photo} alt={t('dash.seller.profilePhoto')} /> : <span>{initials(fullName)}</span>}
-          <input ref={photoInput} type="file" accept="image/*" hidden onChange={changePhoto} />
-          <button type="button" onClick={choosePhoto} disabled={!onPhotoChange}>{t('dash.seller.changePhoto')}</button>
-        </div>
-        <div className="seller-profile-fields">
-          {PROFILE_FIELDS.map(([fieldName, labelKey]) => (
-            <label className="seller-field" key={fieldName}>
-              <span>{t(labelKey)}</span>
-              <input name={fieldName} type={fieldName === 'email' ? 'email' : 'text'} defaultValue={fieldName === 'name' ? fullName : profile[fieldName] ?? ''} disabled={!editing} />
-            </label>
-          ))}
-        </div>
-      </form>
-
-      {passwordEditing && (
-        <form ref={passwordForm} className="seller-password-form" onSubmit={savePassword}>
-          <label className="seller-field">
-            <span>{t('dash.profile.currentPassword')}</span>
-            <input name="currentPassword" type="password" autoComplete="current-password" />
-          </label>
-          <label className="seller-field">
-            <span>{t('dash.profile.newPassword')}</span>
-            <input name="newPassword" type="password" autoComplete="new-password" />
-          </label>
-          <label className="seller-field">
-            <span>{t('dash.profile.confirmNewPassword')}</span>
-            <input name="confirmPassword" type="password" autoComplete="new-password" />
-          </label>
-          <button type="submit" className="seller-primary-button" disabled={!onChangePassword}>{t('dash.seller.save')}</button>
-        </form>
-      )}
-
-      <div className="seller-profile-actions">
-        <button type="button" className="seller-secondary-button" onClick={() => setPasswordEditing(!passwordEditing)} disabled={!onChangePassword}>{t('dash.seller.changePassword')}</button>
-        {editing && <button type="button" className="seller-secondary-button" onClick={cancelProfile}>{t('common.cancel')}</button>}
-        <button type="button" className="seller-secondary-button" onClick={() => setEditing(true)} disabled={editing || !onSave}>{t('dash.seller.edit')}</button>
-        <button type="submit" form="seller-profile-form" className="seller-primary-button" disabled={!editing || !onSave}>{t('dash.seller.save')}</button>
-      </div>
     </section>
   );
 }
@@ -214,13 +114,24 @@ function SettingsToggle({ label, name, checked = false, hint = '' }) {
   );
 }
 
-function SettingsPanel({ activeSection, values, t, theme, language }) {
+function SettingsPanel({ activeSection, values, t, theme, language, role, canEditBusiness, avatarSrc, onChoosePhoto }) {
   if (activeSection === 'account') {
     return (
       <>
-        <div className="seller-settings-avatar">
-          {values.avatar ? <img src={values.avatar} alt="" /> : <span>{initials(values.fullName ?? values.name)}</span>}
+        <div className="seller-settings-profileHead">
+          <div className="seller-settings-avatar">
+            {avatarSrc ? <img src={avatarSrc} alt="" /> : <span>{initials(values.fullName ?? values.name)}</span>}
+          </div>
+          <div className="seller-settings-identity">
+            <strong>{values.fullName ?? values.name ?? '—'}</strong>
+          </div>
+          <div className="seller-settings-roleGroup">
+            <RoleBadge t={t} role={role} fallback={values.role} />
+          </div>
         </div>
+        <button type="button" className="seller-secondary-button seller-settings-photoButton" onClick={onChoosePhoto}>
+          {t('dash.seller.changePhoto')}
+        </button>
         <div className="seller-settings-grid">
           <SettingsField label={t('dash.profile.fullName')} name="fullName" value={values.fullName ?? values.name} />
           <SettingsField label={t('dash.seller.username')} name="username" value={values.username} />
@@ -234,6 +145,20 @@ function SettingsPanel({ activeSection, values, t, theme, language }) {
           <div><dt>{t('dash.settings.verification')}</dt><dd>{values.verificationStatus || '—'}</dd></div>
         </dl>
       </>
+    );
+  }
+
+  if (activeSection === 'business' && !canEditBusiness) {
+    return (
+      <dl className="seller-settings-info">
+        <div><dt>{t('dash.profile.company')}</dt><dd>{values.company ?? values.companyName ?? '—'}</dd></div>
+        <div><dt>{t('dash.settings.businessType')}</dt><dd>{values.type || '—'}</dd></div>
+        <div><dt>{t('dash.settings.businessDescription')}</dt><dd>{values.description || '—'}</dd></div>
+        <div><dt>{t('dash.settings.businessAddress')}</dt><dd>{values.address || '—'}</dd></div>
+        <div><dt>{t('dash.settings.contactEmail')}</dt><dd>{values.email ?? values.companyEmail ?? '—'}</dd></div>
+        <div><dt>{t('dash.settings.contactPhone')}</dt><dd>{values.phone ?? values.companyPhone ?? '—'}</dd></div>
+        <div><dt>{t('dash.settings.website')}</dt><dd>{values.website || '—'}</dd></div>
+      </dl>
     );
   }
 
@@ -389,12 +314,40 @@ function SettingsPanel({ activeSection, values, t, theme, language }) {
   );
 }
 
-export function SettingsSection({ t, theme, language, settings = {}, onThemeChange, onLanguageChange, onSave }) {
+export function SettingsSection({
+  t,
+  theme,
+  language,
+  role,
+  settings = {},
+  canEditBusiness = false,
+  onThemeChange,
+  onLanguageChange,
+  onSave,
+}) {
   const [activeSection, setActiveSection] = useState('account');
+  const [savedSettings, setSavedSettings] = useState(settings);
+  const [avatarSrc, setAvatarSrc] = useState(settings?.account?.avatar ?? settings?.account?.photo ?? '');
   const formRef = useRef(null);
+  const photoInput = useRef(null);
   const active = SETTINGS_SECTIONS.find((section) => section.key === activeSection) ?? SETTINGS_SECTIONS[0];
-  const values = settings[activeSection] ?? {};
-  const canSave = Boolean(onSave) || (activeSection === 'appearance' && Boolean(onThemeChange || onLanguageChange));
+  const values = savedSettings[activeSection] ?? {};
+  const readOnlyBusiness = activeSection === 'business' && !canEditBusiness;
+  const canSave = !readOnlyBusiness;
+
+  const choosePhoto = () => {
+    photoInput.current?.click();
+  };
+
+  const changePhoto = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (file) {
+      const src = await fileToAvatarDataUrl(file);
+      setAvatarSrc(src);
+    }
+    input.value = '';
+  };
 
   const saveSettings = async (event) => {
     event.preventDefault();
@@ -406,6 +359,18 @@ export function SettingsSection({ t, theme, language, settings = {}, onThemeChan
       if (nextValues.theme !== theme) onThemeChange?.(nextValues.theme, event);
     }
 
+    setSavedSettings((current) => ({
+      ...current,
+      [activeSection]: { ...nextValues, avatar: avatarSrc },
+    }));
+    if (activeSection === 'account') {
+      const name = nextValues.fullName ?? nextValues.name;
+      writeProfileUpdate({
+        ...(name ? { name } : {}),
+        ...(nextValues.username ? { username: nextValues.username } : {}),
+        ...(avatarSrc ? { avatar: avatarSrc } : {}),
+      });
+    }
     if (onSave) await onSave(activeSection, nextValues);
     form.reset();
   };
@@ -423,7 +388,8 @@ export function SettingsSection({ t, theme, language, settings = {}, onThemeChan
         <div className="seller-settings-heading">
           <h2>{t(active.titleKey)}</h2>
         </div>
-        <SettingsPanel activeSection={activeSection} values={values} t={t} theme={theme} language={language} />
+        <input ref={photoInput} type="file" accept="image/*" hidden onChange={changePhoto} />
+        <SettingsPanel activeSection={activeSection} values={values} t={t} theme={theme} language={language} role={role} canEditBusiness={canEditBusiness} avatarSrc={avatarSrc} onChoosePhoto={choosePhoto} />
         <div className="seller-settings-actions">
           <button type="button" className="seller-secondary-button" onClick={() => formRef.current?.reset()}>{t('common.cancel')}</button>
           <button type="submit" className="seller-primary-button" disabled={!canSave}>{t('dash.seller.save')}</button>

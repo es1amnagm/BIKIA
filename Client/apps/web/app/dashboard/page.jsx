@@ -1,21 +1,38 @@
-import { redirect } from 'next/navigation';
-import { getSession } from '@/lib/auth/server/guard';
-import { getT } from '@/lib/i18n/server';
-import { listBuyerRequests, listSellerRequests } from '@/lib/orders/backend';
-import { listAuctions, getAuction } from '@/lib/auctions/backend';
-import { searchListings } from '@/lib/listings/backend';
-import DashboardClient from '@/components/dashboard/DashboardClient';
-import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions';
-import { REQUEST_STATUS } from '@bikia/catalog/orders';
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth/server/guard";
+import { getT } from "@/lib/i18n/server";
+import { listBuyerRequests, listSellerRequests } from "@/lib/orders/backend";
+import { listAuctions, getAuction } from "@/lib/auctions/backend";
+import { searchListings } from "@/lib/listings/backend";
+import { accountProfile } from "@/lib/dashboard/server";
+import DashboardClient from "@/components/dashboard/DashboardClient";
+import {
+  AUCTION_SETTLEMENT_STATES,
+  auctionState,
+} from "@bikia/catalog/auctions";
+import { REQUEST_STATUS } from "@bikia/catalog/orders";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+const ROLE_TITLE_KEYS = {
+  SELLER: "dash.role.seller",
+  BUYER: "dash.role.buyer",
+  SELLER_BUYER: "dash.role.sellerBuyer",
+  COMPANY_OWNER: "dash.role.companyOwner",
+  COMPANY_ADMIN: "dash.role.companyAdmin",
+  PLATFORM_ADMIN: "dash.role.websiteAdmin",
+  ADMIN_WEBSITE: "dash.role.websiteAdmin",
+  SUPPORT: "dash.role.websiteAdmin",
+  DRIVER: "dash.role.driver",
+};
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t('dash.title') };
+  const session = await getSession().catch(() => null);
+  const profile = session ? await accountProfile(session.sub).catch(() => null) : null;
+  const role = dashboardRole(profile?.roles ?? []);
+  return { title: t(ROLE_TITLE_KEYS[role] ?? "dash.title") };
 }
-
-
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
@@ -30,15 +47,22 @@ const finite = (value) => {
 };
 
 const time = (value) => {
-  const parsed = Date.parse(value ?? '');
+  const parsed = Date.parse(value ?? "");
   return Number.isFinite(parsed) ? parsed : null;
 };
 
 const iso = (ms) => new Date(ms).toISOString();
-const monthStart = (ms) => Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), 1);
-const addMonths = (ms, count) => Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth() + count, 1);
+const monthStart = (ms) =>
+  Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), 1);
+const addMonths = (ms, count) =>
+  Date.UTC(
+    new Date(ms).getUTCFullYear(),
+    new Date(ms).getUTCMonth() + count,
+    1,
+  );
 const within = (at, from, to) => at !== null && at >= from && at < to;
-const sum = (list, pick = (item) => item.amount) => list.reduce((total, item) => total + finite(pick(item)), 0);
+const sum = (list, pick = (item) => item.amount) =>
+  list.reduce((total, item) => total + finite(pick(item)), 0);
 
 function requestAmount(request) {
   if (request.total != null) return finite(request.total);
@@ -52,12 +76,15 @@ function orderDeals(requests, role) {
     .filter((request) => request.status === REQUEST_STATUS.PAID)
     .map((request) => ({
       id: `order-${request.id}`,
-      kind: 'order',
+      kind: "order",
       role,
       amount: requestAmount(request),
-      at: time(request.paidAt) ?? time(request.acceptedAt) ?? time(request.createdAt),
-      title: request.listingTitle ?? '',
-      href: request.listingId ? `/listings/${request.listingId}` : '',
+      at:
+        time(request.paidAt) ??
+        time(request.acceptedAt) ??
+        time(request.createdAt),
+      title: request.listingTitle ?? "",
+      href: request.listingId ? `/listings/${request.listingId}` : "",
     }))
     .filter((deal) => deal.at !== null);
 }
@@ -80,14 +107,74 @@ function auctionDeals(auctions, subject) {
       time(settlement.closedAt) ??
       time(auction.endAt);
     if (at === null) continue;
-    const base = { kind: 'auction', amount: finite(settlement.soldAmount), at, title: auction.title ?? '' };
+    const base = {
+      kind: "auction",
+      amount: finite(settlement.soldAmount),
+      at,
+      title: auction.title ?? "",
+    };
     const href = `/auctions/${auction.id}`;
     if (String(auction.creatorId) === subject)
-      deals.push({ ...base, id: `auction-sale-${auction.id}`, role: 'seller', href });
+      deals.push({
+        ...base,
+        id: `auction-sale-${auction.id}`,
+        role: "seller",
+        href,
+      });
     if (String(settlement.soldToId) === subject)
-      deals.push({ ...base, id: `auction-buy-${auction.id}`, role: 'buyer', href });
+      deals.push({
+        ...base,
+        id: `auction-buy-${auction.id}`,
+        role: "buyer",
+        href,
+      });
   }
   return deals;
+}
+
+function buildBuyerAuctionOrders(auctions, subject) {
+  const orders = [];
+  for (const auction of auctions) {
+    const settlement = auction.settlement;
+    if (!settlement) continue;
+    const status = String(settlement.status ?? "").toLowerCase();
+    const isWinner = String(settlement.winnerId ?? "") === subject;
+    const isBuyer = String(settlement.soldToId ?? "") === subject;
+    const awaitingPayment =
+      status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT && isWinner;
+    const paid =
+      (status === AUCTION_SETTLEMENT_STATES.PAID ||
+        status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER_ACCEPTED) &&
+      isBuyer;
+    if (!awaitingPayment && !paid) continue;
+    orders.push({
+      id: String(auction.id),
+      sourceId: String(auction.id),
+      kind: "auction",
+      title: auction.title ?? auction.listing?.title ?? "",
+      href: `/auctions/${auction.id}`,
+      seller:
+        auction.sellerName ?? auction.creatorName ?? auction.seller?.name ?? "",
+      quantity: auction.quantity ?? auction.listing?.quantity ?? null,
+      unit: auction.unit ?? auction.listing?.unit ?? "",
+      unitPrice: null,
+      amount: finite(
+        awaitingPayment ? settlement.winnerAmount : settlement.soldAmount,
+      ),
+      status: awaitingPayment ? "accepted" : "paid",
+      deadline: awaitingPayment ? (settlement.paymentDeadline ?? null) : null,
+      createdAt:
+        settlement.winnerPaidAt ??
+        settlement.offerAcceptedAt ??
+        settlement.closedAt ??
+        auction.endAt ??
+        auction.createdAt ??
+        null,
+      fulfillmentStatus:
+        auction.fulfillmentStatus ?? settlement.fulfillmentStatus ?? "",
+    });
+  }
+  return orders;
 }
 
 function monthBuckets(now) {
@@ -116,12 +203,12 @@ function series(buckets, { sales, purchases, orders }) {
 }
 
 const ORDER_STATUS_TO_ACTIVITY = {
-  [REQUEST_STATUS.PENDING]: 'pending',
-  [REQUEST_STATUS.ACCEPTED]: 'processing',
-  [REQUEST_STATUS.PAID]: 'completed',
-  [REQUEST_STATUS.REJECTED]: 'rejected',
-  [REQUEST_STATUS.CANCELLED]: 'cancelled',
-  [REQUEST_STATUS.EXPIRED]: 'cancelled',
+  [REQUEST_STATUS.PENDING]: "pending",
+  [REQUEST_STATUS.ACCEPTED]: "processing",
+  [REQUEST_STATUS.PAID]: "completed",
+  [REQUEST_STATUS.REJECTED]: "rejected",
+  [REQUEST_STATUS.CANCELLED]: "cancelled",
+  [REQUEST_STATUS.EXPIRED]: "cancelled",
 };
 
 function requestActivityTime(request) {
@@ -138,10 +225,10 @@ function requestActivities(requests, role) {
   return requests
     .map((request) => ({
       id: `request-${role}-${request.id}`,
-      status: ORDER_STATUS_TO_ACTIVITY[request.status] ?? 'pending',
+      status: ORDER_STATUS_TO_ACTIVITY[request.status] ?? "pending",
       titleKey: `bd.act.${role}.${request.status}`,
-      name: request.listingTitle ?? '',
-      href: role === 'seller' ? '/dashboard/requests' : '/dashboard/purchases',
+      name: request.listingTitle ?? "",
+      href: role === "seller" ? "/dashboard/requests" : "/dashboard/purchases",
       at: requestActivityTime(request),
     }))
     .filter((activity) => activity.at !== null);
@@ -149,17 +236,17 @@ function requestActivities(requests, role) {
 
 function auctionActivityStatus(auction, now) {
   const state = auctionState(auction, now);
-  if (state !== 'ended') return 'active';
-  return isSold(auction.settlement) ? 'completed' : 'cancelled';
+  if (state !== "ended") return "active";
+  return isSold(auction.settlement) ? "completed" : "cancelled";
 }
 
 function listingActivities(listings) {
   return listings
     .map((listing) => ({
       id: `listing-${listing.id}`,
-      status: 'active',
-      titleKey: 'bd.act.listing',
-      name: listing.title ?? '',
+      status: "active",
+      titleKey: "bd.act.listing",
+      name: listing.title ?? "",
       href: `/listings/${listing.id}`,
       at: time(listing.createdAt),
     }))
@@ -172,8 +259,8 @@ function auctionActivities(auctions, subject, now) {
     .map((auction) => ({
       id: `auction-${auction.id}`,
       status: auctionActivityStatus(auction, now),
-      titleKey: 'bd.act.auction',
-      name: auction.title ?? '',
+      titleKey: "bd.act.auction",
+      name: auction.title ?? "",
       href: `/auctions/${auction.id}`,
       at: time(auction.createdAt) ?? time(auction.startAt),
     }))
@@ -182,11 +269,12 @@ function auctionActivities(auctions, subject, now) {
 
 function dealActivities(deals) {
   return deals
-    .filter((deal) => deal.kind === 'auction')
+    .filter((deal) => deal.kind === "auction")
     .map((deal) => ({
       id: deal.id,
-      status: 'completed',
-      titleKey: deal.role === 'seller' ? 'bd.act.auctionSold' : 'bd.act.auctionWon',
+      status: "completed",
+      titleKey:
+        deal.role === "seller" ? "bd.act.auctionSold" : "bd.act.auctionWon",
       name: deal.title,
       href: deal.href,
       at: deal.at,
@@ -194,31 +282,34 @@ function dealActivities(deals) {
 }
 
 const handle = (id) => {
-  const local = String(id ?? '')
-    .split(':')
+  const local = String(id ?? "")
+    .split(":")
     .pop()
-    .split('@')[0];
-  return local || '';
+    .split("@")[0];
+  return local || "";
 };
 
 function incomingRequests(requests) {
   return requests
     .filter((request) => request.status === REQUEST_STATUS.PENDING)
-    .sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)))
+    .sort((first, second) =>
+      String(second.createdAt).localeCompare(String(first.createdAt)),
+    )
     .map((request) => ({
       id: request.id,
-      listingId: request.listingId ?? '',
-      title: request.listingTitle ?? '',
+      listingId: request.listingId ?? "",
+      title: request.listingTitle ?? "",
       buyer: handle(request.buyerId),
       quantity: finite(request.quantity),
-      unit: request.unit ?? '',
+      unit: request.unit ?? "",
       unitPrice: finite(request.unitPrice),
       createdAt: request.createdAt,
       status: request.status,
     }));
 }
 
-const countActiveAuction = (auction, now) => ['live', 'ending', 'upcoming'].includes(auctionState(auction, now));
+const countActiveAuction = (auction, now) =>
+  ["live", "ending", "upcoming"].includes(auctionState(auction, now));
 
 function buildDashboardStats({
   subject,
@@ -234,27 +325,37 @@ function buildDashboardStats({
   const auctionsOk = availability.auctions !== false;
 
   const buyerDeals = [
-    ...orderDeals(buyerRequests, 'buyer'),
-    ...auctionDeals(auctions, subject).filter((d) => d.role === 'buyer'),
+    ...orderDeals(buyerRequests, "buyer"),
+    ...auctionDeals(auctions, subject).filter((d) => d.role === "buyer"),
   ];
   const sellerDeals = [
-    ...orderDeals(sellerRequests, 'seller'),
-    ...auctionDeals(auctions, subject).filter((d) => d.role === 'seller'),
+    ...orderDeals(sellerRequests, "seller"),
+    ...auctionDeals(auctions, subject).filter((d) => d.role === "seller"),
   ];
   const deals = [...buyerDeals, ...sellerDeals];
-  const orderEvents = buyerRequests.map((request) => ({ at: time(request.createdAt) }));
+  const buyerAuctionOrders = buildBuyerAuctionOrders(auctions, subject);
+  const orderEvents = [
+    ...buyerRequests.map((request) => ({ at: time(request.createdAt) })),
+    ...buyerAuctionOrders.map((order) => ({ at: time(order.createdAt) })),
+  ];
 
   const month = monthStart(now);
   const nextMonth = addMonths(month, 1);
   const inMonth = (deal) => within(deal.at, month, nextMonth);
-  const myListings = listings.filter((listing) => [listing.sellerId, listing.ownerId].map(String).includes(subject));
-  const activeListings = myListings.filter((listing) => (listing.status ?? 'active') === 'active');
-  const myAuctions = auctions.filter((auction) => String(auction.creatorId) === subject);
+  const myListings = listings.filter((listing) =>
+    [listing.sellerId, listing.ownerId].map(String).includes(subject),
+  );
+  const activeListings = myListings.filter(
+    (listing) => (listing.status ?? "active") === "active",
+  );
+  const myAuctions = auctions.filter(
+    (auction) => String(auction.creatorId) === subject,
+  );
   const incoming = incomingRequests(sellerRequests);
 
   const activity = [
-    ...requestActivities(buyerRequests, 'buyer'),
-    ...requestActivities(sellerRequests, 'seller'),
+    ...requestActivities(buyerRequests, "buyer"),
+    ...requestActivities(sellerRequests, "seller"),
     ...listingActivities(myListings),
     ...auctionActivities(auctions, subject, now),
     ...dealActivities(deals),
@@ -263,27 +364,55 @@ function buildDashboardStats({
     .slice(0, ACTIVITY_LIMIT)
     .map((item) => ({ ...item, at: iso(item.at) }));
 
-  const buckets = { sales: sellerDeals, purchases: buyerDeals, orders: orderEvents };
+  const buckets = {
+    sales: sellerDeals,
+    purchases: buyerDeals,
+    orders: orderEvents,
+  };
 
   return {
-    availability: { orders: ordersOk, listings: listingsOk, auctions: auctionsOk },
-    orders: {
-      total: buyerRequests.length,
-      completed: buyerRequests.filter((request) => request.status === REQUEST_STATUS.PAID).length,
-      pending: buyerRequests.filter((request) => request.status === REQUEST_STATUS.PENDING).length,
+    availability: {
+      orders: ordersOk,
+      buyerOrders: availability.buyerOrders ?? ordersOk,
+      sellerOrders: availability.sellerOrders ?? ordersOk,
+      listings: listingsOk,
+      auctions: auctionsOk,
     },
-    deals: { total: deals.length, asBuyer: buyerDeals.length, asSeller: sellerDeals.length },
+
+    buyerRequests,
+    sellerRequests,
+    buyerAuctionOrders,
+    orders: {
+      total: buyerRequests.length + buyerAuctionOrders.length,
+      completed:
+        buyerRequests.filter(
+          (request) => request.status === REQUEST_STATUS.PAID,
+        ).length +
+        buyerAuctionOrders.filter((order) => order.status === "paid").length,
+      pending: buyerRequests.filter(
+        (request) => request.status === REQUEST_STATUS.PENDING,
+      ).length,
+    },
+    deals: {
+      total: deals.length,
+      asBuyer: buyerDeals.length,
+      asSeller: sellerDeals.length,
+    },
     totals: { sales: sum(sellerDeals), purchases: sum(buyerDeals) },
     month: {
       sales: sum(sellerDeals.filter(inMonth)),
       purchases: sum(buyerDeals.filter(inMonth)),
-      orders: orderEvents.filter((order) => within(order.at, month, nextMonth)).length,
+      orders: orderEvents.filter((order) => within(order.at, month, nextMonth))
+        .length,
       deals: deals.filter(inMonth).length,
     },
     pendingRequests: incoming.length,
     activeListings: activeListings.length,
+    myListings,
     myAuctions,
-    activeAuctions: myAuctions.filter((auction) => countActiveAuction(auction, now)).length,
+    activeAuctions: myAuctions.filter((auction) =>
+      countActiveAuction(auction, now),
+    ).length,
     incoming: incoming.slice(0, INCOMING_LIMIT),
     activity,
     chart: {
@@ -292,7 +421,6 @@ function buildDashboardStats({
     },
   };
 }
-
 
 async function loadDashboardStats(subject, now = Date.now()) {
   const [buyer, seller] = await Promise.all([
@@ -304,7 +432,11 @@ async function loadDashboardStats(subject, now = Date.now()) {
     listAuctions(now).catch(() => null),
   ]);
   const auctions = auctionsResult
-    ? await Promise.all(auctionsResult.map((auction) => getAuction(auction.id, now).catch(() => null)))
+    ? await Promise.all(
+        auctionsResult.map((auction) =>
+          getAuction(auction.id, now, { settle: false }).catch(() => null),
+        ),
+      )
     : [];
   const availableAuctions = Boolean(auctionsResult);
   const stats = buildDashboardStats({
@@ -315,21 +447,47 @@ async function loadDashboardStats(subject, now = Date.now()) {
     auctions: auctions.filter(Boolean),
     availability: {
       orders: buyer.ok && seller.ok,
+      buyerOrders: buyer.ok,
+      sellerOrders: seller.ok,
       listings: Boolean(listingsResult),
       auctions: availableAuctions,
     },
     now,
   });
-  return { ...stats, source: 'remote' };
+  return { ...stats, source: "remote" };
+}
+
+function dashboardRole(roles) {
+  if (roles.includes("SELLER") && roles.includes("BUYER")) return "SELLER_BUYER";
+
+  const priority = [
+    "PLATFORM_ADMIN",
+    "ADMIN_WEBSITE",
+    "SUPPORT",
+    "COMPANY_OWNER",
+    "OWNER_COMPANY",
+    "OWNER",
+    "COMPANY_ADMIN",
+    "ADMIN_COMPANY",
+    "ADMIN",
+    "SELLER",
+    "BUYER",
+    "DRIVER",
+  ];
+
+  return priority.find((role) => roles.includes(role)) ?? "SELLER";
 }
 
 export default async function Dashboard() {
   const session = await getSession().catch(() => null);
-  if (!session) redirect('/login?next=/dashboard');
+  if (!session) redirect("/login?next=/dashboard");
+  const profile = await accountProfile(session.sub).catch(() => null);
+  const roles = profile?.roles ?? [];
+  const role = dashboardRole(roles);
   const stats = await loadDashboardStats(session.sub);
   return (
     <main>
-      <DashboardClient stats={stats} />
+      <DashboardClient stats={stats} role={role} profile={profile} />
     </main>
   );
 }

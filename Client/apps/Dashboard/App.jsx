@@ -10,8 +10,9 @@ import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard/Comp
 import DriverDashboard from './components/roles/DriverDashboard/DriverDashboard';
 import SellerDashboard from './components/roles/SellerDashboard/SellerDashboard';
 import WebsiteAdminDashboard from './components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
-import Header, { EmptySection, ProfileSection, SettingsSection } from './components/shared/Header/Header';
-import OverviewSection from './sections/OverviewSection/OverviewSection';
+import { DashboardSection, EmptySection, SettingsSection } from './components/shared/Header/Header';
+import OverviewSection from './components/shared/sections/OverviewSection/OverviewSection';
+import ProfileSection from './components/shared/sections/Profile/Profile';
 import { runThemeTransition } from '../web/lib/theme/transition';
 import { SellerOrdersPage } from './components/shared/sections/Orders';
 import OrdersEmptyState from './components/shared/sections/Orders/components/EmptyState';
@@ -39,6 +40,8 @@ const SHARED_SECTIONS = ['overview', 'favourites', 'messages', 'notifications', 
 
 const MIGRATED_SECTIONS = ['orders', 'delivery', 'messages'];
 
+const COMPANY_ROLES = ['OWNER_COMPANY', 'COMPANY_OWNER', 'ADMIN_COMPANY', 'COMPANY_ADMIN'];
+
 function MigratedSection({ section, language, subtitle }) {
   if (section === 'orders') {
     const o = ORDERS_STRINGS[language] ?? ORDERS_STRINGS.en;
@@ -51,15 +54,25 @@ function MigratedSection({ section, language, subtitle }) {
   const strings = section === 'delivery' ? DELIVERY_STRINGS : CHAT_STRINGS;
   const View = section === 'delivery' ? DeliveryPickup : ChatMessaging;
   return (
-    <>
-      <Header title={(strings[language] ?? strings.en).title} subtitle={subtitle} />
+    <DashboardSection title={(strings[language] ?? strings.en).title} subtitle={subtitle}>
       <View lang={language} />
-    </>
+    </DashboardSection>
   );
 }
 
 function normalizeRole(role) {
-  return String(role ?? '').trim().toUpperCase();
+  const value = String(role ?? '').trim().toUpperCase();
+
+  const aliases = {
+    OWNER: 'COMPANY_OWNER',
+    OWNER_COMPANY: 'COMPANY_OWNER',
+    ADMIN: 'COMPANY_ADMIN',
+    ADMIN_COMPANY: 'COMPANY_ADMIN',
+    SITE_ADMIN: 'ADMIN_WEBSITE',
+    SUPPORT_TEAM: 'SUPPORT',
+  };
+
+  return aliases[value] ?? value;
 }
 
 function getDashboardRole(role) {
@@ -95,6 +108,7 @@ function SharedSection({
         t={t}
         language={language}
         profile={profile}
+        role={role}
         onSave={onSaveProfile}
         onChangePassword={onChangePassword}
         onPhotoChange={onPhotoChange}
@@ -107,7 +121,9 @@ function SharedSection({
         t={t}
         theme={theme}
         language={language}
+        role={role}
         settings={data?.seller?.settings ?? data?.settings ?? {}}
+        canEditBusiness={COMPANY_ROLES.includes(role)}
         onThemeChange={onThemeChange}
         onLanguageChange={onLanguageChange}
         onSave={onSaveSettings}
@@ -133,6 +149,11 @@ export default function DashboardApp({
   error = '',
   handleApprove,
   handleDecline,
+  handlePay,
+  handleCancel,
+  onUpdateMember,
+  onRemoveMember,
+  onInviteMember,
   onSaveProfile,
   onChangePassword,
   onPhotoChange,
@@ -149,7 +170,8 @@ export default function DashboardApp({
   const t = (key) => translate(currentLanguage, key);
   const section = findDashboardSection(activeSection);
   const title = section ? t(section.labelKey) : t('dash.nav.overview');
-  const isMigrated = MIGRATED_SECTIONS.includes(activeSection);
+  const isMigrated = MIGRATED_SECTIONS.includes(activeSection)
+    && !(COMPANY_ROLES.includes(dashboardRole) && activeSection === 'orders');
   const isSharedSection = SHARED_SECTIONS.includes(activeSection);
 
   useEffect(() => {
@@ -190,8 +212,7 @@ export default function DashboardApp({
       {isMigrated ? (
         <MigratedSection section={activeSection} language={currentLanguage} subtitle={t(dashboard.labelKey)} />
       ) : isSharedSection ? (
-        <>
-          <Header title={title} subtitle={t(dashboard.labelKey)} />
+        <DashboardSection title={title} subtitle={t(dashboard.labelKey)}>
           <SharedSection
             section={activeSection}
             title={title}
@@ -207,7 +228,7 @@ export default function DashboardApp({
             onPhotoChange={onPhotoChange}
             onSaveSettings={onSaveSettings}
           />
-        </>
+        </DashboardSection>
       ) : (
         <Page
           title={title}
@@ -221,6 +242,15 @@ export default function DashboardApp({
           error={error}
           handleApprove={handleApprove}
           handleDecline={handleDecline}
+          handlePay={handlePay}
+          handleCancel={handleCancel}
+          onUpdateMember={onUpdateMember}
+          onRemoveMember={onRemoveMember}
+          onInviteMember={onInviteMember}
+          onSaveProfile={onSaveProfile}
+          onChangePassword={onChangePassword}
+          onPhotoChange={onPhotoChange}
+          onSaveSettings={onSaveSettings}
         />
       )}
     </DashboardLayout>

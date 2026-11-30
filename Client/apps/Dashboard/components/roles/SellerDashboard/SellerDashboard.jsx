@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Header, { EmptySection } from '../../shared/Header/Header';
+import { DashboardSection, EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage, sectionHasItemActions } from '../../../config/dashboardConfig';
 import './SellerDashboard.css';
 
@@ -431,10 +431,9 @@ export default function SellerDashboard({
 
   if (!['orders', 'listings', 'auctions'].includes(activeSection)) {
     return (
-      <>
-        <Header title={title} subtitle={roleLabel} />
+      <DashboardSection title={title} subtitle={roleLabel}>
         <EmptySection title={title} message={sectionEmptyMessage(activeSection, t)} t={t} actions={sectionHasItemActions(activeSection)} />
-      </>
+      </DashboardSection>
     );
   }
 
@@ -531,9 +530,8 @@ export default function SellerDashboard({
   }
 
   return (
-    <div className="seller-dashboard">
-      <Header title={title} subtitle={roleLabel} />
+    <DashboardSection title={title} subtitle={roleLabel}>
       {content}
-    </div>
+    </DashboardSection>
   );
 }

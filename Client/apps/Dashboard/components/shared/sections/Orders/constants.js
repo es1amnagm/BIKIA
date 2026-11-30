@@ -13,8 +13,19 @@ export const STATUS_OPTIONS = {
   orders: SHIP_ALL,
 };
 export const TONES = {
-  new: 'warn', awaiting: 'warn', pending: 'warn', rejected: 'bad', expired: 'bad', cancelled: 'bad', refunded: 'bad',
-  paid: 'ok', preparing: 'warn', shipped: 'info', transit: 'info', delivered: 'ok', completed: 'ok',
+  new: 'warn',
+  awaiting: 'warn',
+  pending: 'warn',
+  rejected: 'bad',
+  expired: 'bad',
+  cancelled: 'bad',
+  refunded: 'bad',
+  paid: 'ok',
+  preparing: 'warn',
+  shipped: 'info',
+  transit: 'info',
+  delivered: 'ok',
+  completed: 'ok',
 };
 export function clock(ms) {
   const t = Math.max(0, Math.floor(ms / 1000));

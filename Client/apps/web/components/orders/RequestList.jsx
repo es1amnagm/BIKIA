@@ -80,19 +80,14 @@ export default function RequestList({ requests, view }) {
           <li key={request.id} className={styles.card}>
             <div className={styles.cardHead}>
               <div>
-                <Link
-                  href={`/listings/${request.listingId}`}
-                  className={styles.listingTitle}
-                >
+                <Link href={`/listings/${request.listingId}`} className={styles.listingTitle}>
                   {request.listingTitle}
                 </Link>
                 <p className={styles.meta}>
                   {formatDateTime(lang, request.createdAt)}
                 </p>
               </div>
-              <span
-                className={`${styles.status} ${styles[`status_${request.status}`]}`}
-              >
+              <span className={`${styles.status} ${styles[`status_${request.status}`]}`}>
                 {t(`orders.status.${request.status}`)}
               </span>
             </div>
@@ -130,31 +125,18 @@ export default function RequestList({ requests, view }) {
             )}
             {view === "buyer" && accepted && (
               <div className={styles.actions}>
-                <FlairButton
-                  href={`/purchases/${request.id}/pay`}
-                  className={styles.actionBtn}
-                >
+                <FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>
                   {t("orders.pay")}
                 </FlairButton>
               </div>
             )}
             {view === "seller" && request.status === "pending" && (
               <div className={styles.actions}>
-                <FlairButton
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={busyId === request.id}
-                  onClick={() => respond(request, "accept")}
-                >
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, "accept")}>
                   {t("orders.accept")}
                 </FlairButton>
 
-                <FlairButton
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={busyId === request.id}
-                  onClick={() => respond(request, "reject")}
-                >
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, "reject")}>
                   {t("orders.reject")}
                 </FlairButton>
               </div>

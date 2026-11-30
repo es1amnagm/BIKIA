@@ -5,7 +5,7 @@ import OrdersToolbar from './components/OrdersToolbar';
 import OrderCard from './components/OrderCard';
 import OrderDetailsModal from './components/OrderDetailsModal';
 import EmptyState from './components/EmptyState';
-import { DAY, IN_TAB, SHIP_STEPS, TABS } from './constants';
+import { DAY, IN_TAB, TABS } from './constants';
 import { STRINGS } from './strings';
 import { useStrings } from './useStrings';
 

@@ -13,8 +13,13 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: transparent;
-  color: var(--neon-soft);
+  color: #fff;
   font: inherit;
+}
+
+html[data-theme='light'] .seller-actions button,
+html[data-theme='light'] .seller-profile button {
+  color: var(--ink);
 }
 
 .seller-actions button:disabled {
@@ -71,13 +76,32 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
-  color: var(--neon-soft);
+  color: #fff;
   font: inherit;
 }
 
+html[data-theme='light'] .seller-field input,
+html[data-theme='light'] .seller-field select {
+  color: var(--ink);
+}
+
+.seller-field input:focus,
+.seller-field select:focus,
+.seller-settings-field input:focus,
+.seller-settings-field select:focus,
+.seller-settings-field textarea:focus {
+  border-color: var(--neon);
+  outline: 2px solid var(--neon);
+  outline-offset: 1px;
+}
+
 .seller-field input:disabled {
-  color: var(--neon-soft);
+  color: #fff;
   opacity: 0.8;
+}
+
+html[data-theme='light'] .seller-field input:disabled {
+  color: var(--ink);
 }
 
 .seller-profile-actions {
@@ -98,9 +122,14 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: transparent;
-  color: var(--neon-soft);
+  color: #fff;
   font: inherit;
   cursor: pointer;
+}
+
+html[data-theme='light'] .seller-primary-button,
+html[data-theme='light'] .seller-secondary-button {
+  color: var(--ink);
 }
 
 .seller-primary-button {
@@ -153,7 +182,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--neon-soft);
+  color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -161,9 +190,17 @@
   cursor: pointer;
 }
 
+html[data-theme='light'] .seller-settings-nav-button {
+  color: var(--ink);
+}
+
 .seller-settings-nav-button[data-active] {
   background: color-mix(in srgb, var(--neon) 12%, transparent);
-  color: var(--neon);
+  color: #fff;
+}
+
+html[data-theme='light'] .seller-settings-nav-button[data-active] {
+  color: var(--ink);
 }
 
 .seller-settings-panel {
@@ -173,8 +210,12 @@
 
 .seller-settings-heading h2 {
   margin: 0;
-  color: var(--neon-soft);
+  color: #fff;
   font-size: 20px;
+}
+
+html[data-theme='light'] .seller-settings-heading h2 {
+  color: var(--ink);
 }
 
 .seller-settings-grid {
@@ -193,8 +234,20 @@
 }
 
 .seller-settings-field > span {
-  color: var(--neon-soft);
+  color: #fff;
   font-size: 13px;
+}
+
+html[data-theme='light'] .seller-settings-field > span {
+  color: var(--ink);
+}
+
+.seller-field span {
+  color: #fff;
+}
+
+html[data-theme='light'] .seller-field span {
+  color: var(--ink);
 }
 
 .seller-settings-field input,
@@ -260,8 +313,12 @@
 }
 
 .seller-settings-info dt {
-  color: var(--neon-soft);
+  color: #fff;
   font-size: 12px;
+}
+
+html[data-theme='light'] .seller-settings-info dt {
+  color: var(--ink);
 }
 
 .seller-settings-info dd {
@@ -289,6 +346,87 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.seller-settings-profileHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.seller-settings-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.seller-settings-identity strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.seller-settings-roleGroup {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-inline-start: auto;
+  transform: translate(-14px, -10px);
+}
+
+.role-badge {
+  --role-color: var(--neon-soft);
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border: 1px solid color-mix(in srgb, var(--role-color) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--role-color) 14%, transparent);
+  color: var(--role-color);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-badge[data-role='SELLER'],
+.role-badge[data-role='SELLER_BUYER'] {
+  --role-color: #8fe05e;
+}
+
+.role-badge[data-role='BUYER'] {
+  --role-color: #58b8ff;
+}
+
+.role-badge[data-role='COMPANY_OWNER'],
+.role-badge[data-role='OWNER_COMPANY'],
+.role-badge[data-role='OWNER'] {
+  --role-color: #f5c451;
+}
+
+.role-badge[data-role='COMPANY_ADMIN'],
+.role-badge[data-role='ADMIN_COMPANY'],
+.role-badge[data-role='ADMIN_WEBSITE'],
+.role-badge[data-role='PLATFORM_ADMIN'],
+.role-badge[data-role='ADMIN'],
+.role-badge[data-role='SUPPORT'] {
+  --role-color: #c792ea;
+}
+
+.role-badge[data-role='DRIVER'] {
+  --role-color: #ff9d76;
+}
+
+.seller-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.seller-profile-heading strong {
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.seller-settings-photoButton {
+  justify-self: start;
 }
 
 .seller-settings-list {

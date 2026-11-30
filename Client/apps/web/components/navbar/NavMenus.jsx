@@ -1,9 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { PROFILE_EVENT, readProfileUpdate, reloadProfileUpdate } from '@/lib/profile-update';
 import { Icon } from './Icons';
 import FlairButton from '@bikia/ui/FlairButton';
+import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import styles from './Navbar.module.css';
 
 export const PROFILE_ITEMS = [
@@ -27,7 +29,19 @@ function onPanelKeyDown(e) {
   }
 }
 
-function Menu({ id, open, onToggle, label, icon, triggerClass, children, panelClass, tipEnd = true, extra }) {
+function Menu({
+  id,
+  open,
+  onToggle,
+  label,
+  icon,
+  triggerClass,
+  children,
+  panelClass,
+  tipEnd = true,
+  extra,
+  avatar = '',
+}) {
   const wrap = useRef(null);
   const focusFirst = useRef(false);
   useEffect(() => {
@@ -37,7 +51,7 @@ function Menu({ id, open, onToggle, label, icon, triggerClass, children, panelCl
   return (
     <div className={styles.menuWrap} data-dropdown ref={wrap}>
       <FlairButton type="button" id={`${id}-trigger`} className={`${styles.bubble} ${triggerClass || ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} data-open={open || undefined} onClick={() => onToggle(open ? null : id)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}>
-        <Icon name={icon} />
+        {avatar ? <img className={styles.triggerAvatar} src={avatar} alt="" /> : <Icon name={icon} />}
         {extra}
         <span className={`${styles.tip} ${tipEnd ? styles.tipEnd : ''}`} aria-hidden>
           {label}
@@ -132,15 +146,37 @@ export function ProfileRow({
   );
 }
 
-export function ProfileMenu({ open, onToggle, activeHref, onNavigate,userName = ''  }) {
+export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName = '', role = '' }) {
   const { t } = usePreferences();
+  const [profile, setProfile] = useState({});
+
+  useEffect(() => {
+    const sync = (event) => setProfile(event?.detail ?? readProfileUpdate());
+    const syncStorage = () => setProfile(reloadProfileUpdate());
+    setProfile(readProfileUpdate());
+    window.addEventListener(PROFILE_EVENT, sync);
+    window.addEventListener('storage', syncStorage);
+    return () => {
+      window.removeEventListener(PROFILE_EVENT, sync);
+      window.removeEventListener('storage', syncStorage);
+    };
+  }, []);
+
+  const avatar = profile.avatar ?? '';
+  const name = profile.name ?? userName;
+
   return (
-    <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow}>
+    <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow} avatar={avatar}>
       <div className={styles.panelHead}>
         <span className={styles.headAvatar}>
-          <Icon name="user" size={20} />
+          {avatar ? <img className={styles.headAvatarImage} src={avatar} alt="" /> : <Icon name="user" size={20} />}
         </span>
-        <b>{userName || t('nav.signedIn')}</b>
+        <b>{name || t('nav.signedIn')}</b>
+        {(role || profile.role) && (
+          <span className={styles.headRole}>
+            <RoleBadge t={t} role={role} fallback={profile.role ?? ''} />
+          </span>
+        )}
       </div>
       <div className={styles.menuList}>
         {PROFILE_ITEMS.map((item) => (

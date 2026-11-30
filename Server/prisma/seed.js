@@ -22,6 +22,7 @@ const main = async () => {
     const adminRole = await getOrCreateRole("ADMIN");
     const buyerRole = await getOrCreateRole("BUYER");
     const sellerRole = await getOrCreateRole("SELLER");
+    const siteAdminRole = await getOrCreateRole("SITE_ADMIN");
 
     // 2. Create or update the verified test company
     const company = await prisma.company.upsert({
@@ -149,6 +150,31 @@ const main = async () => {
       roles: {
         connect: [{ id: buyerRole.id }],
       },
+    },
+  });
+  // 7. Create or update test site admin
+  const siteAdmin = await prisma.user.upsert({
+    where: {
+        email: "siteadmin.test@example.com",
+    },
+    update: {
+        name: "BIKIA Site Admin",
+        password: await bcryptjs.hash("Test@12345", 10),
+        phone: "201000000005",
+        status: "ACTIVE",
+        roles: {
+            set: [{ id: siteAdminRole.id }],
+        },
+    },
+    create: {
+        name: "BIKIA Site Admin",
+        email: "siteadmin.test@example.com",
+        password: await bcryptjs.hash("Test@12345", 10),
+        phone: "201000000005",
+        status: "ACTIVE",
+        roles: {
+            connect: [{ id: siteAdminRole.id }],
+        },
     },
   });
 

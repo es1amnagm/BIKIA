@@ -1,4 +1,3 @@
-// Title row shared by the new Favorites / Addresses / Notifications pages.
 export default function PageIntro({ title, subtitle, badge, extra, actions }) {
   return (
     <header className="ux-intro">

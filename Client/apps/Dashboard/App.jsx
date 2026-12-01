@@ -21,7 +21,7 @@ import DeliveryPickup from './components/shared/sections/Delivery/DeliveryPickup
 import { DELIVERY_STRINGS } from './components/shared/sections/Delivery/strings';
 import ChatMessaging from './components/shared/sections/Messages/ChatMessaging';
 import { CHAT_STRINGS } from './components/shared/sections/Messages/strings';
-import AdminFavorites from './components/shared/sections/AdminFavorites/AdminFavorites';
+import FavoritesGrid from './components/shared/sections/Favourites/Favourites';
 import AdminAddresses from './components/shared/sections/AdminAddresses/AdminAddresses';
 import AdminNotifications from './components/shared/sections/AdminNotifications/AdminNotifications';
 
@@ -224,7 +224,7 @@ export default function DashboardApp({
     >
       {isAdminPage ? (
         activeSection === 'favourites' ? (
-          <AdminFavorites lang={currentLanguage} />
+          <FavoritesGrid/>
         ) : activeSection === 'addresses' ? (
           <AdminAddresses lang={currentLanguage} />
         ) : (

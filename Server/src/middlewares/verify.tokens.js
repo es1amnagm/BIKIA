@@ -77,7 +77,7 @@ const verifyMailToken = asyncWrapper(async (req, res, next) => {
 
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         sameSite: "lax",
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 15, // 15 days

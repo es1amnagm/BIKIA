@@ -14,6 +14,7 @@ import {
 import { sendInvitation } from '@/api/invitations';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import ProfileClient from '@/components/profile/ProfileClient';
+import WalletSection from './WalletSection';
 import CountUp from '@/components/home/CountUp';
 import Reveal from '@/components/home/Reveal';
 import ListingCard from '@/components/marketplace/listings/ListingCard';
@@ -1740,6 +1741,7 @@ const SELLER_NAV_ITEMS = [
   },
   { key: 'listings', icon: 'tag', section: 'listings', labelKey: 'nav.myListings' },
   { key: 'auctions', icon: 'auctions', section: 'auctions' },
+  { key: 'wallet', icon: 'wallet', section: 'wallet', labelKey: 'dash.nav.wallet' },
   { key: 'favorites', icon: 'heart', section: 'favorites' },
   { key: 'addresses', icon: 'pin', section: 'addresses' },
   { key: 'delivery', icon: 'truck', section: 'delivery' },
@@ -1752,6 +1754,7 @@ const SELLER_NAV_ITEMS = [
 const BUYER_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
   { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'wallet', icon: 'wallet', section: 'wallet', labelKey: 'dash.nav.wallet' },
   { key: 'favorites', icon: 'heart', section: 'favorites' },
   { key: 'addresses', icon: 'pin', section: 'addresses' },
   { key: 'delivery', icon: 'truck', section: 'delivery' },
@@ -2077,10 +2080,15 @@ export default function DashboardClient({
             <ChatMessaging lang={lang} />
           </DashboardView>
         )}
-        {activeSection === 'profile' && (
-          <DashboardView title={t('bd.nav.profile')}>
-            <ProfileClient />
+        {activeSection === 'wallet' && (
+          <DashboardView title={t('dash.nav.wallet')}>
+            <WalletSection />
           </DashboardView>
+        )}
+        {activeSection === 'profile' && (
+          <div className="db-root">
+            <ProfileClient />
+          </div>
         )}
         {activeSection === 'settings' && (
           <DashboardView title={t('bd.nav.settings')}>

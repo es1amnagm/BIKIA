@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { nextBid } from '@bikia/catalog/auctions';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import AuctionCountdown from './AuctionCountdown';
+import SpotCard from '@/components/marketplace/shared/SpotCard';
 import styles from './auctions.module.css';
 
 export default function AuctionCard({ auction, state, endsOn }) {
@@ -12,7 +13,7 @@ export default function AuctionCard({ auction, state, endsOn }) {
   const href = `/auctions/${auction.id}`;
 
   return (
-    <article className={styles.card}>
+    <SpotCard as="article" className={styles.card}>
       <Link href={href} className={styles.cardHit} aria-label={`${t('auc.viewDetails')}: ${auction.title}`} />
       <div className={styles.media}>
         {auction.image ? <img src={auction.image} alt={auction.title} loading="lazy" /> : <span className={styles.noImage}>{t('auc.noImage')}</span>}
@@ -46,6 +47,6 @@ export default function AuctionCard({ auction, state, endsOn }) {
           {t('auc.viewDetails')} →
         </Link>
       </div>
-    </article>
+    </SpotCard>
   );
 }

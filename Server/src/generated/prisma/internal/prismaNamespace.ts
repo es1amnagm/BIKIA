@@ -2757,9 +2757,6 @@ export const UserScalarFieldEnum = {
   passwordChangedAt: 'passwordChangedAt',
   resetPasswordExpiresAt: 'resetPasswordExpiresAt',
   resetPasswordToken: 'resetPasswordToken',
-  avatarUrl: 'avatarUrl',
-  bio: 'bio',
-  interests: 'interests',
   companyId: 'companyId'
 } as const
 
@@ -2834,6 +2831,10 @@ export const AuctionScalarFieldEnum = {
   minimumBidIncrement: 'minimumBidIncrement',
   depositPercentage: 'depositPercentage',
   depositAmount: 'depositAmount',
+  originalParticipationDeadline: 'originalParticipationDeadline',
+  participationDeadline: 'participationDeadline',
+  participationExtendedAt: 'participationExtendedAt',
+  usesPublicationBasedSchedule: 'usesPublicationBasedSchedule',
   startsAt: 'startsAt',
   endsAt: 'endsAt',
   originalEndsAt: 'originalEndsAt',

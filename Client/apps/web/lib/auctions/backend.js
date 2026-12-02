@@ -1,10 +1,24 @@
+import { cookies } from 'next/headers';
 import { advanceAuctionSettlement, publicAuction } from '@bikia/catalog/auctions';
 import { callBackend } from '@/lib/backend/client';
 
 const asArray = (data) => (Array.isArray(data) ? data : []);
 
+async function serverAuthHeaders() {
+  try {
+    const store = await cookies();
+    const raw = store.get('bikia_access_token')?.value;
+    if (!raw) return {};
+    const token = decodeURIComponent(raw).trim();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
 async function remoteAuctions() {
-  const result = await callBackend('/auctions');
+  const headers = await serverAuthHeaders();
+  const result = await callBackend('/auctions', { headers });
   if (!result || result.status !== 200) return [];
   return asArray(result.data?.data ?? result.data);
 }
@@ -26,7 +40,8 @@ export async function listSellerAuctions(sellerId, now = Date.now()) {
 }
 
 export async function getAuction(id, now = Date.now()) {
-  const result = await callBackend(`/auctions/${encodeURIComponent(id)}`);
+  const headers = await serverAuthHeaders();
+  const result = await callBackend(`/auctions/${encodeURIComponent(id)}`, { headers });
   if (!result || result.status !== 200) return null;
   const auction = result.data?.data ?? result.data;
   if (!auction || typeof auction !== 'object') return null;

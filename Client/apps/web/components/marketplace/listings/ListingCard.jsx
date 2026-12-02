@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FAVORITES_EVENT, readFavorites, writeFavorites } from '@/lib/listings/favorites';
 import { useLoginGate } from '@/components/auth/LoginGate';
 import { logAction } from '@/lib/log';
+import SpotCard from '@/components/marketplace/shared/SpotCard';
 import styles from './listings.module.css';
 
 function FavoriteButton({ listing, label, removeLabel }) {
@@ -41,10 +42,9 @@ function FavoriteButton({ listing, label, removeLabel }) {
 }
 
 export default function ListingCard({ listing, labels }) {
-  const rating = Math.max(0, Math.min(5, Number(listing.rating) || 0));
   return (
     <li className={styles.card}>
-      <article className={styles.cardContent}>
+      <SpotCard as="article" className={styles.cardContent}>
         <Link href={listing.href} className={styles.cardHit} aria-label={listing.title} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })} />
         <div className={styles.cardImage}>
           {listing.images?.[0] ? <img src={listing.images[0]} alt={listing.title} loading="lazy" /> : <div className={styles.cardImagePlaceholder}>{labels.noImage}</div>}
@@ -58,21 +58,14 @@ export default function ListingCard({ listing, labels }) {
             <span>{listing.quantity}</span>
           </p>
           <div className={styles.cardPrice}>
-            <b>{listing.price} EGP</b>
+            <b>{listing.price} SPX</b>
             <span>/ {listing.unit}</span>
-          </div>
-          <div className={styles.rating} aria-label={`${rating} / 5`}>
-            <span aria-hidden="true">
-              {'★'.repeat(Math.round(rating))}
-              {'☆'.repeat(5 - Math.round(rating))}
-            </span>
-            <span className={styles.ratingCount}>{listing.ratingCount ? `(${listing.ratingCount})` : labels.noRatings}</span>
           </div>
           <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>
             {labels.viewDetails} →
           </Link>
         </div>
-      </article>
+      </SpotCard>
     </li>
   );
 }

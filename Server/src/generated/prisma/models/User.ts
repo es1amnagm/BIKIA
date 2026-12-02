@@ -38,9 +38,6 @@ export type UserMinAggregateOutputType = {
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  avatarUrl: string | null
-  bio: string | null
-  interests: string | null
   companyId: string | null
 }
 
@@ -58,9 +55,6 @@ export type UserMaxAggregateOutputType = {
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  avatarUrl: string | null
-  bio: string | null
-  interests: string | null
   companyId: string | null
 }
 
@@ -78,9 +72,6 @@ export type UserCountAggregateOutputType = {
   passwordChangedAt: number
   resetPasswordExpiresAt: number
   resetPasswordToken: number
-  avatarUrl: number
-  bio: number
-  interests: number
   companyId: number
   _all: number
 }
@@ -100,9 +91,6 @@ export type UserMinAggregateInputType = {
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  avatarUrl?: true
-  bio?: true
-  interests?: true
   companyId?: true
 }
 
@@ -120,9 +108,6 @@ export type UserMaxAggregateInputType = {
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  avatarUrl?: true
-  bio?: true
-  interests?: true
   companyId?: true
 }
 
@@ -140,9 +125,6 @@ export type UserCountAggregateInputType = {
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  avatarUrl?: true
-  bio?: true
-  interests?: true
   companyId?: true
   _all?: true
 }
@@ -233,9 +215,6 @@ export type UserGroupByOutputType = {
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  avatarUrl: string | null
-  bio: string | null
-  interests: string | null
   companyId: string
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
@@ -274,9 +253,6 @@ export type UserWhereInput = {
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableFilter<"User"> | string | null
-  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
-  bio?: Prisma.StringNullableFilter<"User"> | string | null
-  interests?: Prisma.StringNullableFilter<"User"> | string | null
   companyId?: Prisma.UuidFilter<"User"> | string
   sentInvitations?: Prisma.InvitationListRelationFilter
   createdListings?: Prisma.ListingListRelationFilter
@@ -325,9 +301,6 @@ export type UserOrderByWithRelationInput = {
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  bio?: Prisma.SortOrderInput | Prisma.SortOrder
-  interests?: Prisma.SortOrderInput | Prisma.SortOrder
   companyId?: Prisma.SortOrder
   sentInvitations?: Prisma.InvitationOrderByRelationAggregateInput
   createdListings?: Prisma.ListingOrderByRelationAggregateInput
@@ -379,9 +352,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
-  bio?: Prisma.StringNullableFilter<"User"> | string | null
-  interests?: Prisma.StringNullableFilter<"User"> | string | null
   companyId?: Prisma.UuidFilter<"User"> | string
   sentInvitations?: Prisma.InvitationListRelationFilter
   createdListings?: Prisma.ListingListRelationFilter
@@ -430,9 +400,6 @@ export type UserOrderByWithAggregationInput = {
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  bio?: Prisma.SortOrderInput | Prisma.SortOrder
-  interests?: Prisma.SortOrderInput | Prisma.SortOrder
   companyId?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -456,9 +423,6 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  bio?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  interests?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   companyId?: Prisma.UuidWithAggregatesFilter<"User"> | string
 }
 
@@ -476,9 +440,6 @@ export type UserCreateInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -526,9 +487,6 @@ export type UserUncheckedCreateInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -576,9 +534,6 @@ export type UserUpdateInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -626,9 +581,6 @@ export type UserUncheckedUpdateInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -676,9 +628,6 @@ export type UserCreateManyInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
 }
 
@@ -696,9 +645,6 @@ export type UserUpdateManyMutationInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -715,9 +661,6 @@ export type UserUncheckedUpdateManyInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -750,9 +693,6 @@ export type UserCountOrderByAggregateInput = {
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  avatarUrl?: Prisma.SortOrder
-  bio?: Prisma.SortOrder
-  interests?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -770,9 +710,6 @@ export type UserMaxOrderByAggregateInput = {
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  avatarUrl?: Prisma.SortOrder
-  bio?: Prisma.SortOrder
-  interests?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -790,9 +727,6 @@ export type UserMinOrderByAggregateInput = {
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  avatarUrl?: Prisma.SortOrder
-  bio?: Prisma.SortOrder
-  interests?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -1327,9 +1261,6 @@ export type UserCreateWithoutCompanyInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -1376,9 +1307,6 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
@@ -1454,9 +1382,6 @@ export type UserScalarWhereInput = {
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableFilter<"User"> | string | null
-  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
-  bio?: Prisma.StringNullableFilter<"User"> | string | null
-  interests?: Prisma.StringNullableFilter<"User"> | string | null
   companyId?: Prisma.UuidFilter<"User"> | string
 }
 
@@ -1474,9 +1399,6 @@ export type UserCreateWithoutReviewedCompanyDocumentsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -1523,9 +1445,6 @@ export type UserUncheckedCreateWithoutReviewedCompanyDocumentsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1588,9 +1507,6 @@ export type UserUpdateWithoutReviewedCompanyDocumentsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -1637,9 +1553,6 @@ export type UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1686,9 +1599,6 @@ export type UserCreateWithoutRolesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -1735,9 +1645,6 @@ export type UserUncheckedCreateWithoutRolesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1805,9 +1712,6 @@ export type UserCreateWithoutSentInvitationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
@@ -1854,9 +1758,6 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
@@ -1919,9 +1820,6 @@ export type UserUpdateWithoutSentInvitationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
@@ -1968,9 +1866,6 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
@@ -2017,9 +1912,6 @@ export type UserCreateWithoutCreatedListingsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
@@ -2066,9 +1958,6 @@ export type UserUncheckedCreateWithoutCreatedListingsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
@@ -2120,9 +2009,6 @@ export type UserCreateWithoutManagedListingsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
@@ -2169,9 +2055,6 @@ export type UserUncheckedCreateWithoutManagedListingsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2234,9 +2117,6 @@ export type UserUpdateWithoutCreatedListingsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
@@ -2283,9 +2163,6 @@ export type UserUncheckedUpdateWithoutCreatedListingsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
@@ -2343,9 +2220,6 @@ export type UserUpdateWithoutManagedListingsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
@@ -2392,9 +2266,6 @@ export type UserUncheckedUpdateWithoutManagedListingsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2441,9 +2312,6 @@ export type UserCreateWithoutBidsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -2490,9 +2358,6 @@ export type UserUncheckedCreateWithoutBidsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2555,9 +2420,6 @@ export type UserUpdateWithoutBidsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -2604,9 +2466,6 @@ export type UserUncheckedUpdateWithoutBidsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2653,9 +2512,6 @@ export type UserCreateWithoutAuctionDepositsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -2702,9 +2558,6 @@ export type UserUncheckedCreateWithoutAuctionDepositsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2767,9 +2620,6 @@ export type UserUpdateWithoutAuctionDepositsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -2816,9 +2666,6 @@ export type UserUncheckedUpdateWithoutAuctionDepositsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2865,9 +2712,6 @@ export type UserCreateWithoutCoinPurchasesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -2914,9 +2758,6 @@ export type UserUncheckedCreateWithoutCoinPurchasesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2979,9 +2820,6 @@ export type UserUpdateWithoutCoinPurchasesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -3028,9 +2866,6 @@ export type UserUncheckedUpdateWithoutCoinPurchasesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3077,9 +2912,6 @@ export type UserCreateWithoutWalletTransactionsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -3126,9 +2958,6 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3191,9 +3020,6 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -3240,9 +3066,6 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3289,9 +3112,6 @@ export type UserCreateWithoutInspectionRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -3338,9 +3158,6 @@ export type UserUncheckedCreateWithoutInspectionRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3392,9 +3209,6 @@ export type UserCreateWithoutAssignedInspectionsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -3441,9 +3255,6 @@ export type UserUncheckedCreateWithoutAssignedInspectionsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3495,9 +3306,6 @@ export type UserCreateWithoutAssignedInspectionRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -3544,9 +3352,6 @@ export type UserUncheckedCreateWithoutAssignedInspectionRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3609,9 +3414,6 @@ export type UserUpdateWithoutInspectionRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -3658,9 +3460,6 @@ export type UserUncheckedUpdateWithoutInspectionRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3718,9 +3517,6 @@ export type UserUpdateWithoutAssignedInspectionsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -3767,9 +3563,6 @@ export type UserUncheckedUpdateWithoutAssignedInspectionsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3827,9 +3620,6 @@ export type UserUpdateWithoutAssignedInspectionRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -3876,9 +3666,6 @@ export type UserUncheckedUpdateWithoutAssignedInspectionRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3925,9 +3712,6 @@ export type UserCreateWithoutBuyerOrdersInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -3974,9 +3758,6 @@ export type UserUncheckedCreateWithoutBuyerOrdersInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4039,9 +3820,6 @@ export type UserUpdateWithoutBuyerOrdersInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -4088,9 +3866,6 @@ export type UserUncheckedUpdateWithoutBuyerOrdersInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4137,9 +3912,6 @@ export type UserCreateWithoutOpenedDisputesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -4186,9 +3958,6 @@ export type UserUncheckedCreateWithoutOpenedDisputesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4240,9 +4009,6 @@ export type UserCreateWithoutResolvedDisputesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -4289,9 +4055,6 @@ export type UserUncheckedCreateWithoutResolvedDisputesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4354,9 +4117,6 @@ export type UserUpdateWithoutOpenedDisputesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -4403,9 +4163,6 @@ export type UserUncheckedUpdateWithoutOpenedDisputesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4463,9 +4220,6 @@ export type UserUpdateWithoutResolvedDisputesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -4512,9 +4266,6 @@ export type UserUncheckedUpdateWithoutResolvedDisputesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4561,9 +4312,6 @@ export type UserCreateWithoutSupportTicketsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -4610,9 +4358,6 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4664,9 +4409,6 @@ export type UserCreateWithoutAssignedSupportTicketsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -4713,9 +4455,6 @@ export type UserUncheckedCreateWithoutAssignedSupportTicketsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4778,9 +4517,6 @@ export type UserUpdateWithoutSupportTicketsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -4827,9 +4563,6 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4887,9 +4620,6 @@ export type UserUpdateWithoutAssignedSupportTicketsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -4936,9 +4666,6 @@ export type UserUncheckedUpdateWithoutAssignedSupportTicketsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4985,9 +4712,6 @@ export type UserCreateWithoutSupportTicketMessagesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -5034,9 +4758,6 @@ export type UserUncheckedCreateWithoutSupportTicketMessagesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -5099,9 +4820,6 @@ export type UserUpdateWithoutSupportTicketMessagesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -5148,9 +4866,6 @@ export type UserUncheckedUpdateWithoutSupportTicketMessagesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -5197,9 +4912,6 @@ export type UserCreateWithoutSubmittedReportsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -5246,9 +4958,6 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -5300,9 +5009,6 @@ export type UserCreateWithoutResolvedReportsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -5349,9 +5055,6 @@ export type UserUncheckedCreateWithoutResolvedReportsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -5414,9 +5117,6 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -5463,9 +5163,6 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -5523,9 +5220,6 @@ export type UserUpdateWithoutResolvedReportsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -5572,9 +5266,6 @@ export type UserUncheckedUpdateWithoutResolvedReportsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -5621,9 +5312,6 @@ export type UserCreateWithoutDisputeEvidenceInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -5670,9 +5358,6 @@ export type UserUncheckedCreateWithoutDisputeEvidenceInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -5735,9 +5420,6 @@ export type UserUpdateWithoutDisputeEvidenceInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -5784,9 +5466,6 @@ export type UserUncheckedUpdateWithoutDisputeEvidenceInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -5833,9 +5512,6 @@ export type UserCreateWithoutSupportNotesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -5882,9 +5558,6 @@ export type UserUncheckedCreateWithoutSupportNotesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -5947,9 +5620,6 @@ export type UserUpdateWithoutSupportNotesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -5996,9 +5666,6 @@ export type UserUncheckedUpdateWithoutSupportNotesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -6045,9 +5712,6 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -6094,9 +5758,6 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -6159,9 +5820,6 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -6208,9 +5866,6 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -6257,9 +5912,6 @@ export type UserCreateWithoutAdminNotificationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -6306,9 +5958,6 @@ export type UserUncheckedCreateWithoutAdminNotificationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -6371,9 +6020,6 @@ export type UserUpdateWithoutAdminNotificationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -6420,9 +6066,6 @@ export type UserUncheckedUpdateWithoutAdminNotificationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -6469,9 +6112,6 @@ export type UserCreateWithoutNotificationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -6518,9 +6158,6 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -6583,9 +6220,6 @@ export type UserUpdateWithoutNotificationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -6632,9 +6266,6 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -6681,9 +6312,6 @@ export type UserCreateWithoutListingHistoriesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -6730,9 +6358,6 @@ export type UserUncheckedCreateWithoutListingHistoriesInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -6795,9 +6420,6 @@ export type UserUpdateWithoutListingHistoriesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -6844,9 +6466,6 @@ export type UserUncheckedUpdateWithoutListingHistoriesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -6893,9 +6512,6 @@ export type UserCreateWithoutPurchaseRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -6942,9 +6558,6 @@ export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -6996,9 +6609,6 @@ export type UserCreateWithoutRespondedPurchaseRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -7045,9 +6655,6 @@ export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -7110,9 +6717,6 @@ export type UserUpdateWithoutPurchaseRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7159,9 +6763,6 @@ export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -7219,9 +6820,6 @@ export type UserUpdateWithoutRespondedPurchaseRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7268,9 +6866,6 @@ export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -7317,9 +6912,6 @@ export type UserCreateWithoutAdminListingReviewsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -7366,9 +6958,6 @@ export type UserUncheckedCreateWithoutAdminListingReviewsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -7420,9 +7009,6 @@ export type UserCreateWithoutSupportListingReviewsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
@@ -7469,9 +7055,6 @@ export type UserUncheckedCreateWithoutSupportListingReviewsInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -7534,9 +7117,6 @@ export type UserUpdateWithoutAdminListingReviewsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7583,9 +7163,6 @@ export type UserUncheckedUpdateWithoutAdminListingReviewsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -7643,9 +7220,6 @@ export type UserUpdateWithoutSupportListingReviewsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7692,9 +7266,6 @@ export type UserUncheckedUpdateWithoutSupportListingReviewsInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -7741,9 +7312,6 @@ export type UserCreateManyCompanyInput = {
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  avatarUrl?: string | null
-  bio?: string | null
-  interests?: string | null
 }
 
 export type UserUpdateWithoutCompanyInput = {
@@ -7760,9 +7328,6 @@ export type UserUpdateWithoutCompanyInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7809,9 +7374,6 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
@@ -7858,9 +7420,6 @@ export type UserUncheckedUpdateManyWithoutCompanyInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUpdateWithoutRolesInput = {
@@ -7877,9 +7436,6 @@ export type UserUpdateWithoutRolesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
@@ -7926,9 +7482,6 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -7975,9 +7528,6 @@ export type UserUncheckedUpdateManyWithoutRolesInput = {
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -8287,9 +7837,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  avatarUrl?: boolean
-  bio?: boolean
-  interests?: boolean
   companyId?: boolean
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   createdListings?: boolean | Prisma.User$createdListingsArgs<ExtArgs>
@@ -8339,9 +7886,6 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  avatarUrl?: boolean
-  bio?: boolean
-  interests?: boolean
   companyId?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -8360,9 +7904,6 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  avatarUrl?: boolean
-  bio?: boolean
-  interests?: boolean
   companyId?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -8381,13 +7922,10 @@ export type UserSelectScalar = {
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  avatarUrl?: boolean
-  bio?: boolean
-  interests?: boolean
   companyId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "createdAt" | "phone" | "updatedAt" | "password" | "status" | "refreshToken" | "verifyMailToken" | "passwordChangedAt" | "resetPasswordExpiresAt" | "resetPasswordToken" | "avatarUrl" | "bio" | "interests" | "companyId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "createdAt" | "phone" | "updatedAt" | "password" | "status" | "refreshToken" | "verifyMailToken" | "passwordChangedAt" | "resetPasswordExpiresAt" | "resetPasswordToken" | "companyId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   createdListings?: boolean | Prisma.User$createdListingsArgs<ExtArgs>
@@ -8478,9 +8016,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordChangedAt: Date | null
     resetPasswordExpiresAt: Date | null
     resetPasswordToken: string | null
-    avatarUrl: string | null
-    bio: string | null
-    interests: string | null
     companyId: string
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -8949,9 +8484,6 @@ export interface UserFieldRefs {
   readonly passwordChangedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly resetPasswordExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly resetPasswordToken: Prisma.FieldRef<"User", 'String'>
-  readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
-  readonly bio: Prisma.FieldRef<"User", 'String'>
-  readonly interests: Prisma.FieldRef<"User", 'String'>
   readonly companyId: Prisma.FieldRef<"User", 'String'>
 }
     

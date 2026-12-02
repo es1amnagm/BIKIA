@@ -229,20 +229,27 @@
 
 /* start card */
 .card {
+    --spot-size: 260px;
     position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
     border-radius: 18px;
-    background: var(--card);
-    transition: transform .2s ease, border-color .2s ease;
+    background:
+        linear-gradient(var(--card) 0 0) padding-box,
+        radial-gradient(
+            var(--spot-size, 260px) circle at var(--mx, -999px) var(--my, -999px),
+            var(--neon-soft),
+            var(--neon),
+            var(--line) 100%
+        ) border-box;
+    transition: transform .2s ease;
 }
 
 .card:hover {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--neon) 55%, var(--line));
 }
 
 .media {

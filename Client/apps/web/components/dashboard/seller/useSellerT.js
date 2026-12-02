@@ -12,7 +12,7 @@ export function useSellerT(dict) {
     return out;
   };
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
-  const money = (n) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 }).format(n);
+  const money = (n) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(n ?? 0))} SPX`;
   const date = (ts, withTime = false) =>
     new Intl.DateTimeFormat(locale, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(ts);
   return { s, lang, dir, money, date };

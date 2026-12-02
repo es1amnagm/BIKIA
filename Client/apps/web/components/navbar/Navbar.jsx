@@ -19,7 +19,7 @@ const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password
 const CLEAR_ON_TOP_ROUTES = ['/'];
 const ITEMS = [
   { id: 'home', href: '/', labelKey: 'nav.home', icon: 'home' },
-  { id: 'about', href: '/#about', labelKey: 'nav.about', icon: 'about' },
+  { id: 'about', href: '/about', labelKey: 'nav.about', icon: 'about' },
   { id: 'listings', href: '/listings', labelKey: 'nav.listings', icon: 'listings' },
   { id: 'auctions', href: '/auctions', labelKey: 'nav.auctions', icon: 'auctions' },
 ];
@@ -92,7 +92,6 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(null);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [aboutInView, setAboutInView] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const burgerRef = useRef(null);
 
@@ -189,19 +188,9 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
     };
   }, [menu]);
 
-  useEffect(() => {
-    setAboutInView(false);
-    if (pathname !== '/') return undefined;
-    const el = document.getElementById('about');
-    if (!el || !('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver(([entry]) => setAboutInView(entry.isIntersecting), { rootMargin: '-45% 0px -50% 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [pathname]);
-
   const isActive = (id) => {
-    if (id === 'home') return pathname === '/' && !aboutInView;
-    if (id === 'about') return pathname === '/' && aboutInView;
+    if (id === 'home') return pathname === '/';
+    if (id === 'about') return pathname === '/about' || pathname.startsWith('/about/');
     return pathname === `/${id}` || pathname.startsWith(`/${id}/`);
   };
   const close = () => setOpen(false);

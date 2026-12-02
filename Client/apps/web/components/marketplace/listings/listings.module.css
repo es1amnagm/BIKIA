@@ -115,24 +115,31 @@
 }
 
 .cardContent {
+    --spot-size: 230px;
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
     height: 100%;
-    padding: 0 0 14px;
+    padding: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
     border-radius: 18px;
-    background: var(--card);
+    background:
+        linear-gradient(var(--card) 0 0) padding-box,
+        radial-gradient(
+            var(--spot-size, 230px) circle at var(--mx, -999px) var(--my, -999px),
+            var(--neon-soft),
+            var(--neon),
+            var(--line) 100%
+        ) border-box;
     color: var(--ink);
     cursor: pointer;
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    transition: transform .2s ease, box-shadow .2s ease;
 }
 
 .cardContent:hover {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--neon) 55%, var(--line));
     box-shadow: 0 16px 30px -24px color-mix(in srgb, var(--neon) 60%, transparent);
 }
 
@@ -188,7 +195,7 @@
     flex: 1;
     flex-direction: column;
     gap: 8px;
-    padding: 2px 14px 0;
+    padding: 2px 14px 14px;
 }
 
 .detailsLink {

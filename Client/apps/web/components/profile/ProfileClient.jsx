@@ -4,33 +4,31 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAccessToken } from '@/api/client';
-import { getSession, updateCompanyProfile, updateProfile, uploadAvatar, getCompanyMembers } from '@/api/auth';
+import { getSession, updateCompanyProfile, updateProfile, uploadAvatar } from '@/api/auth';
+import { getMyProfileSummary } from '@/api/users';
+import { writeProfileUpdate } from '@/lib/profile-update';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import ActivityHeatmap from './ActivityHeatmap';
+import {
+  AboutSection,
+  fmtDate,
+  fmtMoney,
+  initials,
+  ListingsAndAuctionsFeed,
+  PROFILE_COPY,
+  RecentPurchasesFeed,
+  StatStrip,
+} from './ProfileFeedSections';
 import s from './ProfileClient.module.css';
 
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const AVATAR_MAX = 5 * 1024 * 1024;
 
-const initials = (name) =>
-  String(name ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase() || 'BI';
-
-const fmtDate = (iso, lang) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-};
-
 const COPY = {
   en: {
-    publicCompany: 'View Public Company Page',
-    manageCompany: 'Manage Company Profile (Owner)',
+    publicCompany: 'Company Page',
+    newListing: '+ New Listing',
+    manageCompany: 'Company Profile (Owner)',
     companyName: 'Company Name',
     companyDesc: 'Company Description',
     companyCountry: 'Country',
@@ -39,12 +37,11 @@ const COPY = {
     companyPhone: 'Company Phone',
     saveCompany: 'Save Company Profile',
     companySaved: 'Company profile updated.',
-    companyOwnerOnly: 'Only the company owner can edit the public company profile.',
-    teamTitle: 'Company Teammates',
   },
   ar: {
-    publicCompany: 'عرض صفحة الشركة العامة',
-    manageCompany: 'إدارة ملف الشركة (للمالك فقط)',
+    publicCompany: 'صفحة الشركة',
+    newListing: '+ إعلان جديد',
+    manageCompany: 'إدارة ملف الشركة (للمالك)',
     companyName: 'اسم الشركة',
     companyDesc: 'نبذة عن الشركة',
     companyCountry: 'الدولة',
@@ -53,16 +50,19 @@ const COPY = {
     companyPhone: 'هاتف الشركة',
     saveCompany: 'حفظ ملف الشركة',
     companySaved: 'تم تحديث ملف الشركة بنجاح.',
-    companyOwnerOnly: 'مالك الشركة فقط يمكنه تعديل ملف الشركة العام.',
-    teamTitle: 'زملاء الشركة',
   },
 };
 
 export default function ProfileClient() {
   const router = useRouter();
   const { t, lang } = usePreferences();
-  const c = COPY[lang === 'ar' ? 'ar' : 'en'];
-  const [state, setState] = useState({ status: 'loading', me: null, company: null });
+  const isAr = lang === 'ar';
+  const c = COPY[isAr ? 'ar' : 'en'];
+  const pc = PROFILE_COPY[isAr ? 'ar' : 'en'];
+
+  const [state, setState] = useState({ status: 'loading', me: null, company: null, summary: null });
+  const [activeTab, setActiveTab] = useState('feed');
+  const [feedFilter, setFeedFilter] = useState('all');
   const [form, setForm] = useState({ name: '', bio: '', interests: '' });
   const [companyForm, setCompanyForm] = useState({
     name: '',
@@ -77,7 +77,6 @@ export default function ProfileClient() {
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState({ kind: '', text: '' });
   const [companyNotice, setCompanyNotice] = useState({ kind: '', text: '' });
-  const [members, setMembers] = useState(null);
   const fileRef = useRef(null);
 
   const load = useCallback(() => {
@@ -85,12 +84,19 @@ export default function ProfileClient() {
       router.replace('/login?next=/dashboard?section=profile');
       return;
     }
-    getSession()
-      .then((payload) => {
-        const user = payload?.data?.user ?? payload?.data ?? null;
-        const comp = payload?.data?.company ?? user?.company ?? null;
-        setState({ status: 'done', me: user, company: comp });
-        if (user) setForm({ name: user.name ?? '', bio: user.bio ?? '', interests: user.interests ?? '' });
+    Promise.all([getSession(), getMyProfileSummary().catch(() => null)])
+      .then(([sessionRes, summaryRes]) => {
+        const user = sessionRes?.data?.user ?? sessionRes?.data ?? null;
+        const comp = sessionRes?.data?.company ?? user?.company ?? null;
+        const summary = summaryRes?.data ?? null;
+        setState({ status: 'done', me: user, company: comp, summary });
+        if (user) {
+          setForm({
+            name: user.name ?? '',
+            bio: user.bio ?? '',
+            interests: user.interests ?? '',
+          });
+        }
         if (comp) {
           setCompanyForm({
             name: comp.name ?? '',
@@ -107,7 +113,7 @@ export default function ProfileClient() {
           router.replace('/login?next=/dashboard?section=profile');
           return;
         }
-        setState({ status: 'error', me: null, company: null });
+        setState({ status: 'error', me: null, company: null, summary: null });
       });
   }, [router]);
 
@@ -117,24 +123,12 @@ export default function ProfileClient() {
 
   const me = state.me;
   const company = state.company;
+  const summary = state.summary;
   const roles = Array.isArray(me?.roles) ? me.roles : [];
   const isOwner = roles.includes('OWNER');
+  const isSellerOrOwner = isOwner || roles.includes('SELLER') || roles.includes('ADMIN');
+  const isBuyer = roles.includes('BUYER');
   const verified = String(company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
-
-  useEffect(() => {
-    if (!me) return;
-    let live = true;
-    getCompanyMembers()
-      .then((res) => {
-        if (live) setMembers(Array.isArray(res?.data?.members) ? res.data.members : []);
-      })
-      .catch(() => {
-        if (live) setMembers([]);
-      });
-    return () => {
-      live = false;
-    };
-  }, [me]);
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const setComp = (key) => (event) => setCompanyForm((f) => ({ ...f, [key]: event.target.value }));
@@ -158,6 +152,7 @@ export default function ProfileClient() {
       const url = res?.data?.user?.avatarUrl;
       if (url) {
         setState((st) => ({ ...st, me: { ...st.me, avatarUrl: url } }));
+        writeProfileUpdate({ avatar: url });
         setNotice({ kind: 'ok', text: t('prof.photoUpdated') });
       }
     } catch {
@@ -189,6 +184,7 @@ export default function ProfileClient() {
             }
           : st.me,
       }));
+      writeProfileUpdate({ name: form.name.trim() });
       setNotice({ kind: 'ok', text: t('prof.saved') });
     } catch (err) {
       const msg = err?.data?.message;
@@ -225,206 +221,248 @@ export default function ProfileClient() {
     return <p className="dash-sub">{t('prof.loadError')}</p>;
   }
 
+  const stats = summary?.stats ?? {};
+  const listings = summary?.listings ?? [];
+  const auctions = summary?.auctions ?? [];
+  const recentPurchases = summary?.recentPurchases ?? [];
+  const teamMembers = summary?.teamMembers ?? [];
+  const heatmap = summary?.activityHeatmap ?? [];
+  const locationText = [company?.city, company?.country].filter(Boolean).join(', ');
+  const interests = String(me.interests ?? '')
+    .split(/[،,]/)
+    .map((i) => i.trim())
+    .filter(Boolean);
+
+  const statItems = isSellerOrOwner
+    ? [
+        { label: pc.publishedListings, value: Number(stats.listingsCount ?? 0).toLocaleString(isAr ? 'ar-EG' : 'en-US') },
+        { label: pc.activeAuctions, value: Number(stats.auctionsCount ?? 0).toLocaleString(isAr ? 'ar-EG' : 'en-US') },
+        { label: pc.revenueEgp, value: `${fmtMoney(stats.totalRevenue, lang)} ${pc.egp}`, accent: true },
+      ]
+    : [
+        { label: pc.purchasesLabel, value: Number(stats.purchasesCount ?? 0).toLocaleString(isAr ? 'ar-EG' : 'en-US') },
+        { label: pc.bidsLabel, value: Number(stats.bidsCount ?? 0).toLocaleString(isAr ? 'ar-EG' : 'en-US') },
+        { label: pc.totalSpent, value: `${fmtMoney(stats.totalSpent, lang)} ${pc.egp}`, accent: true },
+      ];
+
+  const showPurchasesTab = isBuyer || recentPurchases.length > 0;
+
   return (
     <div className={s.wrap}>
       <article className={s.profileCard}>
         <div className={s.cover} />
-        <header className={s.profileHead}>
-          <div className={s.heroAvatarWrap}>
-            <span className={s.profileAvatar}>
-              {me.avatarUrl ? <img src={me.avatarUrl} alt={t('prof.photo')} /> : initials(me.name)}
-            </span>
-            <input ref={fileRef} type="file" accept={AVATAR_TYPES.join(',')} hidden onChange={pickAvatar} />
-            <button
-              type="button"
-              className={s.avatarEditBtn}
-              onClick={() => fileRef.current?.click()}
-              disabled={uploading}
-            >
-              {uploading ? t('prof.uploading') : t('prof.changePhoto')}
-            </button>
-          </div>
-          <div className={s.profileTitle}>
-            <h2 className={s.name}>{me.name}</h2>
-            <p className={s.email}>{me.email}</p>
-            <div className={s.badges}>
-              {roles.map((role) => (
-                <span key={role} className={s.badge}>
-                  {String(role)}
-                </span>
-              ))}
+
+        <div className={s.headerBlock}>
+          <div className={s.avatarActionRow}>
+            <div className={s.heroAvatarWrap}>
+              <span className={s.profileAvatar}>
+                {me.avatarUrl ? <img src={me.avatarUrl} alt={t('prof.photo')} /> : initials(me.name)}
+                <span className={s.onlineDot} aria-hidden="true" />
+              </span>
+              <input ref={fileRef} type="file" accept={AVATAR_TYPES.join(',')} hidden onChange={pickAvatar} />
+              <button type="button" className={s.avatarEditBtn} onClick={() => fileRef.current?.click()} disabled={uploading}>
+                {uploading ? t('prof.uploading') : t('prof.changePhoto')}
+              </button>
+            </div>
+
+            <div className={s.headerActions}>
               {company && (
-                <Link href={`/companies/${company.id}`} className={s.companyLinkBadge}>
-                  {company.name}
+                <Link href={`/companies/${company.id}`} className={s.secondaryBtn}>
+                  {c.publicCompany}
                 </Link>
               )}
-              {me.createdAt && (
-                <span className={s.since}>
-                  {t('prof.memberSince').replace('{date}', fmtDate(me.createdAt, lang))}
-                </span>
+              {isSellerOrOwner && (
+                <Link href="/listings/new" className={s.secondaryBtn}>
+                  {c.newListing}
+                </Link>
               )}
+              <button type="button" className={s.primaryBtn} onClick={() => setActiveTab((prev) => (prev === 'edit' ? 'feed' : 'edit'))}>
+                {activeTab === 'edit' ? pc.listingsAndAuctions : pc.editProfile}
+              </button>
             </div>
           </div>
-        </header>
-      </article>
 
-      {company && (
-        <section className="seller-panel">
-          <div className={s.companyRow}>
-            <div>
-              <h2>{t('prof.company')}</h2>
-              <strong>{company.name}</strong>
-              <p className={s.muted}>{[company.city, company.country].filter(Boolean).join(', ')}</p>
-            </div>
-            <div className={s.companyActions}>
-              <span className={`${s.badge} ${verified ? s.badgeOk : s.badgeWarn}`}>
-                {verified ? t('prof.verified') : t('prof.notVerified')}
+          <div className={s.identityRow}>
+            <h2 className={s.name}>{me.name}</h2>
+            {company && (
+              <span className={verified ? s.verifiedPill : s.pendingPill}>
+                {verified ? `✓ ${pc.verified}` : pc.pending}
               </span>
-              <Link href={`/companies/${company.id}`} className={s.viewAs}>
-                {c.publicCompany}
-              </Link>
-            </div>
+            )}
+            {roles.map((r) => (
+              <span key={r} className={s.rolePill}>
+                {String(r)}
+              </span>
+            ))}
           </div>
-          {!isOwner && <p className={s.muted}>{c.companyOwnerOnly}</p>}
-        </section>
-      )}
 
-      {isOwner && company && (
-        <form className="seller-panel" onSubmit={saveCompany}>
-          <h2>{c.manageCompany}</h2>
-          <div className={s.gridTwo}>
-            <label className="seller-field">
-              <span>{c.companyName}</span>
-              <input type="text" value={companyForm.name} onChange={setComp('name')} maxLength={120} required />
-            </label>
-            <label className="seller-field">
-              <span>{c.companyPhone}</span>
-              <input type="tel" value={companyForm.phone} onChange={setComp('phone')} maxLength={40} />
-            </label>
-            <label className="seller-field">
-              <span>{c.companyCountry}</span>
-              <input type="text" value={companyForm.country} onChange={setComp('country')} maxLength={80} />
-            </label>
-            <label className="seller-field">
-              <span>{c.companyCity}</span>
-              <input type="text" value={companyForm.city} onChange={setComp('city')} maxLength={80} />
-            </label>
+          <div className={s.metaLine}>
+            <span>{me.email}</span>
+            {company && (
+              <>
+                <span className={s.metaDot}>•</span>
+                <Link href={`/companies/${company.id}`} className={s.companyInlineLink}>
+                  {company.name}
+                </Link>
+              </>
+            )}
+            {locationText && (
+              <>
+                <span className={s.metaDot}>•</span>
+                <span>{locationText}</span>
+              </>
+            )}
+            {me.createdAt && (
+              <>
+                <span className={s.metaDot}>•</span>
+                <span>
+                  {pc.memberSince} {fmtDate(me.createdAt, lang)}
+                </span>
+              </>
+            )}
           </div>
-          <div className="seller-profile-fields" style={{ marginTop: '14px' }}>
-            <label className="seller-field">
-              <span>{c.companyStreet}</span>
-              <input type="text" value={companyForm.street} onChange={setComp('street')} maxLength={160} />
-            </label>
-            <label className="seller-field">
-              <span>{c.companyDesc}</span>
-              <textarea
-                className={s.textarea}
-                rows={3}
-                value={companyForm.description}
-                onChange={setComp('description')}
-                maxLength={800}
-              />
-            </label>
-          </div>
-          {companyNotice.text && (
-            <p className={`${s.notice} ${companyNotice.kind === 'error' ? s.noticeErr : s.noticeOk}`} role="status">
-              {companyNotice.text}
-            </p>
-          )}
-          <div className="seller-profile-actions">
-            <button type="submit" className="seller-primary-button" disabled={savingCompany}>
-              {savingCompany ? t('prof.saving') : c.saveCompany}
+
+          {me.bio && <p className={s.bioText}>{me.bio}</p>}
+        </div>
+
+        <StatStrip items={statItems} />
+
+        <div className={s.tabContent} style={{ paddingBottom: 0 }}>
+          <ActivityHeatmap data={heatmap} lang={lang} />
+        </div>
+
+        <div className={s.tabsBar}>
+          <div className={s.tabsList} role="tablist">
+            <button type="button" role="tab" aria-selected={activeTab === 'feed'} className={`${s.tabBtn} ${activeTab === 'feed' ? s.tabBtnActive : ''}`} onClick={() => setActiveTab('feed')}>
+              <span>{pc.listingsAndAuctions}</span>
+              <span className={s.tabCount}>{listings.length + auctions.length}</span>
+            </button>
+
+            {showPurchasesTab && (
+              <button type="button" role="tab" aria-selected={activeTab === 'purchases'} className={`${s.tabBtn} ${activeTab === 'purchases' ? s.tabBtnActive : ''}`} onClick={() => setActiveTab('purchases')}>
+                <span>{pc.recentPurchases}</span>
+                <span className={s.tabCount}>{recentPurchases.length}</span>
+              </button>
+            )}
+
+            <button type="button" role="tab" aria-selected={activeTab === 'about'} className={`${s.tabBtn} ${activeTab === 'about' ? s.tabBtnActive : ''}`} onClick={() => setActiveTab('about')}>
+              <span>{pc.about}</span>
+            </button>
+
+            <button type="button" role="tab" aria-selected={activeTab === 'edit'} className={`${s.tabBtn} ${activeTab === 'edit' ? s.tabBtnActive : ''}`} onClick={() => setActiveTab('edit')}>
+              <span>{pc.editProfile}</span>
             </button>
           </div>
-        </form>
-      )}
 
-      {members !== null && (
-        <section className="seller-panel">
-          <h2>{c.teamTitle}</h2>
-          {members.length === 0 ? (
-            <p className={s.muted}>{t('prof.teamEmpty')}</p>
-          ) : (
-            <ul className={s.memberList}>
-              {members.map((member) => {
-                const self = member.id === me.id;
-                const memberRoles = Array.isArray(member.roles) ? member.roles : [];
-                return (
-                  <li key={member.id} className={s.memberRow}>
-                    <span className={s.memberAvatar}>
-                      {member.avatarUrl ? <img src={member.avatarUrl} alt="" /> : initials(member.name || member.email)}
-                    </span>
-                    <div className={s.memberInfo}>
-                      <strong>{member.name || member.email}</strong>
-                      <p className={s.muted}>{member.email}</p>
-                      <div className={s.badges}>
-                        {memberRoles.map((role) => (
-                          <span key={role} className={s.badge}>
-                            {String(role)}
-                          </span>
-                        ))}
-                        {self && <span className={s.badge}>{t('prof.you')}</span>}
-                      </div>
-                    </div>
-                    <button type="button" className={s.viewAs} onClick={() => router.push(`/members/${member.id}`)}>
-                      {t('prof.viewProfile')}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+          {activeTab === 'feed' && (
+            <div className={s.subFilterList}>
+              {[
+                { id: 'all', label: pc.all },
+                { id: 'listings', label: pc.listings },
+                { id: 'auctions', label: pc.auctions },
+              ].map((f) => (
+                <button key={f.id} type="button" className={`${s.subFilterBtn} ${feedFilter === f.id ? s.subFilterBtnActive : ''}`} onClick={() => setFeedFilter(f.id)}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
           )}
-        </section>
-      )}
+        </div>
 
-      <form className="seller-panel" onSubmit={save}>
-        <h2>{t('prof.details')}</h2>
-        <div className="seller-profile-fields">
-          <label className="seller-field">
-            <span>{t('prof.fullName')}</span>
-            <input name="name" type="text" value={form.name} onChange={set('name')} maxLength={120} required />
-          </label>
-          <label className="seller-field">
-            <span>{t('prof.email')}</span>
-            <input type="email" value={me.email ?? ''} disabled />
-          </label>
-          <label className="seller-field">
-            <span>{t('prof.phone')}</span>
-            <input type="tel" value={me.phone ?? ''} disabled />
-          </label>
-          <label className="seller-field">
-            <span>{t('prof.bio')}</span>
-            <textarea
-              className={s.textarea}
-              rows={4}
-              value={form.bio}
-              onChange={set('bio')}
-              maxLength={600}
-              placeholder={t('prof.bioPh')}
-            />
-          </label>
-          <label className="seller-field">
-            <span>{t('prof.interests')}</span>
-            <input
-              type="text"
-              value={form.interests}
-              onChange={set('interests')}
-              maxLength={300}
-              placeholder={t('prof.interestsPh')}
-            />
-          </label>
+        <div className={s.tabContent}>
+          {activeTab === 'feed' && (
+            <ListingsAndAuctionsFeed listings={listings} auctions={auctions} filter={feedFilter} lang={lang} />
+          )}
+
+          {activeTab === 'purchases' && <RecentPurchasesFeed purchases={recentPurchases} lang={lang} />}
+
+          {activeTab === 'about' && (
+            <AboutSection bio={me.bio} interests={interests} company={company} stats={stats} teamMembers={teamMembers} showProfit={isSellerOrOwner} showTeam={Boolean(company)} currentUserId={me.id} lang={lang} />
+          )}
+
+          {activeTab === 'edit' && (
+            <div className={s.editGrid}>
+              <form className={s.formPanel} onSubmit={save}>
+                <h4 className={s.sectionHeading}>{t('prof.details')}</h4>
+                <div className={s.formGridTwo}>
+                  <label className="seller-field">
+                    <span>{t('prof.fullName')}</span>
+                    <input name="name" type="text" value={form.name} onChange={set('name')} maxLength={120} required />
+                  </label>
+                  <label className="seller-field">
+                    <span>{t('prof.email')}</span>
+                    <input type="email" value={me.email ?? ''} disabled />
+                  </label>
+                  <label className="seller-field">
+                    <span>{t('prof.phone')}</span>
+                    <input type="tel" value={me.phone ?? ''} disabled />
+                  </label>
+                  <label className="seller-field">
+                    <span>{t('prof.interests')}</span>
+                    <input type="text" value={form.interests} onChange={set('interests')} maxLength={300} placeholder={t('prof.interestsPh')} />
+                  </label>
+                </div>
+                <label className="seller-field">
+                  <span>{t('prof.bio')}</span>
+                  <textarea className={s.textarea} rows={3} value={form.bio} onChange={set('bio')} maxLength={600} placeholder={t('prof.bioPh')} />
+                </label>
+                {notice.text && (
+                  <p className={`${s.notice} ${notice.kind === 'error' ? s.noticeErr : s.noticeOk}`} role="status">
+                    {notice.text}
+                  </p>
+                )}
+                <div>
+                  <button type="submit" className={s.primaryBtn} disabled={saving}>
+                    {saving ? t('prof.saving') : t('prof.save')}
+                  </button>
+                </div>
+              </form>
+
+              {isOwner && company && (
+                <form className={s.formPanel} onSubmit={saveCompany}>
+                  <h4 className={s.sectionHeading}>{c.manageCompany}</h4>
+                  <div className={s.formGridTwo}>
+                    <label className="seller-field">
+                      <span>{c.companyName}</span>
+                      <input type="text" value={companyForm.name} onChange={setComp('name')} maxLength={120} required />
+                    </label>
+                    <label className="seller-field">
+                      <span>{c.companyPhone}</span>
+                      <input type="tel" value={companyForm.phone} onChange={setComp('phone')} maxLength={40} />
+                    </label>
+                    <label className="seller-field">
+                      <span>{c.companyCountry}</span>
+                      <input type="text" value={companyForm.country} onChange={setComp('country')} maxLength={80} />
+                    </label>
+                    <label className="seller-field">
+                      <span>{c.companyCity}</span>
+                      <input type="text" value={companyForm.city} onChange={setComp('city')} maxLength={80} />
+                    </label>
+                  </div>
+                  <label className="seller-field">
+                    <span>{c.companyStreet}</span>
+                    <input type="text" value={companyForm.street} onChange={setComp('street')} maxLength={160} />
+                  </label>
+                  <label className="seller-field">
+                    <span>{c.companyDesc}</span>
+                    <textarea className={s.textarea} rows={3} value={companyForm.description} onChange={setComp('description')} maxLength={800} />
+                  </label>
+                  {companyNotice.text && (
+                    <p className={`${s.notice} ${companyNotice.kind === 'error' ? s.noticeErr : s.noticeOk}`} role="status">
+                      {companyNotice.text}
+                    </p>
+                  )}
+                  <div>
+                    <button type="submit" className={s.primaryBtn} disabled={savingCompany}>
+                      {savingCompany ? t('prof.saving') : c.saveCompany}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
         </div>
-        {notice.text && (
-          <p className={`${s.notice} ${notice.kind === 'error' ? s.noticeErr : s.noticeOk}`} role="status">
-            {notice.text}
-          </p>
-        )}
-        <div className="seller-profile-actions">
-          <button type="submit" className="seller-primary-button" disabled={saving}>
-            {saving ? t('prof.saving') : t('prof.save')}
-          </button>
-        </div>
-      </form>
+      </article>
     </div>
   );
 }

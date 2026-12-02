@@ -6,17 +6,12 @@ import { compareRefreshToken } from "../utils/hashing.js";
 import JWT from "jsonwebtoken";
 
 let generateAccessTokenFromRefreshToken = asyncWrapper(async (req, res, next) => {
-    let refreshToken = req.cookies?.refreshToken;
+    let refreshToken = req.cookies.refreshToken;
 
     if (!refreshToken)
-        throw generateError("No refresh token provided you should login again", 401);
+        throw generateError("No refresh token provided you should login again", 400);
 
-    let id;
-    try {
-        id = JWT.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET_KEY).id;
-    } catch {
-        throw generateError("Invalid refresh token", 401);
-    }
+    let id = JWT.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET_KEY).id;
 
     const storedUser = await prisma.user.findUnique({
         where: {
@@ -26,8 +21,8 @@ let generateAccessTokenFromRefreshToken = asyncWrapper(async (req, res, next) =>
             roles: true,
         },
     });
-    if (!storedUser || !storedUser.refreshToken)
-        throw generateError("Invalid refresh token", 401);
+    if (!storedUser)
+        throw generateError("Invalid refresh token", 400);
 
     await compareRefreshToken(refreshToken, storedUser.refreshToken);
 

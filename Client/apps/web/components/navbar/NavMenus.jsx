@@ -163,7 +163,7 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName =
     };
   }, []);
 
-  const avatar = profile.avatar || avatarUrl || '';
+  const avatar = avatarUrl || profile.avatar || '';
   const name = profile.name || userName;
   const effectiveRole = role || profile.role || '';
   const roleLabelText = effectiveRole ? roleText(t, effectiveRole, profile.role ?? '') : '';

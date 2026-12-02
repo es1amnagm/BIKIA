@@ -1,37 +1,62 @@
 'use client';
 
+import { getSessionUser } from '@/lib/auth/client';
+
 export const PROFILE_KEY = 'bikia:profile-update';
 export const PROFILE_EVENT = 'bikia:profile-updated';
 
 let cache = null;
+let cacheKey = '';
+
+function getScopedProfileKey() {
+  if (typeof window === 'undefined') return `${PROFILE_KEY}:guest`;
+  const user = getSessionUser();
+  const scope = user?.userId || user?.id || user?.sub || user?.email || 'guest';
+  return `${PROFILE_KEY}:${scope}`;
+}
 
 export function readProfileUpdate() {
-  if (cache) return cache;
   if (typeof window === 'undefined') return {};
+  const key = getScopedProfileKey();
+  if (key.endsWith(':guest')) return {};
+  if (cache && cacheKey === key) return cache;
   try {
-    const value = JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? '{}');
+    const value = JSON.parse(window.localStorage.getItem(key) ?? '{}');
     cache = value && typeof value === 'object' ? value : {};
+    cacheKey = key;
   } catch {
     cache = {};
+    cacheKey = key;
   }
   return cache;
 }
 
 export function reloadProfileUpdate() {
   cache = null;
+  cacheKey = '';
   return readProfileUpdate();
 }
 
 export function writeProfileUpdate(update) {
+  const key = getScopedProfileKey();
+  if (key.endsWith(':guest')) return {};
   const next = { ...readProfileUpdate(), ...update };
   cache = next;
+  cacheKey = key;
   try {
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(key, JSON.stringify(next));
   } catch {
     cache = next;
   }
   window.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: next }));
   return next;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('bikia-auth-change', () => {
+    const next = reloadProfileUpdate();
+    window.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: next }));
+  });
 }
 
 export function fileToAvatarDataUrl(file) {

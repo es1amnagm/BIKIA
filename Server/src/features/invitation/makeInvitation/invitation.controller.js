@@ -27,8 +27,7 @@ const createInvitationController = asyncWrapper(async (req, res) => {
         });
 
 
-    const clientBase = (process.env.CLIENT_URL || "http://localhost:3001").replace(/\/+$/, "");
-    const invitationLink = `${clientBase}/invitations/accept?token=${encodeURIComponent(token)}`;
+    const invitationLink = `${process.env.CLIENT_URL}/api/invitations/accept-invitation?token=${encodeURIComponent(token)}`;
 
     const { subject, html } = buildInvitationEmail({
         inviterName: inviter.name,

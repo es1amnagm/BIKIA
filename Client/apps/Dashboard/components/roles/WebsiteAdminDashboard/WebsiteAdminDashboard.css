@@ -357,6 +357,11 @@
   padding-inline-start: 24px;
 }
 
+/* Spacing below the shared navbar */
+.wad-shell .dashboard-content {
+  padding-block-start: 96px;
+}
+
 .wad-shell .db-rail,
 .wad-shell .db-drawer {
   --ink-strong: #fff;

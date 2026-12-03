@@ -12,7 +12,7 @@ npm run seed
 
 `npm run seed` is registered in `package.json`, and `prisma7.config.ts` points Prisma's seed command at `prisma/seed.js`.
 
-The seed connects to the database configured in `Server/.env`, so review the host before running it. It never resets tables, deletes records, clears balances, or prints database credentials. Re-running it is safe: accounts, companies, categories, and listings are looked up by stable unique fields before they are created.
+The seed loads database settings from `Server/.env`, falling back to the workspace-root `.env` when the server-specific file is absent. Review the configured host before running it. It never resets tables, deletes records, clears balances, or prints database credentials. Re-running it is safe: accounts, companies, categories, and listings are looked up by stable unique fields before they are created.
 
 ## Accounts and companies
 

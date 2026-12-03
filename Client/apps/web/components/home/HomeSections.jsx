@@ -136,7 +136,7 @@ export async function FeaturedSection() {
               {listings.map((l, i) => (
                 <Reveal as="li" key={l.id} delay={(i % 3) * 90} className={styles.listItem}>
                   <Link href={l.href} className={styles.listCard}>
-                    <span className={styles.listMedia}>{l.image ? <img src={l.image} alt="" loading="lazy" decoding="async" /> : <HomeIcon name="boxes" size={44} />}</span>
+<span className={styles.listMedia}>{l.images?.[0] ? <img src={l.images[0]} alt="" loading="lazy" decoding="async" /> : <HomeIcon name="boxes" size={44} />}</span>
                     <span className={styles.listBody}>
                       {l.category && <span className={styles.tag}>{t(`listings.cat.${l.category}`)}</span>}
                       <span className={styles.listTitle}>{l.title}</span>

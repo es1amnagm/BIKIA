@@ -1,6 +1,6 @@
-import Sidebar from '../components/shared/Sidebar/Sidebar';
-import './DashboardLayout.css';
-import './admin-light.css';
+import Sidebar from "../components/shared/Sidebar/Sidebar";
+import "./DashboardLayout.css";
+import "./admin-light.css";
 
 export default function DashboardLayout({
   role,
@@ -10,10 +10,15 @@ export default function DashboardLayout({
   t,
   language,
   theme,
+  groups,
   children,
 }) {
   return (
-    <div className="dashboard-layout admin-ui" dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
+    <div
+      className="dashboard-layout admin-ui"
+      dir={language === "ar" ? "rtl" : "ltr"}
+      data-theme={theme}
+    >
       <Sidebar
         role={role}
         activeSection={activeSection}
@@ -21,11 +26,10 @@ export default function DashboardLayout({
         onLogout={onLogout}
         t={t}
         language={language}
+        groups={groups}
       />
 
-      <main className="dashboard-content">
-        {children}
-      </main>
+      <main className="dashboard-content">{children}</main>
     </div>
   );
 }

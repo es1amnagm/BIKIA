@@ -2,7 +2,11 @@
   --sidebar-surface: var(--dash-card-strong, var(--dash-card, #121614));
   --sidebar-text: var(--neon-soft, #8fe05e);
   --sidebar-muted: var(--neon-soft, #8fe05e);
-  --sidebar-selected: color-mix(in srgb, var(--neon-soft, #8fe05e) 16%, transparent);
+  --sidebar-selected: color-mix(
+    in srgb,
+    var(--neon-soft, #8fe05e) 16%,
+    transparent
+  );
 
   position: sticky;
   top: 0;
@@ -17,7 +21,9 @@
   border-inline-end: 1px solid var(--line, rgb(255 255 255 / 9%));
   background: var(--sidebar-surface);
   color: var(--ink, #eef0ea);
-  transition: width 0.2s ease, flex-basis 0.2s ease;
+  transition:
+    width 0.2s ease,
+    flex-basis 0.2s ease;
 }
 
 .dashboard-sidebar.collapsed {
@@ -104,7 +110,9 @@
   text-align: start;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .sidebar-item:hover {
@@ -213,9 +221,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .dashboard-sidebar,
   .sidebar-item {
     transition: none;
   }
 }
+

@@ -18,7 +18,6 @@ const NAV = [
   ["listings", "Listings Management", "listings"],
   ["orders", "Orders Management", "sales"],
   ["auctions", "Auctions Management", "auctions"],
-  ["requests", "Purchase Requests", "requests"],
   ["verification", "Verification & Approvals", "permissions"],
   ["support", "Support & Complaints", "support"],
   ["notifications", "Notifications", "notifications"],
@@ -147,7 +146,7 @@ function DockIcon({ name }) {
   );
 }
 
-function AdminDockNav({ active, onNavigate, onLogout, t }) {
+function AdminDockNav({ active, onNavigate, onLogout, t: _t }) {
   return (
     <nav className="db-nav" aria-label="Website admin navigation">
       {NAV.map(([id, label, icon]) => {
@@ -245,6 +244,7 @@ function AdminDockShell({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       triggerRef.current?.focus();
     };
   }, [open]);
@@ -848,6 +848,215 @@ function Reports() {
 
 const USER_STATUS = ["PENDING", "ACTIVE", "INACTIVE"];
 
+const ADMIN_SETTINGS_SECTIONS = [
+  { key: "general", label: "General" },
+  { key: "marketplace", label: "Marketplace" },
+  { key: "security", label: "Security" },
+  { key: "notifications", label: "Notifications" },
+  { key: "appearance", label: "Appearance" },
+  { key: "privacy", label: "Privacy" },
+];
+
+const INITIAL_ADMIN_SETTINGS = {
+  platformName: "BIKIA",
+  supportEmail: "",
+  currency: "EGP",
+  listingModeration: true,
+  auctionsEnabled: true,
+  purchaseRequestsEnabled: true,
+  loginAlerts: true,
+  sessionTimeout: "60",
+  newUserAlerts: true,
+  listingAlerts: true,
+  disputeAlerts: true,
+  density: "comfortable",
+  dataRetention: "365",
+};
+
+function WebsiteAdminSettings({ theme, language }) {
+  const [activeSection, setActiveSection] = useState("general");
+  const [values, setValues] = useState(INITIAL_ADMIN_SETTINGS);
+  const [message, setMessage] = useState("");
+
+  const update = (name, value) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setMessage("");
+  };
+
+  const field = (label, name, type = "text") => (
+    <label className="seller-settings-field">
+      <span>{label}</span>
+      <input
+        type={type}
+        value={values[name]}
+        onChange={(event) => update(name, event.target.value)}
+      />
+    </label>
+  );
+
+  const select = (label, name, options) => (
+    <label className="seller-settings-field">
+      <span>{label}</span>
+      <select
+        value={values[name]}
+        onChange={(event) => update(name, event.target.value)}
+      >
+        {options.map(([value, label]) => (
+          <option key={value} value={value}>{label}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const toggle = (label, name, hint = "") => (
+    <label className="seller-settings-toggle">
+      <span>
+        <strong>{label}</strong>
+        {hint && <small>{hint}</small>}
+      </span>
+      <input
+        type="checkbox"
+        checked={values[name]}
+        onChange={(event) => update(name, event.target.checked)}
+      />
+    </label>
+  );
+
+  const save = (event) => {
+    event.preventDefault();
+    setMessage("Changes applied for this session only.");
+  };
+
+  const reset = () => {
+    setValues(INITIAL_ADMIN_SETTINGS);
+    setMessage("");
+  };
+
+  return (
+    <div className="seller-settings-layout">
+      <nav className="seller-settings-nav" aria-label="Platform settings">
+        {ADMIN_SETTINGS_SECTIONS.map((section) => (
+          <button
+            key={section.key}
+            type="button"
+            className="seller-settings-nav-button"
+            data-active={activeSection === section.key || undefined}
+            onClick={() => {
+              setActiveSection(section.key);
+              setMessage("");
+            }}
+          >
+            {section.label}
+          </button>
+        ))}
+      </nav>
+
+      <form
+        className="seller-panel seller-settings-panel"
+        onSubmit={save}
+      >
+        <div className="seller-settings-heading">
+          <h2>
+            {ADMIN_SETTINGS_SECTIONS.find(
+              (section) => section.key === activeSection
+            )?.label}
+          </h2>
+        </div>
+
+        {activeSection === "general" && (
+          <div className="seller-settings-grid">
+            {field("Platform name", "platformName")}
+            {field("Support email", "supportEmail", "email")}
+            {select("Default currency", "currency", [
+              ["EGP", "EGP - Egyptian Pound"],
+              ["SAR", "SAR - Saudi Riyal"],
+              ["USD", "USD - US Dollar"],
+            ])}
+          </div>
+        )}
+
+        {activeSection === "marketplace" && (
+          <>
+            {toggle("Listing moderation", "listingModeration",
+              "Require admin review before publishing listings.")}
+            {toggle("Enable auctions", "auctionsEnabled")}
+            {toggle("Enable purchase requests", "purchaseRequestsEnabled")}
+          </>
+        )}
+
+        {activeSection === "security" && (
+          <>
+            {toggle("Admin login alerts", "loginAlerts")}
+            {select("Session timeout", "sessionTimeout", [
+              ["15", "15 minutes"],
+              ["60", "1 hour"],
+              ["480", "8 hours"],
+            ])}
+          </>
+        )}
+
+        {activeSection === "notifications" && (
+          <>
+            {toggle("New user notifications", "newUserAlerts")}
+            {toggle("New listing notifications", "listingAlerts")}
+            {toggle("Dispute notifications", "disputeAlerts")}
+          </>
+        )}
+
+        {activeSection === "appearance" && (
+          <div className="seller-settings-grid">
+            <label className="seller-settings-field">
+              <span>Current theme</span>
+              <input value={theme} readOnly />
+            </label>
+            <label className="seller-settings-field">
+              <span>Current language</span>
+              <input value={language} readOnly />
+            </label>
+            {select("Interface density", "density", [
+              ["comfortable", "Comfortable"],
+              ["compact", "Compact"],
+            ])}
+          </div>
+        )}
+
+        {activeSection === "privacy" && (
+          <div className="seller-settings-grid">
+            {select("Data retention period", "dataRetention", [
+              ["30", "30 days"],
+              ["90", "90 days"],
+              ["180", "180 days"],
+              ["365", "1 year"],
+            ])}
+          </div>
+        )}
+
+        <p className="wad-muted">
+          These are local dashboard settings. Changes are not saved to the server.
+        </p>
+
+        {message && (
+          <p className="wad-note" role="status">{message}</p>
+        )}
+
+        <div className="seller-settings-actions">
+          <button
+            type="button"
+            className="seller-secondary-button"
+            onClick={reset}
+          >
+            Reset
+          </button>
+          <button type="submit" className="seller-primary-button">
+            Apply changes
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+
 export default function WebsiteAdminDashboard({
   theme = "dark",
   language = "en",
@@ -1132,12 +1341,9 @@ export default function WebsiteAdminDashboard({
       />
     ),
     reports: <Reports />,
-    settings: (
-      <Unavailable
-        title="Settings"
-        message="This feature is not available yet. The admin API has no platform settings endpoint."
-      />
-    ),
+
+settings: <WebsiteAdminSettings theme={theme} language={language} />,
+
   };
 
   return (

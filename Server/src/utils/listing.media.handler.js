@@ -1,13 +1,26 @@
 import uploadToCloudinary from "./upload.to.cloudinary.js";
 import generateError from "./generate.error.js";
+import deleteFromCloudinary from "./delete.from.cloudinary.js";
 
+const cleanupUploaded = async (files, removeUploaded = deleteFromCloudinary) => {
+    const results = await Promise.allSettled(
+        files.map((file) => removeUploaded(file.public_id, file.resource_type))
+    );
+    if (results.some((result) => result.status === "rejected")) {
+        console.error("Failed to clean up one or more listing media uploads");
+    }
+};
 
-const handleListingMedia = async (images, videos) => {
+const handleListingMedia = async (
+    images,
+    videos,
+    { upload = uploadToCloudinary, remove = deleteFromCloudinary } = {}
+) => {
     const uploadedFiles = [];
 
     // Upload images
     const imageResults = await Promise.allSettled(
-        images.map((image) => uploadToCloudinary(image))
+        images.map((image) => upload(image))
     );
 
     const uploadedImages = imageResults
@@ -21,12 +34,13 @@ const handleListingMedia = async (images, videos) => {
         (result) => result.status === "rejected"
     );
     if (failedImages.length > 0) {
+        await cleanupUploaded(uploadedImages, remove);
         throw generateError("Failed to upload one or more images", 500);
     }
 
     // Upload videos
     const videoResults = await Promise.allSettled(
-        videos.map((video) => uploadToCloudinary(video))
+        videos.map((video) => upload(video))
     );
 
     const uploadedVideos = videoResults
@@ -37,6 +51,7 @@ const handleListingMedia = async (images, videos) => {
 
     // At least one video must be uploaded successfully
     if (uploadedVideos.length === 0) {
+        await cleanupUploaded(uploadedImages, remove);
         throw generateError(
             "At least one video must be uploaded successfully",
             500

@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import secrets
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable
+
+from .checks import MediaItem
 
 DEFAULT_TTL_SECONDS = 1800
 
@@ -27,9 +30,10 @@ UNKNOWN_AR = "مش لاقي الإعلان ده، ابعتهولي تاني."
 class Draft:
     draft_id: str
     user_id: str
+    idempotency_key: str
     fields: dict[str, Any]
-    images: list[tuple[str, bytes]] = field(default_factory=list)
-    videos: list[tuple[str, bytes]] = field(default_factory=list)
+    images: list[MediaItem] = field(default_factory=list)
+    videos: list[MediaItem] = field(default_factory=list)
     checks: dict[str, Any] = field(default_factory=dict)
     token: str = ""
     created_at: float = 0.0
@@ -44,8 +48,8 @@ class DraftStore:
         self._drafts: dict[str, Draft] = {}
 
     def put(self, user_id: str, fields: dict[str, Any],
-            images: list[tuple[str, bytes]] | None = None,
-            videos: list[tuple[str, bytes]] | None = None,
+            images: list[MediaItem] | None = None,
+            videos: list[MediaItem] | None = None,
             checks: dict[str, Any] | None = None) -> Draft:
         """Replace whatever this seller had pending: one listing at a time, no orphan drafts."""
         for draft_id, existing in list(self._drafts.items()):
@@ -54,6 +58,7 @@ class DraftStore:
         draft = Draft(
             draft_id="drf_" + secrets.token_hex(8),
             user_id=user_id,
+            idempotency_key=str(uuid.uuid4()),
             fields=dict(fields),
             images=list(images or []),
             videos=list(videos or []),
@@ -77,19 +82,39 @@ class DraftStore:
             return None, UNKNOWN_AR
         if draft.user_id != user_id:
             return None, WRONG_ACCOUNT_AR
-        if draft.published is not None:
-            return None, USED_AR
         if not token or not secrets.compare_digest(token, draft.token):
             return None, WRONG_ACCOUNT_AR
         if self.expired(draft):
+            self._cleanup(draft)
+            self._drafts.pop(draft_id, None)
             return None, EXPIRED_AR
         return draft, None
 
     def mark_published(self, draft: Draft, result: dict[str, Any]) -> None:
         draft.published = dict(result)
+        self._cleanup(draft)
+        draft.images.clear()
+        draft.videos.clear()
+
+    @staticmethod
+    def _cleanup(draft: Draft) -> None:
+        for item in draft.images + draft.videos:
+            item.cleanup()
 
     def drop(self, draft_id: str) -> None:
-        self._drafts.pop(draft_id, None)
+        draft = self._drafts.pop(draft_id, None)
+        if draft:
+            self._cleanup(draft)
+
+    def drop_for_user(self, user_id: str) -> None:
+        for draft_id, draft in list(self._drafts.items()):
+            if draft.user_id == user_id:
+                self.drop(draft_id)
+
+    def purge_expired(self) -> None:
+        for draft_id, draft in list(self._drafts.items()):
+            if self.expired(draft):
+                self.drop(draft_id)
 
     def pending_for(self, user_id: str) -> Draft | None:
         for draft in self._drafts.values():

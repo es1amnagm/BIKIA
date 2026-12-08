@@ -27,29 +27,17 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 
+from .units import UNIT_ALIASES, canon_unit
+
 STALE_MARKERS = {"stale", "قديم"}
 NON_ALERT_PRECISION = {"approx", "estimate"}
 CONDITION_NEW = {"new", "جديد"}
 CONDITION_SCRAP = {"scrap", "خردة"}
 
-UNIT_ALIASES = {
-    "طن": "طن", "ton": "طن",
-    "متر مكعب": "متر مكعب", "م³": "متر مكعب", "m³": "متر مكعب", "m3": "متر مكعب",
-    "متر مربع": "متر مربع", "م²": "متر مربع", "m²": "متر مربع", "m2": "متر مربع",
-    "كجم": "كجم", "كيلو": "كجم", "kg": "كجم",
-    "متر طولي": "متر طولي", "م.ط": "متر طولي", "linear m": "متر طولي",
-    "ألف طوبة": "ألف طوبة", "البالتة": "البالتة", "العبوة": "العبوة",
-    "لوح": "لوح", "سبيكة": "سبيكة", "لفة": "لفة",
-}
-
 AR_MONTHS = {"يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "مايو": 5, "يونيو": 6,
              "يوليو": 7, "أغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12}
 EN_MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
-
-
-def canon_unit(u):
-    return UNIT_ALIASES.get((u or "").strip(), (u or "").strip())
 
 
 def parse_date(text):

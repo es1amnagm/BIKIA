@@ -14,6 +14,7 @@ did not say is a value we do not send.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
@@ -156,6 +157,7 @@ START_PHRASES = (
     "أنشر إعلان", "انشر اعلان", "أضيف إعلان", "اضيف اعلان", "إعلان جديد", "اعلان جديد",
     "عايز أبيع", "عايز ابيع", "عندي حاجة للبيع", "عندى حاجة للبيع", "أبيع بضاعة", "ابيع بضاعة",
 )
+START_PHRASES_EN = ("create a listing", "add a listing", "list an item", "sell my material")
 
 
 def starts_listing(text: str | None) -> bool:
@@ -166,7 +168,10 @@ def starts_listing(text: str | None) -> bool:
     sentence = (text or "").strip()
     if not sentence:
         return False
-    return any(phrase in sentence for phrase in START_PHRASES)
+    lowered = sentence.casefold()
+    return any(phrase in sentence for phrase in START_PHRASES) or any(
+        phrase in lowered for phrase in START_PHRASES_EN
+    )
 
 
 def render_listing(fields: Mapping[str, Any], checks: Mapping[str, Any] | None = None,
@@ -207,14 +212,15 @@ def render_listing(fields: Mapping[str, Any], checks: Mapping[str, Any] | None =
 class Intake:
     user_id: str
     fields: dict[str, Any] = field(default_factory=dict)
-    images: list[tuple[str, bytes]] = field(default_factory=list)
-    videos: list[tuple[str, bytes]] = field(default_factory=list)
+    images: list[checks_mod.MediaItem] = field(default_factory=list)
+    videos: list[checks_mod.MediaItem] = field(default_factory=list)
     checks: dict[str, Any] | None = None
     checked_counts: tuple[int, int] | None = None
     asked: str | None = None
     media_asked: bool = False
     published: dict[str, Any] | None = None
     blocked: bool = False
+    touched_at: float = field(default_factory=time.time)
 
 
 class ListingFlow:
@@ -235,6 +241,13 @@ class ListingFlow:
         self._intakes: dict[str, Intake] = {}
 
     def intake(self, user_id: str) -> Intake:
+        self.store.purge_expired()
+        existing = self._intakes.get(user_id)
+        if existing and time.time() - existing.touched_at > self.store.ttl_seconds:
+            for item in existing.images + existing.videos:
+                item.cleanup()
+            self.store.drop_for_user(user_id)
+            del self._intakes[user_id]
         if user_id not in self._intakes:
             self._intakes[user_id] = Intake(user_id=user_id)
         return self._intakes[user_id]
@@ -313,9 +326,11 @@ class ListingFlow:
         return QUESTIONS_AR[name]
 
     def step(self, user_id: str, text: str | None = None,
-             images: Sequence[tuple[str, bytes]] = (), videos: Sequence[tuple[str, bytes]] = ()) -> dict[str, Any]:
+             images: Sequence[checks_mod.MediaItem] = (),
+             videos: Sequence[checks_mod.MediaItem] = ()) -> dict[str, Any]:
         """One seller message in, one bot answer out. Never publishes without a confirm call."""
         intake = self.intake(user_id)
+        intake.touched_at = time.time()
         if intake.published:
             return {"reply_ar": publish_mod.CREATED_AR, "buttons": [], "done": True}
 
@@ -333,8 +348,8 @@ class ListingFlow:
         counts = (len(intake.images), len(intake.videos))
         if counts != (0, 0) and counts != intake.checked_counts:
             intake.checks = checks_mod.check_media(
-                [checks_mod.MediaItem(name, content) for name, content in intake.images],
-                [checks_mod.MediaItem(name, content) for name, content in intake.videos],
+                intake.images,
+                intake.videos,
                 str(intake.fields.get("title") or intake.fields.get("description") or text or ""),
                 self.verdict_client, sampler=self.sampler, frame_count=self.frame_count)
             intake.checked_counts = counts
@@ -344,8 +359,8 @@ class ListingFlow:
 
         missing = self._next_field(intake.fields)
         media_problems = contract.validate_media(
-            [(name, len(content)) for name, content in intake.images],
-            [(name, len(content)) for name, content in intake.videos])
+            [(item.filename, item.size) for item in intake.images],
+            [(item.filename, item.size) for item in intake.videos])
 
         if not intake.images and not intake.videos:
             # Say the media rule once, then keep asking one question per turn.
@@ -377,7 +392,8 @@ class ListingFlow:
             "reply_ar": DONE_AR + "\n\n" + render_listing(
                 intake.fields, intake.checks, intake.fields.get("category_name")) + "\n\n" + PRESS_AR,
             "buttons": [{"label": "نشر الإعلان", "action": "publish_listing",
-                         "draft_id": draft.draft_id, "token": draft.token}],
+                         "draft_id": draft.draft_id, "token": draft.token,
+                         "idempotency_key": draft.idempotency_key}],
             "draft_id": draft.draft_id,
             "done": False,
         }
@@ -387,6 +403,8 @@ class ListingFlow:
         draft, reason = self.store.confirm(draft_id, user_id, token)
         if draft is None:
             return {"ok": False, "reply_ar": reason, "published": None}
+        if draft.published is not None:
+            return {"ok": True, "reply_ar": publish_mod.CREATED_AR, "published": draft.published}
         token = self.token_for(user_id)
         # The token must be the draft owner's own: their route publishes as payload.userId, so a
         # token for someone else would create the listing under the wrong account.
@@ -397,11 +415,21 @@ class ListingFlow:
             draft.images,
             draft.videos,
             access_token=token,
+            idempotency_key=draft.idempotency_key,
         )
+        result.setdefault("idempotency_key", draft.idempotency_key)
         if not result.get("ok"):
+            if result.get("state") == "PROCESSING":
+                return {"ok": False, "state": "PROCESSING",
+                        "reply_ar": publish_mod.PROCESSING_AR,
+                        "published": None, "idempotency_key": draft.idempotency_key}
             return {"ok": False, "reply_ar": PUBLISH_FAILED_AR.format(message=result.get("message_ar")),
-                    "published": None}
+                    "published": None, "state": result.get("state"),
+                    "idempotency_key": draft.idempotency_key}
         self.store.mark_published(draft, result)
-        self.intake(user_id).published = result
+        intake = self.intake(user_id)
+        intake.images.clear()
+        intake.videos.clear()
+        intake.published = result
         return {"ok": True, "reply_ar": result.get("message_ar") or publish_mod.CREATED_AR,
                 "published": result}

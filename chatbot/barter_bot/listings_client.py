@@ -16,12 +16,17 @@ Standard library only.
 from __future__ import annotations
 
 import json
+import logging
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Mapping
+
+from .units import canon_unit
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_LIMIT = 5
 DEFAULT_MAX_SCAN = 200        # hard cap on rows read and scored per turn
@@ -36,7 +41,7 @@ _ENVELOPE_KEYS = ("data", "listings", "items", "results")
 
 # Mass units the corpus and the listings both use. A quantity in kilos can be compared
 # with a listing priced per ton; anything else cannot be compared at all.
-MASS_GRAMS = {"طن": 1_000_000, "كجم": 1_000, "كيلو": 1_000, "كيلوجرام": 1_000, "جرام": 1}
+MASS_GRAMS = {"طن": 1_000_000, "كجم": 1_000, "جرام": 1}
 
 
 @dataclass
@@ -163,6 +168,8 @@ def _first_image(row: Mapping[str, Any]) -> str | None:
 
 def _comparable(value: float, wanted_unit: str | None, listing_unit: str | None) -> float | None:
     """The asked quantity in the listing's unit, or None when the two cannot be compared."""
+    wanted_unit = canon_unit(wanted_unit)
+    listing_unit = canon_unit(listing_unit)
     if not wanted_unit or not listing_unit or wanted_unit == listing_unit:
         return value
     if wanted_unit in MASS_GRAMS and listing_unit in MASS_GRAMS:
@@ -195,7 +202,7 @@ def normalize_listing(row: Mapping[str, Any], wanted_unit: str | None = None) ->
         company=_named(company),
         company_verified=verification == "VERIFIED",
         image_url=_first_image(row),
-        unit_mismatch=bool(wanted_unit and unit and wanted_unit != unit),
+        unit_mismatch=bool(wanted_unit and unit and canon_unit(wanted_unit) != canon_unit(unit)),
     )
 
 
@@ -290,16 +297,20 @@ class ListingsClient:
             status, body = self._post(self.semantic_url + "/ai/listing-search",
                                       self.semantic_payload(action, query),
                                       self._headers(), min(self.timeout, 3.0))
-        except Exception:                                # refused, DNS, timeout: not the buyer's problem
+        except Exception as err:                         # refused, DNS, timeout: not the buyer's problem
+            logger.warning("Semantic listing search failed (%s)", type(err).__name__)
             return False, []
         if status != 200:
+            logger.warning("Semantic listing search returned HTTP %s", status)
             return False, []
         try:
             payload = json.loads(body.decode("utf-8") or "null")
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            logger.warning("Semantic listing search returned invalid JSON (%s)", type(err).__name__)
             return False, []
         rows = payload.get("results") if isinstance(payload, Mapping) else None
         if not isinstance(rows, list):
+            logger.warning("Semantic listing search returned an unexpected response shape")
             return False, []
         return True, [row for row in rows if isinstance(row, Mapping)]
 
@@ -321,16 +332,23 @@ class ListingsClient:
         try:
             status, body = self._get(self.url_for({"sort": "newest"}), self._headers(),
                                      self.timeout)
-        except Exception:
+        except Exception as err:
+            logger.warning("Marketplace catalog request failed (%s)", type(err).__name__)
             return None
         if status != 200:
+            logger.warning("Marketplace catalog returned HTTP %s", status)
             return None
         try:
             payload = json.loads(body.decode("utf-8") or "null")
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            logger.warning("Marketplace catalog returned invalid JSON (%s)", type(err).__name__)
             return None
         rows = _rows(payload)
-        return self._remember("listings", list(rows)) if rows is not None else None
+        if rows is None:
+            logger.warning("Marketplace catalog response had no listing collection")
+            return None
+        logger.info("Marketplace catalog loaded %s rows", len(rows))
+        return self._remember("listings", list(rows))
 
     def _ai_search_rows(self, action: Mapping[str, Any],
                         query: Mapping[str, Any]) -> tuple[list[dict], dict | None] | None:

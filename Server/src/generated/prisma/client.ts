@@ -87,6 +87,11 @@ export type Invitation = Prisma.InvitationModel
  */
 export type Listing = Prisma.ListingModel
 /**
+ * Model ListingCreationOperation
+ * 
+ */
+export type ListingCreationOperation = Prisma.ListingCreationOperationModel
+/**
  * Model Auction
  * 
  */

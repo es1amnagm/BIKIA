@@ -16,11 +16,16 @@ HTTP:  POST /message  {"session_id": "...", "text": "...", "button": "optional i
 Message text is never logged. Sessions live in memory only and expire after SESSION_TTL seconds.
 """
 import base64
+import hmac
+import io
 import json
 import os
+import re
+import tempfile
 import threading
 import time
 import urllib.request
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -46,7 +51,10 @@ def key_file_for(env_name, default_path):
 SESSION_TTL = 1800
 MAX_SESSIONS = 5000
 MAX_BODY = 8 * 1024
-MAX_LISTING_BODY = 24 * 1024 * 1024      # photos for one listing; a big video goes by path
+MAX_LISTING_BODY = 24 * 1024 * 1024
+MAX_LISTING_MULTIPART_BODY = 300 * 1024 * 1024 + 256 * 1024
+MAX_IMAGE_SIZE = 10 * 1024 * 1024
+MAX_VIDEO_SIZE = 100 * 1024 * 1024
 MAX_ID = 128
 CATEGORY_TTL = 600
 
@@ -84,6 +92,239 @@ def _listing_search():
     ).search
 
 
+class _RequestBodyReader:
+    def __init__(self, handler, limit):
+        self.stream = handler.rfile
+        self.limit = limit
+        self.total = 0
+        self.remaining = None
+        self.chunk_remaining = 0
+        self.finished = False
+        self.chunked = "chunked" in (handler.headers.get("Transfer-Encoding") or "").lower()
+        if self.chunked:
+            return
+        try:
+            self.remaining = int(handler.headers.get("Content-Length", "0"))
+        except ValueError:
+            raise ValueError("bad content-length")
+        if self.remaining <= 0:
+            raise ValueError("body size")
+        if self.remaining > limit:
+            raise ValueError("body size")
+
+    def _next_chunk(self):
+        if self.finished:
+            return False
+        line = self.stream.readline(128)
+        if not line.endswith(b"\r\n"):
+            raise ValueError("invalid chunked body")
+        try:
+            size = int(line.split(b";", 1)[0].strip(), 16)
+        except ValueError:
+            raise ValueError("invalid chunked body")
+        if size == 0:
+            while True:
+                trailer = self.stream.readline(8192)
+                if trailer in (b"\r\n", b"\n", b""):
+                    break
+                if not trailer.endswith(b"\r\n"):
+                    raise ValueError("invalid chunked trailer")
+            self.finished = True
+            return False
+        self.chunk_remaining = size
+        return True
+
+    def read(self, size):
+        out = bytearray()
+        while len(out) < size:
+            if self.chunked:
+                if self.chunk_remaining == 0 and not self._next_chunk():
+                    break
+                count = min(size - len(out), self.chunk_remaining)
+            else:
+                if self.remaining <= 0:
+                    break
+                count = min(size - len(out), self.remaining)
+            chunk = self.stream.read(count)
+            if not chunk:
+                raise ValueError("incomplete request body")
+            self.total += len(chunk)
+            if self.total > self.limit:
+                raise ValueError("body size")
+            out.extend(chunk)
+            if self.chunked:
+                self.chunk_remaining -= len(chunk)
+                if self.chunk_remaining == 0 and self.stream.read(2) != b"\r\n":
+                    raise ValueError("invalid chunked body")
+            else:
+                self.remaining -= len(chunk)
+        return bytes(out)
+
+
+class _MultipartReader:
+    def __init__(self, source):
+        self.source = source
+        self.buffer = bytearray()
+
+    def _fill(self):
+        chunk = self.source.read(64 * 1024)
+        if not chunk:
+            return False
+        self.buffer.extend(chunk)
+        return True
+
+    def read_line(self, limit=8192):
+        while True:
+            index = self.buffer.find(b"\r\n")
+            if index >= 0:
+                line = bytes(self.buffer[:index])
+                del self.buffer[:index + 2]
+                return line
+            if len(self.buffer) > limit:
+                raise ValueError("multipart header too large")
+            if not self._fill():
+                raise ValueError("incomplete multipart body")
+
+    def copy_until(self, delimiter, destination, limit):
+        size = 0
+        while True:
+            index = self.buffer.find(delimiter)
+            if index >= 0:
+                if size + index > limit:
+                    raise ValueError("multipart part too large")
+                destination.write(self.buffer[:index])
+                size += index
+                del self.buffer[:index + len(delimiter)]
+                return size
+            safe = max(0, len(self.buffer) - len(delimiter) + 1)
+            if safe:
+                if size + safe > limit:
+                    raise ValueError("multipart part too large")
+                destination.write(self.buffer[:safe])
+                size += safe
+                del self.buffer[:safe]
+            if not self._fill():
+                raise ValueError("incomplete multipart body")
+
+    def drain(self):
+        self.buffer.clear()
+        while self.source.read(64 * 1024):
+            pass
+
+
+def _multipart_field(headers, name):
+    message = Message()
+    message["content-disposition"] = headers.get("content-disposition", "")
+    return message.get_param(name, header="content-disposition")
+
+
+def _read_listing_multipart(handler):
+    content = Message()
+    content["content-type"] = handler.headers.get("Content-Type", "")
+    boundary = content.get_param("boundary", header="content-type")
+    if not boundary or not re.fullmatch(r"[A-Za-z0-9'()+_,./:=?-]{1,70}", boundary):
+        raise ValueError("invalid multipart boundary")
+    try:
+        boundary_bytes = boundary.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("invalid multipart boundary")
+
+    source = _RequestBodyReader(handler, MAX_LISTING_MULTIPART_BODY)
+    reader = _MultipartReader(source)
+    delimiter = b"\r\n--" + boundary_bytes
+    expected_start = b"--" + boundary_bytes
+    if reader.read_line() != expected_start:
+        raise ValueError("invalid multipart boundary")
+
+    fields = {}
+    images = []
+    videos = []
+    files = []
+    allowed_mimes = {
+        "images": {"image/jpeg", "image/png", "image/webp"},
+        "videos": {"video/mp4", "video/quicktime", "video/webm"},
+    }
+    counts = {"images": 0, "videos": 0}
+    try:
+        while True:
+            headers = {}
+            while True:
+                line = reader.read_line()
+                if not line:
+                    break
+                key, separator, value = line.partition(b":")
+                if not separator:
+                    raise ValueError("invalid multipart header")
+                headers[key.decode("ascii").strip().lower()] = value.decode("latin-1").strip()
+
+            name = _multipart_field(headers, "name")
+            filename = _multipart_field(headers, "filename")
+            if not name:
+                raise ValueError("multipart field is missing a name")
+            if filename is not None:
+                if name not in allowed_mimes:
+                    raise ValueError("unexpected file field")
+                if not filename or len(filename) > 255 or "/" in filename or "\\" in filename:
+                    raise ValueError("invalid media filename")
+                counts[name] += 1
+                max_count = 10 if name == "images" else 2
+                if counts[name] > max_count:
+                    raise ValueError("too many media files")
+                content_type = (headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                if content_type not in allowed_mimes[name]:
+                    raise ValueError("invalid media type")
+                max_size = MAX_IMAGE_SIZE if name == "images" else MAX_VIDEO_SIZE
+                handle = tempfile.NamedTemporaryFile(
+                    prefix="bikia-bot-media-", suffix=Path(filename).suffix, delete=False
+                )
+                path = handle.name
+                try:
+                    with handle:
+                        size = reader.copy_until(delimiter, handle, max_size)
+                    if size <= 0:
+                        raise ValueError("media file is empty")
+                    from .listing.checks import MediaItem
+                    item = MediaItem(filename, None, path, content_type, True)
+                    files.append(item)
+                    (images if name == "images" else videos).append(item)
+                except Exception:
+                    if os.path.exists(path):
+                        os.unlink(path)
+                    raise
+            else:
+                if name not in ("session_id", "message_id", "text") or name in fields:
+                    raise ValueError("unexpected or repeated multipart field")
+                value = io.BytesIO()
+                field_limit = 4000 if name == "text" else 128
+                reader.copy_until(delimiter, value, field_limit)
+                try:
+                    fields[name] = value.getvalue().decode("utf-8")
+                except UnicodeDecodeError:
+                    raise ValueError("multipart text must be UTF-8")
+
+            ending = reader.read_line()
+            if ending == b"--":
+                break
+            if ending:
+                raise ValueError("invalid multipart boundary")
+
+        reader.drain()
+    except Exception:
+        for item in files:
+            item.cleanup()
+        raise
+
+    if not fields.get("session_id") or not fields.get("message_id"):
+        for item in files:
+            item.cleanup()
+        raise ValueError("session_id and message_id are required")
+    if len(fields["session_id"]) > MAX_ID or len(fields["message_id"]) > 128:
+        for item in files:
+            item.cleanup()
+        raise ValueError("session or message id is too long")
+    return fields, images, videos
+
+
 class Engine:
     def __init__(self, prices=None, model=None, search=None, composer=None, actions=None,
                  demands=None, listing=None):
@@ -106,6 +347,7 @@ class Engine:
         self._tokens = {}                 # user_id -> access token, this process only
         self._categories_cache = []
         self._categories_at = 0.0
+        self._listing_messages = {}
 
     def _turn_lock(self, key):
         """The lock for one session. Held across a whole turn, so a session stays in order."""
@@ -169,6 +411,8 @@ class Engine:
         That is a seller with a listing already open, a seller opening one, or a press on the
         publish button. Everything else falls through to the action registry and the buyer bot.
         """
+        if not set(actor.roles).intersection({"OWNER", "ADMIN", "SELLER"}):
+            return None
         flow = self.listing_flow()
         if flow is None:
             return None
@@ -187,6 +431,9 @@ class Engine:
             return {"replies": [result.get("reply_ar") or ""], "buttons": [],
                     "published": bool(result.get("ok")),
                     "listing_id": (result.get("published") or {}).get("listing_id"),
+                    "warnings": (result.get("published") or {}).get("warnings"),
+                    "publish_state": result.get("state") or ("COMPLETED" if result.get("ok") else "FAILED"),
+                    "idempotency_key": result.get("idempotency_key"),
                     "state": "listing"}
         answer = flow.step(actor.user_id, text or "")
         return {"replies": [answer.get("reply_ar") or ""],
@@ -249,15 +496,17 @@ class Engine:
         content = row.get("content_b64")
         if content:
             try:
-                return MediaItem(name, base64.b64decode(content, validate=True))
+                return MediaItem(name, base64.b64decode(content, validate=True),
+                                 content_type=row.get("content_type"))
             except Exception:
                 raise ValueError("content_b64 is not valid base64")
         path = str(row.get("path") or "").strip()
         if path:
-            return MediaItem(name, None, path)
+            return MediaItem(name, None, path, row.get("content_type"))
         raise ValueError("each media item needs content_b64 or path")
 
-    def handle_listing_message(self, user_id, text, images=None, videos=None, access_token=None):
+    def handle_listing_message(self, user_id, text, images=None, videos=None,
+                               access_token=None, message_id=None):
         """One seller message for a listing. The token lives in this process and nowhere else."""
         flow = self.listing_flow()
         if flow is None:
@@ -266,14 +515,40 @@ class Engine:
             raise ValueError("user_id must be a non-empty string up to 128 chars")
         if not isinstance(text, str):
             raise ValueError("text must be a string")
-        media = [self._media_item(row) for row in (images or [])]
-        videos_media = [self._media_item(row) for row in (videos or [])]
+        from .listing.checks import MediaItem
+
+        media = [row if isinstance(row, MediaItem) else self._media_item(row)
+                 for row in (images or [])]
+        videos_media = [row if isinstance(row, MediaItem) else self._media_item(row)
+                        for row in (videos or [])]
+        if message_id is not None and (
+            not isinstance(message_id, str) or not message_id or len(message_id) > 128
+        ):
+            raise ValueError("message_id must be a non-empty string up to 128 chars")
         if access_token:
             self._remember_token(user_id, access_token)
         with self._turn_lock("listing:" + user_id):
-            return flow.step(user_id, text, media, videos_media)
+            cache_key = (user_id, message_id) if message_id else None
+            now = time.time()
+            with self.lock:
+                self._listing_messages = {
+                    key: value for key, value in self._listing_messages.items()
+                    if now - value[0] <= SESSION_TTL
+                }
+                if cache_key and cache_key in self._listing_messages:
+                    for item in media + videos_media:
+                        item.cleanup()
+                    return self._listing_messages[cache_key][1]
+            result = flow.step(user_id, text, media, videos_media)
+            if cache_key:
+                with self.lock:
+                    if len(self._listing_messages) >= MAX_SESSIONS:
+                        self._listing_messages.pop(next(iter(self._listing_messages)))
+                    self._listing_messages[cache_key] = (now, result)
+            return result
 
-    def handle_listing_publish(self, user_id, draft_id, token, access_token=None):
+    def handle_listing_publish(self, user_id, draft_id, token, access_token=None,
+                               idempotency_key=None):
         flow = self.listing_flow()
         if flow is None:
             raise ValueError("listing flow needs BIKIA_API_URL and AI_SERVICE_URL")
@@ -282,9 +557,13 @@ class Engine:
         if access_token:
             self._remember_token(user_id, access_token)
         with self._turn_lock("listing:" + user_id):
+            draft = flow.store.get(draft_id)
+            if draft and idempotency_key and draft.idempotency_key != idempotency_key:
+                raise ValueError("idempotency key does not match the listing draft")
             result = flow.confirm(user_id, draft_id, str(token or ""))
             if result.get("ok"):
                 self._tokens.pop(user_id, None)
+            result.setdefault("idempotency_key", idempotency_key)
             return result
 
     def _session(self, sid):
@@ -341,29 +620,90 @@ def make_handler(engine):
         def do_GET(self):
             self._send(200, {"status": "ok"}) if self.path == "/health" else self._send(404, {"error": "not found"})
 
+        def _proxy_account(self, require_seller=False):
+            expected = (os.environ.get("BARTER_BOT_PROXY_SECRET") or "").strip()
+            if not expected:
+                raise RuntimeError("trusted bot proxy is not configured")
+            supplied = self.headers.get("X-Bikia-Bot-Proxy-Secret", "")
+            if not hmac.compare_digest(supplied, expected):
+                raise PermissionError("trusted bot proxy authentication failed")
+            user_id = self.headers.get("X-Bikia-User-Id", "")
+            access_token = self.headers.get("X-Bikia-Access-Token", "")
+            if not user_id or len(user_id) > MAX_ID:
+                raise PermissionError("authenticated user is required")
+            from .listing.identity import token_user_id
+            if token_user_id(access_token) != user_id:
+                raise PermissionError("access token does not match authenticated user")
+            try:
+                roles = json.loads(self.headers.get("X-Bikia-User-Roles", "[]"))
+            except json.JSONDecodeError:
+                raise PermissionError("authenticated roles are invalid")
+            if not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+                raise PermissionError("authenticated roles are invalid")
+            roles = [role.strip().upper() for role in roles]
+            if require_seller and not set(roles).intersection({"OWNER", "ADMIN", "SELLER"}):
+                raise PermissionError("listing creation is not permitted for this account")
+            return {
+                "user_id": user_id,
+                "roles": roles,
+                "company_id": self.headers.get("X-Bikia-Company-Id") or None,
+                "token": access_token,
+            }
+
         def do_POST(self):
             routes = {"/message": MAX_BODY, "/listing/message": MAX_LISTING_BODY,
                       "/listing/publish": MAX_BODY}
             if self.path not in routes:
                 return self._send(404, {"error": "not found"})
+            try:
+                account = self._proxy_account(require_seller=self.path != "/message")
+            except RuntimeError as error:
+                return self._send(503, {"error": str(error)})
+            except PermissionError as error:
+                return self._send(403, {"error": str(error)})
+
+            if self.path == "/listing/message" and (
+                self.headers.get("Content-Type", "").lower().startswith("multipart/form-data")
+            ):
+                try:
+                    fields, images, videos = _read_listing_multipart(self)
+                    answer = engine.handle_listing_message(
+                        account["user_id"], fields.get("text", ""), images, videos,
+                        account["token"], fields["message_id"])
+                except ValueError as error:
+                    status = 413 if "too large" in str(error) or str(error) == "body size" else 400
+                    return self._send(status, {"error": str(error)[:200]})
+                out = {
+                    "replies": [answer.get("reply_ar") or ""],
+                    "buttons": answer.get("buttons") or [],
+                    "missing": answer.get("missing"),
+                    "needs_media": bool(answer.get("needs_media")),
+                    "blocked": bool(answer.get("blocked")),
+                    "draft_id": answer.get("draft_id"),
+                }
+                return self._send(200, out)
+
             limit = routes[self.path]
             try:
-                n = int(self.headers.get("Content-Length", "0"))
-            except ValueError:
-                return self._send(400, {"error": "bad content-length"})
-            if n <= 0 or n > limit:
-                return self._send(413 if n > limit else 400, {"error": "body size"})
-            try:
-                data = json.loads(self.rfile.read(n).decode("utf-8"))
+                source = _RequestBodyReader(self, limit)
+                raw = source.read(limit + 1)
+                if source.chunked and source.read(1):
+                    raise ValueError("body size")
+                if source.total > limit:
+                    return self._send(413, {"error": "body size"})
+                data = json.loads(raw.decode("utf-8"))
                 if not isinstance(data, dict):
                     raise ValueError("body must be an object")
                 if self.path == "/message":
+                    session_id = data.get("session_id")
+                    if not isinstance(session_id, str) or not session_id or len(session_id) > MAX_ID:
+                        raise ValueError("session_id must be a non-empty string up to 128 chars")
                     out = engine.handle_message(data.get("session_id"), data.get("text", ""),
-                                               data.get("button"), data.get("account"))
+                                               data.get("button"), account)
                 elif self.path == "/listing/message":
                     answer = engine.handle_listing_message(
-                        data.get("user_id"), data.get("text", ""), data.get("images"),
-                        data.get("videos"), data.get("access_token"))
+                        account["user_id"], data.get("text", ""), data.get("images"),
+                        data.get("videos"), account["token"], data.get("message_id"))
                     out = {"replies": [answer.get("reply_ar") or ""],
                            "buttons": answer.get("buttons") or [],
                            "missing": answer.get("missing"),
@@ -372,13 +712,17 @@ def make_handler(engine):
                            "draft_id": answer.get("draft_id")}
                 else:
                     answer = engine.handle_listing_publish(
-                        data.get("user_id"), data.get("draft_id"), data.get("token"),
-                        data.get("access_token"))
+                        account["user_id"], data.get("draft_id"), data.get("token"),
+                        account["token"], data.get("idempotency_key"))
                     out = {"replies": [answer.get("reply_ar") or ""],
                            "ok": bool(answer.get("ok")),
-                           "listing_id": (answer.get("published") or {}).get("listing_id")}
+                           "state": answer.get("state") or ("COMPLETED" if answer.get("ok") else "FAILED"),
+                           "idempotency_key": answer.get("idempotency_key"),
+                           "listing_id": (answer.get("published") or {}).get("listing_id"),
+                           "warnings": (answer.get("published") or {}).get("warnings")}
             except (ValueError, UnicodeDecodeError) as e:
-                return self._send(400, {"error": str(e)[:200]})
+                status = 413 if str(e) == "body size" else 400
+                return self._send(status, {"error": str(e)[:200]})
             self._send(200, out)
     return H
 

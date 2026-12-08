@@ -536,6 +536,7 @@
   font-size: 12.8px;
   line-height: 1.5;
   word-wrap: break-word;
+  white-space: pre-wrap;
 }
 
 .bubbleBot {
@@ -642,6 +643,120 @@
 
 .sendBtn:disabled {
   opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.actionButton {
+  display: block;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--ff-accent);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mediaControls {
+  display: grid;
+  gap: 7px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--ff-border);
+  background: var(--ff-screen);
+}
+
+.mediaPicker {
+  width: fit-content;
+  padding: 7px 10px;
+  border: 1px solid var(--ff-border);
+  border-radius: 9px;
+  color: var(--ff-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mediaPicker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.mediaPicker:focus-within {
+  outline: 2px solid var(--ff-accent);
+  outline-offset: 2px;
+}
+
+.uploadRules,
+.mediaError {
+  margin: 0;
+  color: var(--ff-mut);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.mediaError {
+  color: #d34b4b;
+}
+
+.mediaPreviewList {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+}
+
+.mediaPreview {
+  position: relative;
+  display: grid;
+  grid-template-rows: 52px auto;
+  gap: 3px;
+  width: 72px;
+  min-width: 72px;
+  color: var(--ff-ink);
+  font-size: 9px;
+}
+
+.mediaPreview img,
+.mediaPreview video {
+  width: 72px;
+  height: 52px;
+  border-radius: 6px;
+  background: var(--ff-screen-2);
+  object-fit: cover;
+}
+
+.mediaPreview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mediaPreview button {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -5px;
+  width: 19px;
+  height: 19px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ff-screen);
+  color: var(--ff-ink);
+  cursor: pointer;
+}
+
+.mediaPreview button:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 

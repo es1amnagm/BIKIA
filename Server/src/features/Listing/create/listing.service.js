@@ -7,6 +7,7 @@ const createListingService = async ({
     userId,
     companyId,
     media = { images: [], videos: [] },
+    idempotencyKey,
     tx
 }) => {
     if (!tx) {
@@ -16,6 +17,7 @@ const createListingService = async ({
                 userId,
                 companyId,
                 media,
+                idempotencyKey,
                 tx: transaction,
             })
         );
@@ -91,6 +93,7 @@ const createListingService = async ({
             createdById: userId,
             managerId: userId,
             categoryId: category.id,
+            ...(idempotencyKey ? { idempotencyKey } : {}),
 
 
             // Create related media
@@ -110,6 +113,15 @@ const createListingService = async ({
         resourceType: "Listing",
         resourceId: listing.id,
     });
+
+    if (idempotencyKey) {
+        await db.listingCreationOperation.update({
+            where: {
+                sellerId_idempotencyKey: { sellerId: userId, idempotencyKey },
+            },
+            data: { status: "COMPLETED", listingId: listing.id, failureMessage: null },
+        });
+    }
 
     return listing;
 };

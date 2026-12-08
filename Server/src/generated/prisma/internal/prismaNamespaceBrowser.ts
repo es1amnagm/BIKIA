@@ -60,6 +60,7 @@ export const ModelName = {
   Role: 'Role',
   Invitation: 'Invitation',
   Listing: 'Listing',
+  ListingCreationOperation: 'ListingCreationOperation',
   Auction: 'Auction',
   Bid: 'Bid',
   AuctionDeposit: 'AuctionDeposit',
@@ -267,10 +268,25 @@ export const ListingScalarFieldEnum = {
   managerId: 'managerId',
   categoryId: 'categoryId',
   reservedQuantity: 'reservedQuantity',
-  salesMethod: 'salesMethod'
+  salesMethod: 'salesMethod',
+  idempotencyKey: 'idempotencyKey'
 } as const
 
 export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
+
+
+export const ListingCreationOperationScalarFieldEnum = {
+  id: 'id',
+  sellerId: 'sellerId',
+  idempotencyKey: 'idempotencyKey',
+  status: 'status',
+  listingId: 'listingId',
+  failureMessage: 'failureMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ListingCreationOperationScalarFieldEnum = (typeof ListingCreationOperationScalarFieldEnum)[keyof typeof ListingCreationOperationScalarFieldEnum]
 
 
 export const AuctionScalarFieldEnum = {
@@ -452,6 +468,7 @@ export const OrderScalarFieldEnum = {
   deliveryAddressId: 'deliveryAddressId',
   deliveryAddress: 'deliveryAddress',
   shippingFee: 'shippingFee',
+  platformFee: 'platformFee',
   trackingToken: 'trackingToken',
   quantity: 'quantity',
   unitPrice: 'unitPrice',

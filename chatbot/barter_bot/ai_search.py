@@ -11,9 +11,12 @@ The API key is never stored here: the caller passes it at call time.
 from __future__ import annotations
 
 import json
+import logging
 import urllib.error
 import urllib.request
 from typing import Any, Callable, Iterable, Mapping, Sequence
+
+logger = logging.getLogger(__name__)
 
 SEARCH_PATH = "/ai/search"
 PUBLISHED = "PUBLISHED"
@@ -136,12 +139,18 @@ class AiSearchClient:
             headers["Authorization"] = "Bearer " + api_key
         try:
             status, raw = self._post(self.base_url + SEARCH_PATH, body, headers, self.timeout)
-        except Exception:                                  # refused, DNS, timeout
+        except Exception as err:                           # refused, DNS, timeout
+            logger.warning("AI search request failed (%s)", type(err).__name__)
             return None
         if status != 200:
+            logger.warning("AI search returned HTTP %s", status)
             return None
         try:
             answer = json.loads(raw.decode("utf-8") or "null")
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            logger.warning("AI search returned invalid JSON (%s)", type(err).__name__)
             return None
-        return answer if isinstance(answer, Mapping) else None
+        if not isinstance(answer, Mapping):
+            logger.warning("AI search returned an unexpected response shape")
+            return None
+        return answer

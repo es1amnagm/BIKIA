@@ -548,6 +548,23 @@ export type EnumSalesMethodWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSalesMethodFilter<$PrismaModel>
 }
 
+export type EnumListingCreationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingCreationStatus | Prisma.EnumListingCreationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel> | $Enums.ListingCreationStatus
+}
+
+export type EnumListingCreationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingCreationStatus | Prisma.EnumListingCreationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingCreationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ListingCreationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel>
+}
+
 export type EnumAuctionStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.AuctionStatus | Prisma.EnumAuctionStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AuctionStatus[] | Prisma.ListEnumAuctionStatusFieldRefInput<$PrismaModel>
@@ -1395,6 +1412,23 @@ export type NestedEnumSalesMethodWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSalesMethodFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSalesMethodFilter<$PrismaModel>
+}
+
+export type NestedEnumListingCreationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingCreationStatus | Prisma.EnumListingCreationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel> | $Enums.ListingCreationStatus
+}
+
+export type NestedEnumListingCreationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingCreationStatus | Prisma.EnumListingCreationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingCreationStatus[] | Prisma.ListEnumListingCreationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingCreationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ListingCreationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingCreationStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumAuctionStatusFilter<$PrismaModel = never> = {

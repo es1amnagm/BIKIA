@@ -115,6 +115,7 @@ model User {
   categoryInterests          UserInterest[]
   interestRequests           InterestRequest[]
   reviewedInterestRequests   InterestRequest[]      @relation("InterestRequestReviewer")
+  listingCreationOperations  ListingCreationOperation[]
 }
 
 model UserInterest {
@@ -246,11 +247,28 @@ model Listing {
   auction                Auction?
   orders                 Order[]
   inspectionRequests    InspectionRequest[]
+  idempotencyKey        String?
 
   @@index([companyId, status])
   @@index([categoryId, status])
   @@index([status, createdAt])
   @@index([governorate, city])
+  @@unique([createdById, idempotencyKey])
+}
+
+model ListingCreationOperation {
+  id             String                     @id @default(uuid()) @db.Uuid
+  sellerId       String                     @db.Uuid
+  idempotencyKey String
+  status          ListingCreationStatus      @default(PROCESSING)
+  listingId       String?                    @unique @db.Uuid
+  failureMessage  String?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  seller          User                       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@unique([sellerId, idempotencyKey])
+  @@index([status, updatedAt])
 }
 
 // One auction belongs to one existing Listing. Auction quantity is always
@@ -486,6 +504,7 @@ model Order {
   deliveryAddressId String?             @db.Uuid
   deliveryAddress   String?
   shippingFee       Decimal             @default(0) @db.Decimal(12, 2)
+  platformFee       Decimal             @default(0) @db.Decimal(18, 2)
   trackingToken     String?             @unique
   quantity          Decimal             @db.Decimal(14, 3)
   unitPrice         Decimal?            @db.Decimal(12, 2)
@@ -977,6 +996,12 @@ enum ListingStatus {
   PAUSED
   SOLD
   ARCHIVED
+}
+
+enum ListingCreationStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
 }
 
 enum ShippingResponsibility {

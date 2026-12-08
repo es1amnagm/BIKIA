@@ -179,6 +179,15 @@ export const ListingStatus = {
 export type ListingStatus = (typeof ListingStatus)[keyof typeof ListingStatus]
 
 
+export const ListingCreationStatus = {
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type ListingCreationStatus = (typeof ListingCreationStatus)[keyof typeof ListingCreationStatus]
+
+
 export const ShippingResponsibility = {
   SELLER: 'SELLER',
   BUYER: 'BUYER',

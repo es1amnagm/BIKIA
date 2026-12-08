@@ -5,6 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { DIRS } from '@bikia/i18n/config';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import {
+  getBotListingStatus,
+  publishBotListing,
+  sendBotMessage,
+  sendListingBotMessage,
+} from '@/api/bot';
 import styles from './BikiaChatBot.module.css';
 
 const HIDE_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -20,6 +26,20 @@ const COPY = {
     closeLabel: 'Close assistant',
     toggleFoldLabel: 'Toggle foldable dual screen',
     sendLabel: 'Send message',
+    selectMedia: 'Add listing media',
+    removeMedia: 'Remove selected media',
+    uploadRules: '3–10 images (up to 10 MB each) and 1–2 videos (up to 100 MB each).',
+    mediaError: 'Choose supported images (JPEG, PNG, WebP) and videos (MP4, MOV, WebM) within the size limits.',
+    mediaCountError: 'A listing can include at most 10 images and 2 videos.',
+    authRequired: 'Sign in to use the assistant and create listings.',
+    requestError: 'The assistant request failed:',
+    processing: 'Your listing is still processing. Its status will update here.',
+    uncertain: 'The result is not confirmed yet. Retry the same publish button; it is safe to do so.',
+    publishFailed: 'The listing was not created. You can retry the same draft or correct it.',
+    mediaProcessing: 'Your media is being checked. If this takes longer, send the same message again.',
+    retryMedia: 'Retry the same message',
+    listingCreated: 'Listing submitted for review.',
+    mediaWarning: 'Some videos could not be uploaded.',
     briefTitle: 'Bikia Brief',
     promptsTitle: 'Quick Prompts',
     shortcutsTitle: 'Jump To',
@@ -30,8 +50,6 @@ const COPY = {
       { href: '/dashboard', label: 'Dashboard' },
       { href: '/dashboard?section=profile', label: 'Profile' },
     ],
-    fallbackReply:
-      'Great question! My AI brain is ready to be connected to the AI team endpoint. Meanwhile, you can explore Listings, Auctions, or verify your company from your profile.',
   },
   ar: {
     askButton: 'Ask',
@@ -43,6 +61,20 @@ const COPY = {
     closeLabel: 'إغلاق المساعد',
     toggleFoldLabel: 'تبديل الشاشة المزدوجة',
     sendLabel: 'إرسال',
+    selectMedia: 'إضافة صور وفيديو للإعلان',
+    removeMedia: 'إزالة الملف المحدد',
+    uploadRules: 'من 3 إلى 10 صور (حتى 10 ميجا للصورة) وفيديو أو اثنان (حتى 100 ميجا لكل فيديو).',
+    mediaError: 'اختار صور JPEG أو PNG أو WebP وفيديو MP4 أو MOV أو WebM ضمن حدود الحجم.',
+    mediaCountError: 'الحد الأقصى للإعلان 10 صور وفيديوهان.',
+    authRequired: 'سجّل الدخول لاستخدام المساعد وإنشاء الإعلانات.',
+    requestError: 'تعذر تنفيذ طلب المساعد:',
+    processing: 'الإعلان ما زال قيد المعالجة. هنعرض حالته هنا.',
+    uncertain: 'لسه ما قدرناش نأكد النتيجة. أعد استخدام زر النشر نفسه؛ إعادة المحاولة آمنة.',
+    publishFailed: 'لم يتم إنشاء الإعلان. يمكنك إعادة المحاولة بنفس المسودة أو تعديلها.',
+    mediaProcessing: 'جاري فحص الملفات. لو استغرق الأمر وقتاً، أعد إرسال نفس الرسالة.',
+    retryMedia: 'إعادة إرسال نفس الرسالة',
+    listingCreated: 'تم إرسال الإعلان للمراجعة.',
+    mediaWarning: 'تعذر رفع بعض مقاطع الفيديو.',
     briefTitle: 'دليل بيكيا',
     promptsTitle: 'أسئلة سريعة',
     shortcutsTitle: 'انتقل إلى',
@@ -53,10 +85,33 @@ const COPY = {
       { href: '/dashboard', label: 'لوحة التحكم' },
       { href: '/dashboard?section=profile', label: 'الملف الشخصي' },
     ],
-    fallbackReply:
-      'سؤال ممتاز! المساعد الذكي جاهز للربط مع سيرفر الـ AI الخاص بالفريق. حالياً تقدر تتصفح الإعلانات والمزادات أو توثق شركتك من حسابك.',
   },
 };
+
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const VIDEO_TYPES = new Set(['video/mp4', 'video/quicktime', 'video/webm']);
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
+
+function createId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function getSessionId() {
+  const key = 'bikia_bot_session_id';
+  let sessionId = window.localStorage.getItem(key);
+  if (!sessionId) {
+    sessionId = createId();
+    window.localStorage.setItem(key, sessionId);
+  }
+  return sessionId;
+}
+
+function replyText(payload, fallback) {
+  const replies = Array.isArray(payload?.replies) ? payload.replies.filter(Boolean) : [];
+  return replies.join('\n') || payload?.message || fallback;
+}
 
 function RobotBot() {
   return (
@@ -78,11 +133,6 @@ function RobotBot() {
   );
 }
 
-async function askBikiaAI(_prompt, fallback) {
-  await new Promise((resolve) => window.setTimeout(resolve, 600));
-  return fallback;
-}
-
 export default function BikiaChatBot() {
   const pathname = usePathname();
   const { lang } = usePreferences();
@@ -96,10 +146,31 @@ export default function BikiaChatBot() {
   const [messages, setMessages] = useState(() => [{ id: 'welcome', from: 'bot', text: COPY.en.welcome }]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [sessionId, setSessionId] = useState('');
+  const [listingMode, setListingMode] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState([]);
+  const [mediaPreviews, setMediaPreviews] = useState([]);
+  const [mediaError, setMediaError] = useState('');
+  const [processingKey, setProcessingKey] = useState(null);
+  const [processingButton, setProcessingButton] = useState(null);
+  const [pendingMediaId, setPendingMediaId] = useState(null);
+  const [pendingMediaText, setPendingMediaText] = useState('');
   const listRef = useRef(null);
   const walkTimer = useRef(null);
 
-  useEffect(() => () => clearTimeout(walkTimer.current), []);
+  useEffect(() => {
+    setSessionId(getSessionId());
+    return () => clearTimeout(walkTimer.current);
+  }, []);
+
+  useEffect(() => {
+    const previews = selectedMedia.map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }));
+    setMediaPreviews(previews);
+    return () => previews.forEach(({ url }) => URL.revokeObjectURL(url));
+  }, [selectedMedia]);
 
   const openAssistant = () => {
     if (walking) return;
@@ -122,23 +193,363 @@ export default function BikiaChatBot() {
     }
   }, [messages, typing, open]);
 
-  if (hidden) return null;
-
   const sendText = async (raw) => {
     const text = raw.trim();
-    if (!text || typing) return;
+    if (!text || typing || pendingMediaId) return;
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, from: 'user', text }]);
     setInput('');
     setTyping(true);
-    const reply = await askBikiaAI(text, t.fallbackReply);
-    setTyping(false);
-    setMessages((prev) => [...prev, { id: `b-${Date.now()}`, from: 'bot', text: reply }]);
+    try {
+      if (listingMode && selectedMedia.length) {
+        await sendListingTurn(text);
+      } else {
+        const result = await sendBotMessage({
+          sessionId: sessionId || getSessionId(),
+          text,
+        });
+        const payload = result?.data || {};
+        const inListing = payload.state === 'listing' || payload.intent === 'create_listing';
+        if (inListing) setListingMode(true);
+        setMessages((prev) => [...prev, {
+          id: `b-${Date.now()}`,
+          from: 'bot',
+          text: replyText(payload, t.requestError),
+          buttons: payload.buttons || [],
+        }]);
+      }
+    } catch (error) {
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: error?.status === 401 || error?.status === 403
+          ? t.authRequired
+          : `${t.requestError} ${error?.message || ''}`.trim(),
+      }]);
+    } finally {
+      setTyping(false);
+    }
   };
+
+  const sendListingTurn = async (text = input.trim()) => {
+    if (typing) return;
+    const messageId = pendingMediaId || createId();
+    setPendingMediaId(messageId);
+    setPendingMediaText(text);
+    setTyping(true);
+    try {
+      const result = await sendListingBotMessage({
+        sessionId: sessionId || getSessionId(),
+        messageId,
+        text,
+        media: selectedMedia,
+      });
+      const payload = result?.data || {};
+      if (payload.state === 'PROCESSING') {
+        setMessages((prev) => [...prev, {
+          id: `b-${Date.now()}`,
+          from: 'bot',
+          text: t.mediaProcessing,
+          buttons: [{ action: 'retry_listing_message', label: t.retryMedia }],
+        }]);
+        return;
+      }
+      setListingMode(true);
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: replyText(payload, t.requestError),
+        buttons: payload.buttons || [],
+      }]);
+      setSelectedMedia([]);
+      setPendingMediaId(null);
+      setPendingMediaText('');
+      setInput('');
+    } catch (error) {
+      const requestRejected = [400, 401, 403, 413, 415].includes(error?.status);
+      if (requestRejected) {
+        setPendingMediaId(null);
+        setPendingMediaText('');
+      }
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: error?.status === 401 || error?.status === 403
+          ? t.authRequired
+          : `${t.requestError} ${error?.message || t.mediaProcessing}`.trim(),
+        buttons: requestRejected ? [] : [{ action: 'retry_listing_message', label: t.retryMedia }],
+      }]);
+    } finally {
+      setTyping(false);
+    }
+  };
+
+  const sendBotAction = async (button) => {
+    if (typing) return;
+    setMessages((prev) => [...prev, {
+      id: `u-${Date.now()}`,
+      from: 'user',
+      text: button.label || button.id,
+    }]);
+    setTyping(true);
+    try {
+      const result = await sendBotMessage({
+        sessionId: sessionId || getSessionId(),
+        text: '',
+        button: button.id,
+      });
+      const payload = result?.data || {};
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: replyText(payload, t.requestError),
+        buttons: payload.buttons || [],
+      }]);
+    } catch (error) {
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: error?.status === 401 || error?.status === 403
+          ? t.authRequired
+          : `${t.requestError} ${error?.message || ''}`.trim(),
+      }]);
+    } finally {
+      setTyping(false);
+    }
+  };
+
+  const handlePublish = async (button) => {
+    if (typing || processingKey) return;
+    setMessages((prev) => [...prev, {
+      id: `u-${Date.now()}`,
+      from: 'user',
+      text: button.label || t.listingCreated,
+    }]);
+    setTyping(true);
+    const idempotencyKey = button.idempotency_key || button.idempotencyKey;
+    try {
+      const result = await publishBotListing({
+        sessionId: sessionId || getSessionId(),
+        draftId: button.draft_id || button.draftId,
+        token: button.token,
+        idempotencyKey,
+      });
+      const payload = result?.data || {};
+      const state = payload.state || payload.publish_state;
+      const message = replyText(
+        payload,
+        state === 'COMPLETED' ? t.listingCreated : state === 'PROCESSING' ? t.processing : t.publishFailed,
+      );
+      const warning = payload.warnings?.message ? t.mediaWarning : '';
+      setMessages((prev) => [...prev, {
+        id: `b-${Date.now()}`,
+        from: 'bot',
+        text: state === 'COMPLETED'
+          ? `${message}${payload.listing_id || payload.listingId ? `\n${payload.listing_id || payload.listingId}` : ''}${warning ? `\n${warning}` : ''}`
+          : message,
+        buttons: state === 'PROCESSING' || state === 'FAILED' ? [button] : [],
+      }]);
+      if (state === 'PROCESSING') {
+        setProcessingButton(button);
+        setProcessingKey(idempotencyKey);
+      }
+      if (state === 'COMPLETED') {
+        setListingMode(false);
+        setProcessingButton(null);
+      }
+    } catch (error) {
+      if (error?.status === 401 || error?.status === 403 || error?.status === 400) {
+        setMessages((prev) => [...prev, {
+          id: `b-${Date.now()}`,
+          from: 'bot',
+          text: `${t.requestError} ${error?.message || t.publishFailed}`,
+          buttons: [button],
+        }]);
+      } else {
+        setMessages((prev) => [...prev, {
+          id: `b-${Date.now()}`,
+          from: 'bot',
+          text: t.processing,
+          buttons: [button],
+        }]);
+        setProcessingButton(button);
+        setProcessingKey(idempotencyKey);
+      }
+    } finally {
+      setTyping(false);
+    }
+  };
+
+  const handleBotButton = (button) => {
+    if (button.action === 'retry_listing_message') {
+      sendListingTurn(pendingMediaText);
+      return;
+    }
+    if (button.action === 'publish_listing') {
+      handlePublish(button);
+      return;
+    }
+    if (button.id) sendBotAction(button);
+  };
+
+  const onMediaChange = (event) => {
+    const added = Array.from(event.target.files || []);
+    event.target.value = '';
+    setMediaError('');
+    if (!added.length) return;
+    if (added.some((file) =>
+      (IMAGE_TYPES.has(file.type) && file.size > MAX_IMAGE_SIZE) ||
+      (VIDEO_TYPES.has(file.type) && file.size > MAX_VIDEO_SIZE) ||
+      (!IMAGE_TYPES.has(file.type) && !VIDEO_TYPES.has(file.type))
+    )) {
+      setMediaError(t.mediaError);
+      return;
+    }
+    const next = [...selectedMedia, ...added];
+    if (next.filter((file) => IMAGE_TYPES.has(file.type)).length > 10 ||
+        next.filter((file) => VIDEO_TYPES.has(file.type)).length > 2) {
+      setMediaError(t.mediaCountError);
+      return;
+    }
+    setSelectedMedia(next);
+  };
+
+  const removeMedia = (index) => {
+    setSelectedMedia((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+    setPendingMediaId(null);
+    setMediaError('');
+  };
+
+  useEffect(() => {
+    if (!processingKey) return undefined;
+    let active = true;
+    const poll = async () => {
+      for (let attempt = 1; attempt <= 60 && active; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        if (!active) return;
+        try {
+          const result = await getBotListingStatus(processingKey);
+          if (!active) return;
+          const status = result?.data?.state;
+          if (status === 'COMPLETED') {
+            const listingId = result?.data?.listingId;
+            setMessages((prev) => [...prev, {
+              id: `b-${Date.now()}`,
+              from: 'bot',
+              text: `${t.listingCreated}${listingId ? `\n${listingId}` : ''}`,
+            }]);
+            setProcessingButton(null);
+            setListingMode(false);
+            setProcessingKey(null);
+            return;
+          }
+          if (status === 'FAILED') {
+            setMessages((prev) => [...prev, {
+              id: `b-${Date.now()}`,
+              from: 'bot',
+              text: result?.data?.message || t.publishFailed,
+              buttons: processingButton ? [{
+                action: 'publish_listing',
+                label: t.retryMedia,
+                draft_id: processingButton.draft_id || processingButton.draftId,
+                token: processingButton.token,
+                idempotency_key: processingKey,
+              }] : [],
+            }]);
+            setProcessingButton(null);
+            setProcessingKey(null);
+            return;
+          }
+          if (status === 'NOT_FOUND' && attempt >= 3) {
+            setMessages((prev) => [...prev, {
+              id: `b-${Date.now()}`,
+              from: 'bot',
+              text: t.uncertain,
+              buttons: processingButton ? [{
+                ...processingButton,
+                action: 'publish_listing',
+                idempotency_key: processingKey,
+                label: t.retryMedia,
+              }] : [],
+            }]);
+            setProcessingButton(null);
+            setProcessingKey(null);
+            return;
+          }
+        } catch (error) {
+          if (!active) return;
+          if (error?.status === 401 || error?.status === 403) {
+            setMessages((prev) => [...prev, {
+              id: `b-${Date.now()}`,
+              from: 'bot',
+              text: t.authRequired,
+            }]);
+            setProcessingButton(null);
+            setProcessingKey(null);
+            return;
+          }
+          if (attempt >= 3) {
+            setMessages((prev) => [...prev, {
+              id: `b-${Date.now()}`,
+              from: 'bot',
+              text: t.uncertain,
+              buttons: processingButton ? [{
+                ...processingButton,
+                action: 'publish_listing',
+                idempotency_key: processingKey,
+                label: t.retryMedia,
+              }] : [],
+            }]);
+            setProcessingButton(null);
+            setProcessingKey(null);
+            return;
+          }
+        }
+      }
+      if (active) {
+        setMessages((prev) => [...prev, {
+          id: `b-${Date.now()}`,
+          from: 'bot',
+          text: t.uncertain,
+          buttons: processingButton ? [{
+            ...processingButton,
+            action: 'publish_listing',
+            idempotency_key: processingKey,
+            label: t.retryMedia,
+          }] : [],
+        }]);
+        setProcessingButton(null);
+        setProcessingKey(null);
+      }
+    };
+    poll();
+    return () => {
+      active = false;
+    };
+  }, [processingKey, processingButton, t]);
 
   const onSubmit = (event) => {
     event.preventDefault();
-    sendText(input);
+    if (input.trim()) {
+      sendText(input);
+    } else if (listingMode && selectedMedia.length && !typing && !pendingMediaId) {
+      setMessages((prev) => [...prev, {
+        id: `u-${Date.now()}`,
+        from: 'user',
+        text: `${selectedMedia.length} ${locale === 'ar' ? 'ملف' : 'files'}`,
+      }]);
+      sendListingTurn('');
+    }
   };
+
+  const mediaInputProps = {
+    type: 'file',
+    accept: 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm',
+    multiple: true,
+    onChange: onMediaChange,
+    disabled: typing || Boolean(processingKey) || Boolean(pendingMediaId),
+  };
+
+  if (hidden) return null;
 
   return (
     <div className={styles.root} dir={DIRS[locale]} lang={locale}>
@@ -188,9 +599,19 @@ export default function BikiaChatBot() {
                 <div className={styles.messages} ref={listRef}>
                   {messages.map((msg) => (
                     <div key={msg.id} className={msg.from === 'user' ? styles.bubbleUser : styles.bubbleBot}>
-                      {msg.text}
+                      <div>{msg.text}</div>
+                      {msg.buttons?.map((button, index) => {
+                        const buttonProps = {
+                          type: 'button',
+                          className: styles.actionButton,
+                          onClick: () => handleBotButton(button),
+                          disabled: typing || Boolean(processingKey),
+                        };
+                        return <button key={`${msg.id}-button-${index}`} {...buttonProps}>{button.label || button.title || t.listingCreated}</button>;
+                      })}
                     </div>
                   ))}
+                  {processingKey && <div className={styles.bubbleBot}>{t.processing}</div>}
                   {typing && (
                     <div className={styles.bubbleBot}>
                       <span className={styles.typing} aria-label="Typing">
@@ -212,12 +633,41 @@ export default function BikiaChatBot() {
 
                 <form className={styles.form} onSubmit={onSubmit}>
                   <input type="text" className={styles.input} value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.placeholder} aria-label={t.placeholder} />
-                  <button type="submit" className={styles.sendBtn} disabled={!input.trim() || typing} aria-label={t.sendLabel}>
+                  <button type="submit" className={styles.sendBtn} disabled={(!input.trim() && !(listingMode && selectedMedia.length)) || typing || Boolean(pendingMediaId)} aria-label={t.sendLabel}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2">
                       <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </button>
                 </form>
+                {listingMode && (
+                  <div className={styles.mediaControls}>
+                    <label className={styles.mediaPicker}>
+                      {t.selectMedia}
+                      <input {...mediaInputProps} />
+                    </label>
+                    <span className={styles.uploadRules}>{t.uploadRules}</span>
+                    {mediaError && <p className={styles.mediaError} role="alert">{mediaError}</p>}
+                    {mediaPreviews.length > 0 && (
+                      <div className={styles.mediaPreviewList}>
+                        {mediaPreviews.map(({ file, url }, index) => {
+                          const removeButtonProps = {
+                            type: 'button',
+                            onClick: () => removeMedia(index),
+                            'aria-label': `${t.removeMedia}: ${file.name}`,
+                            disabled: typing || Boolean(processingKey) || Boolean(pendingMediaId),
+                          };
+                          return (
+                            <div key={`${file.name}-${index}`} className={styles.mediaPreview}>
+                              {IMAGE_TYPES.has(file.type) ? <img src={url} alt={file.name} /> : <video src={url} controls preload="metadata" />}
+                              <span title={file.name}>{file.name}</span>
+                              <button {...removeButtonProps}>×</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {!singlePane && <div className={styles.foldHinge} aria-hidden />}

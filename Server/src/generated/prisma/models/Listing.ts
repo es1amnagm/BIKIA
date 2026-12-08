@@ -69,6 +69,7 @@ export type ListingMinAggregateOutputType = {
   categoryId: string | null
   reservedQuantity: runtime.Decimal | null
   salesMethod: $Enums.SalesMethod | null
+  idempotencyKey: string | null
 }
 
 export type ListingMaxAggregateOutputType = {
@@ -98,6 +99,7 @@ export type ListingMaxAggregateOutputType = {
   categoryId: string | null
   reservedQuantity: runtime.Decimal | null
   salesMethod: $Enums.SalesMethod | null
+  idempotencyKey: string | null
 }
 
 export type ListingCountAggregateOutputType = {
@@ -128,6 +130,7 @@ export type ListingCountAggregateOutputType = {
   categoryId: number
   reservedQuantity: number
   salesMethod: number
+  idempotencyKey: number
   _all: number
 }
 
@@ -175,6 +178,7 @@ export type ListingMinAggregateInputType = {
   categoryId?: true
   reservedQuantity?: true
   salesMethod?: true
+  idempotencyKey?: true
 }
 
 export type ListingMaxAggregateInputType = {
@@ -204,6 +208,7 @@ export type ListingMaxAggregateInputType = {
   categoryId?: true
   reservedQuantity?: true
   salesMethod?: true
+  idempotencyKey?: true
 }
 
 export type ListingCountAggregateInputType = {
@@ -234,6 +239,7 @@ export type ListingCountAggregateInputType = {
   categoryId?: true
   reservedQuantity?: true
   salesMethod?: true
+  idempotencyKey?: true
   _all?: true
 }
 
@@ -351,6 +357,7 @@ export type ListingGroupByOutputType = {
   categoryId: string
   reservedQuantity: runtime.Decimal
   salesMethod: $Enums.SalesMethod
+  idempotencyKey: string | null
   _count: ListingCountAggregateOutputType | null
   _avg: ListingAvgAggregateOutputType | null
   _sum: ListingSumAggregateOutputType | null
@@ -404,6 +411,7 @@ export type ListingWhereInput = {
   categoryId?: Prisma.UuidFilter<"Listing"> | string
   reservedQuantity?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFilter<"Listing"> | $Enums.SalesMethod
+  idempotencyKey?: Prisma.StringNullableFilter<"Listing"> | string | null
   category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -446,6 +454,7 @@ export type ListingOrderByWithRelationInput = {
   categoryId?: Prisma.SortOrder
   reservedQuantity?: Prisma.SortOrder
   salesMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.MaterialCategoryOrderByWithRelationInput
   company?: Prisma.CompanyOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
@@ -462,6 +471,7 @@ export type ListingOrderByWithRelationInput = {
 
 export type ListingWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  createdById_idempotencyKey?: Prisma.ListingCreatedByIdIdempotencyKeyCompoundUniqueInput
   AND?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
   OR?: Prisma.ListingWhereInput[]
   NOT?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
@@ -491,6 +501,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   categoryId?: Prisma.UuidFilter<"Listing"> | string
   reservedQuantity?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFilter<"Listing"> | $Enums.SalesMethod
+  idempotencyKey?: Prisma.StringNullableFilter<"Listing"> | string | null
   category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -503,7 +514,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   auction?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
   orders?: Prisma.OrderListRelationFilter
   inspectionRequests?: Prisma.InspectionRequestListRelationFilter
-}, "id">
+}, "id" | "createdById_idempotencyKey">
 
 export type ListingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -533,6 +544,7 @@ export type ListingOrderByWithAggregationInput = {
   categoryId?: Prisma.SortOrder
   reservedQuantity?: Prisma.SortOrder
   salesMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ListingCountOrderByAggregateInput
   _avg?: Prisma.ListingAvgOrderByAggregateInput
   _max?: Prisma.ListingMaxOrderByAggregateInput
@@ -571,6 +583,7 @@ export type ListingScalarWhereWithAggregatesInput = {
   categoryId?: Prisma.UuidWithAggregatesFilter<"Listing"> | string
   reservedQuantity?: Prisma.DecimalWithAggregatesFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodWithAggregatesFilter<"Listing"> | $Enums.SalesMethod
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
 }
 
 export type ListingCreateInput = {
@@ -597,6 +610,7 @@ export type ListingCreateInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -639,6 +653,7 @@ export type ListingUncheckedCreateInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -673,6 +688,7 @@ export type ListingUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -715,6 +731,7 @@ export type ListingUncheckedUpdateInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -753,6 +770,7 @@ export type ListingCreateManyInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
 }
 
 export type ListingUpdateManyMutationInput = {
@@ -779,6 +797,7 @@ export type ListingUpdateManyMutationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingUncheckedUpdateManyInput = {
@@ -809,6 +828,7 @@ export type ListingUncheckedUpdateManyInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingListRelationFilter = {
@@ -819,6 +839,11 @@ export type ListingListRelationFilter = {
 
 export type ListingOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ListingCreatedByIdIdempotencyKeyCompoundUniqueInput = {
+  createdById: string
+  idempotencyKey: string
 }
 
 export type ListingCountOrderByAggregateInput = {
@@ -849,6 +874,7 @@ export type ListingCountOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   reservedQuantity?: Prisma.SortOrder
   salesMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
 }
 
 export type ListingAvgOrderByAggregateInput = {
@@ -886,6 +912,7 @@ export type ListingMaxOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   reservedQuantity?: Prisma.SortOrder
   salesMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
 }
 
 export type ListingMinOrderByAggregateInput = {
@@ -915,6 +942,7 @@ export type ListingMinOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   reservedQuantity?: Prisma.SortOrder
   salesMethod?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
 }
 
 export type ListingSumOrderByAggregateInput = {
@@ -1273,6 +1301,7 @@ export type ListingCreateWithoutCompanyInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
@@ -1313,6 +1342,7 @@ export type ListingUncheckedCreateWithoutCompanyInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -1380,6 +1410,7 @@ export type ListingScalarWhereInput = {
   categoryId?: Prisma.UuidFilter<"Listing"> | string
   reservedQuantity?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFilter<"Listing"> | $Enums.SalesMethod
+  idempotencyKey?: Prisma.StringNullableFilter<"Listing"> | string | null
 }
 
 export type ListingCreateWithoutCreatedByInput = {
@@ -1406,6 +1437,7 @@ export type ListingCreateWithoutCreatedByInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
@@ -1446,6 +1478,7 @@ export type ListingUncheckedCreateWithoutCreatedByInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -1490,6 +1523,7 @@ export type ListingCreateWithoutManagerInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -1530,6 +1564,7 @@ export type ListingUncheckedCreateWithoutManagerInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -1606,6 +1641,7 @@ export type ListingCreateWithoutAuctionInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -1647,6 +1683,7 @@ export type ListingUncheckedCreateWithoutAuctionInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -1696,6 +1733,7 @@ export type ListingUpdateWithoutAuctionInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -1737,6 +1775,7 @@ export type ListingUncheckedUpdateWithoutAuctionInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -1770,6 +1809,7 @@ export type ListingCreateWithoutInspectionRequestsInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -1811,6 +1851,7 @@ export type ListingUncheckedCreateWithoutInspectionRequestsInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -1860,6 +1901,7 @@ export type ListingUpdateWithoutInspectionRequestsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -1901,6 +1943,7 @@ export type ListingUncheckedUpdateWithoutInspectionRequestsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -1934,6 +1977,7 @@ export type ListingCreateWithoutOrdersInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -1975,6 +2019,7 @@ export type ListingUncheckedCreateWithoutOrdersInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -2024,6 +2069,7 @@ export type ListingUpdateWithoutOrdersInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2065,6 +2111,7 @@ export type ListingUncheckedUpdateWithoutOrdersInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -2098,6 +2145,7 @@ export type ListingCreateWithoutHistoryInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -2139,6 +2187,7 @@ export type ListingUncheckedCreateWithoutHistoryInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
@@ -2188,6 +2237,7 @@ export type ListingUpdateWithoutHistoryInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2229,6 +2279,7 @@ export type ListingUncheckedUpdateWithoutHistoryInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
@@ -2262,6 +2313,7 @@ export type ListingCreateWithoutMediaInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -2303,6 +2355,7 @@ export type ListingUncheckedCreateWithoutMediaInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
@@ -2352,6 +2405,7 @@ export type ListingUpdateWithoutMediaInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2393,6 +2447,7 @@ export type ListingUncheckedUpdateWithoutMediaInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
@@ -2426,6 +2481,7 @@ export type ListingCreateWithoutPurchaseRequestsInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -2467,6 +2523,7 @@ export type ListingUncheckedCreateWithoutPurchaseRequestsInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -2516,6 +2573,7 @@ export type ListingUpdateWithoutPurchaseRequestsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2557,6 +2615,7 @@ export type ListingUncheckedUpdateWithoutPurchaseRequestsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -2590,6 +2649,7 @@ export type ListingCreateWithoutDocumentsInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -2631,6 +2691,7 @@ export type ListingUncheckedCreateWithoutDocumentsInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
@@ -2680,6 +2741,7 @@ export type ListingUpdateWithoutDocumentsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2721,6 +2783,7 @@ export type ListingUncheckedUpdateWithoutDocumentsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
@@ -2754,6 +2817,7 @@ export type ListingCreateWithoutReviewsInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
@@ -2795,6 +2859,7 @@ export type ListingUncheckedCreateWithoutReviewsInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -2844,6 +2909,7 @@ export type ListingUpdateWithoutReviewsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -2885,6 +2951,7 @@ export type ListingUncheckedUpdateWithoutReviewsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -2918,6 +2985,7 @@ export type ListingCreateWithoutCategoryInput = {
   publishedAt?: Date | string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
@@ -2958,6 +3026,7 @@ export type ListingUncheckedCreateWithoutCategoryInput = {
   managerId?: string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
@@ -3021,6 +3090,7 @@ export type ListingCreateManyCompanyInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
 }
 
 export type ListingUpdateWithoutCompanyInput = {
@@ -3047,6 +3117,7 @@ export type ListingUpdateWithoutCompanyInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
@@ -3087,6 +3158,7 @@ export type ListingUncheckedUpdateWithoutCompanyInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -3124,6 +3196,7 @@ export type ListingUncheckedUpdateManyWithoutCompanyInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingCreateManyCreatedByInput = {
@@ -3153,6 +3226,7 @@ export type ListingCreateManyCreatedByInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
 }
 
 export type ListingCreateManyManagerInput = {
@@ -3182,6 +3256,7 @@ export type ListingCreateManyManagerInput = {
   categoryId: string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
 }
 
 export type ListingUpdateWithoutCreatedByInput = {
@@ -3208,6 +3283,7 @@ export type ListingUpdateWithoutCreatedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
@@ -3248,6 +3324,7 @@ export type ListingUncheckedUpdateWithoutCreatedByInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -3285,6 +3362,7 @@ export type ListingUncheckedUpdateManyWithoutCreatedByInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingUpdateWithoutManagerInput = {
@@ -3311,6 +3389,7 @@ export type ListingUpdateWithoutManagerInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
@@ -3351,6 +3430,7 @@ export type ListingUncheckedUpdateWithoutManagerInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -3388,6 +3468,7 @@ export type ListingUncheckedUpdateManyWithoutManagerInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingCreateManyCategoryInput = {
@@ -3417,6 +3498,7 @@ export type ListingCreateManyCategoryInput = {
   managerId?: string | null
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: $Enums.SalesMethod
+  idempotencyKey?: string | null
 }
 
 export type ListingUpdateWithoutCategoryInput = {
@@ -3443,6 +3525,7 @@ export type ListingUpdateWithoutCategoryInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
@@ -3483,6 +3566,7 @@ export type ListingUncheckedUpdateWithoutCategoryInput = {
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
@@ -3520,6 +3604,7 @@ export type ListingUncheckedUpdateManyWithoutCategoryInput = {
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   salesMethod?: Prisma.EnumSalesMethodFieldUpdateOperationsInput | $Enums.SalesMethod
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -3635,6 +3720,7 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   categoryId?: boolean
   reservedQuantity?: boolean
   salesMethod?: boolean
+  idempotencyKey?: boolean
   category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3678,6 +3764,7 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   categoryId?: boolean
   reservedQuantity?: boolean
   salesMethod?: boolean
+  idempotencyKey?: boolean
   category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3712,6 +3799,7 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   categoryId?: boolean
   reservedQuantity?: boolean
   salesMethod?: boolean
+  idempotencyKey?: boolean
   category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3746,9 +3834,10 @@ export type ListingSelectScalar = {
   categoryId?: boolean
   reservedQuantity?: boolean
   salesMethod?: boolean
+  idempotencyKey?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "status" | "price" | "totalQuantity" | "availableQuantity" | "minimumOrderQuantity" | "unit" | "condition" | "storageRequirements" | "defects" | "specifications" | "governorate" | "city" | "fullAddress" | "shippingResponsibility" | "createdAt" | "updatedAt" | "publishedAt" | "companyId" | "createdById" | "managerId" | "categoryId" | "reservedQuantity" | "salesMethod", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "status" | "price" | "totalQuantity" | "availableQuantity" | "minimumOrderQuantity" | "unit" | "condition" | "storageRequirements" | "defects" | "specifications" | "governorate" | "city" | "fullAddress" | "shippingResponsibility" | "createdAt" | "updatedAt" | "publishedAt" | "companyId" | "createdById" | "managerId" | "categoryId" | "reservedQuantity" | "salesMethod" | "idempotencyKey", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -3821,6 +3910,7 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     categoryId: string
     reservedQuantity: runtime.Decimal
     salesMethod: $Enums.SalesMethod
+    idempotencyKey: string | null
   }, ExtArgs["result"]["listing"]>
   composites: {}
 }
@@ -4283,6 +4373,7 @@ export interface ListingFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Listing", 'String'>
   readonly reservedQuantity: Prisma.FieldRef<"Listing", 'Decimal'>
   readonly salesMethod: Prisma.FieldRef<"Listing", 'SalesMethod'>
+  readonly idempotencyKey: Prisma.FieldRef<"Listing", 'String'>
 }
     
 

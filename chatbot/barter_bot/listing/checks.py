@@ -21,6 +21,8 @@ class MediaItem:
     filename: str
     content: bytes | None = None
     path: str | None = None
+    content_type: str | None = None
+    temporary: bool = False
 
     @property
     def size(self) -> int:
@@ -43,6 +45,11 @@ class MediaItem:
     @property
     def is_video(self) -> bool:
         return self.filename.lower().endswith(VIDEO_EXTENSIONS)
+
+    def cleanup(self) -> None:
+        if self.temporary and self.path and os.path.exists(self.path):
+            os.unlink(self.path)
+        self.temporary = False
 
 
 def _materialize(item: MediaItem) -> tuple[str, Callable[[], None]]:

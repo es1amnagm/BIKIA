@@ -17,6 +17,7 @@ import {
 
 test("support ticket creation and ownership listing are scoped to the authenticated user", async () => {
     const supportTicket = {
+        findFirst: async () => null,
         create: async ({ data }) => ({ id: "ticket-1", ...data }),
         findMany: async () => [{ id: "ticket-1", userId: "buyer-1", status: "OPEN" }],
         count: async () => 1,

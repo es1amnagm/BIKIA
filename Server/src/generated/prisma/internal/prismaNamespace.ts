@@ -406,6 +406,7 @@ export const ModelName = {
   Role: 'Role',
   Invitation: 'Invitation',
   Listing: 'Listing',
+  ListingCreationOperation: 'ListingCreationOperation',
   Auction: 'Auction',
   Bid: 'Bid',
   AuctionDeposit: 'AuctionDeposit',
@@ -449,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyDocument" | "user" | "userInterest" | "interestRequest" | "address" | "role" | "invitation" | "listing" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "walletTransfer" | "inspectionRequest" | "order" | "conversation" | "chatMessage" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "shippingRate" | "materialCategory"
+    modelProps: "company" | "companyDocument" | "user" | "userInterest" | "interestRequest" | "address" | "role" | "invitation" | "listing" | "listingCreationOperation" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "walletTransfer" | "inspectionRequest" | "order" | "conversation" | "chatMessage" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "shippingRate" | "materialCategory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1116,6 +1117,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ListingCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ListingCountAggregateOutputType> | number
+        }
+      }
+    }
+    ListingCreationOperation: {
+      payload: Prisma.$ListingCreationOperationPayload<ExtArgs>
+      fields: Prisma.ListingCreationOperationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ListingCreationOperationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ListingCreationOperationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        findFirst: {
+          args: Prisma.ListingCreationOperationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ListingCreationOperationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        findMany: {
+          args: Prisma.ListingCreationOperationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>[]
+        }
+        create: {
+          args: Prisma.ListingCreationOperationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        createMany: {
+          args: Prisma.ListingCreationOperationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ListingCreationOperationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>[]
+        }
+        delete: {
+          args: Prisma.ListingCreationOperationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        update: {
+          args: Prisma.ListingCreationOperationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ListingCreationOperationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ListingCreationOperationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ListingCreationOperationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ListingCreationOperationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingCreationOperationPayload>
+        }
+        aggregate: {
+          args: Prisma.ListingCreationOperationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateListingCreationOperation>
+        }
+        groupBy: {
+          args: Prisma.ListingCreationOperationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListingCreationOperationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ListingCreationOperationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListingCreationOperationCountAggregateOutputType> | number
         }
       }
     }
@@ -3391,10 +3466,25 @@ export const ListingScalarFieldEnum = {
   managerId: 'managerId',
   categoryId: 'categoryId',
   reservedQuantity: 'reservedQuantity',
-  salesMethod: 'salesMethod'
+  salesMethod: 'salesMethod',
+  idempotencyKey: 'idempotencyKey'
 } as const
 
 export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
+
+
+export const ListingCreationOperationScalarFieldEnum = {
+  id: 'id',
+  sellerId: 'sellerId',
+  idempotencyKey: 'idempotencyKey',
+  status: 'status',
+  listingId: 'listingId',
+  failureMessage: 'failureMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ListingCreationOperationScalarFieldEnum = (typeof ListingCreationOperationScalarFieldEnum)[keyof typeof ListingCreationOperationScalarFieldEnum]
 
 
 export const AuctionScalarFieldEnum = {
@@ -3576,6 +3666,7 @@ export const OrderScalarFieldEnum = {
   deliveryAddressId: 'deliveryAddressId',
   deliveryAddress: 'deliveryAddress',
   shippingFee: 'shippingFee',
+  platformFee: 'platformFee',
   trackingToken: 'trackingToken',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
@@ -4172,6 +4263,20 @@ export type ListEnumSalesMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'ListingCreationStatus'
+ */
+export type EnumListingCreationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingCreationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ListingCreationStatus[]'
+ */
+export type ListEnumListingCreationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingCreationStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AuctionStatus'
  */
 export type EnumAuctionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuctionStatus'>
@@ -4582,6 +4687,7 @@ export type GlobalOmitConfig = {
   role?: Prisma.RoleOmit
   invitation?: Prisma.InvitationOmit
   listing?: Prisma.ListingOmit
+  listingCreationOperation?: Prisma.ListingCreationOperationOmit
   auction?: Prisma.AuctionOmit
   bid?: Prisma.BidOmit
   auctionDeposit?: Prisma.AuctionDepositOmit

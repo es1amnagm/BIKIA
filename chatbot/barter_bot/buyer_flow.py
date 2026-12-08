@@ -58,10 +58,13 @@ BUY_CUES = ("عايز", "عاوز", "محتاج", "بدور", "بدور على",
 
 class BuyerFlow:
     def __init__(self, bot, search=None, composer=None, max_questions=MAX_QUESTIONS,
-                 max_results=MAX_RESULTS):
+                 max_results=MAX_RESULTS, demands=None):
         self.bot = bot
         self.search = search
         self.composer = composer
+        # Demand alerts are off unless the caller hands in a switch that is on. With None the
+        # flow is exactly what it was before: alternatives, then a plain abstention.
+        self.demands = demands
         self.max_questions = max_questions
         self.max_results = max_results
 
@@ -92,6 +95,8 @@ class BuyerFlow:
             sess.slots["condition"] = val
             sess.step = None
             return self.advance(sess)
+        if kind == "notify_me":
+            return self._notify(sess)
         return self.bot._r(sess, ["الزرار ده مش متاح دلوقتي."], state=sess.step or "search_buy")
 
     # ------------------------------------------------------------------ extraction
@@ -226,9 +231,12 @@ class BuyerFlow:
             return self._stay(sess, [self._summary_text(sess) + "هبعت طلب البحث للمنصة."], act)
 
         tried = []
+        missing = None
         for relax in ((), ("condition",), ("condition", "city"), ("condition", "city", "budget")):
             act = self.action(sess, relax)
             result = self.search(act)
+            if isinstance(getattr(result, "missing_demand", None), dict):
+                missing = result.missing_demand
             if result is None:
                 return self._stay(sess, ["البحث في إعلانات المنصة مش متاح دلوقتي."],
                                   self.action(sess))
@@ -244,10 +252,39 @@ class BuyerFlow:
             tried.append(relax)
 
         closest = self.search(self.action(sess, ("condition", "city", "budget", "quantity")))
+        if isinstance(getattr(closest, "missing_demand", None), dict):
+            missing = closest.missing_demand
         if closest is not None and closest.status == "ok":
             return self._show(sess, closest, ("condition", "city", "budget", "quantity"), nothing=True)
-        return self._stay(sess, [self._summary_text(sess) + "مفيش حاجة متاحة تطابق طلبك دلوقتي."],
-                          self.action(sess))
+        return self._abstain(sess, missing)
+
+    def _abstain(self, sess, missing=None):
+        """Nothing matched. The demand alert is offered only if its switch is on and the route
+        answers; otherwise this is the plain abstention the bot always gave."""
+        from .dialogue import btn  # deferred: dialogue imports this module
+
+        lines = [self._summary_text(sess) + "مفيش حاجة متاحة تطابق طلبك دلوقتي."]
+        buttons = []
+        offer = self.demands.offer(missing, sess.slots) if self.demands is not None else None
+        if offer is not None:
+            payload, question, button = offer
+            sess.slots["_demand"] = payload
+            lines.append(question)
+            buttons = [btn(*button)]
+        return self._stay(sess, lines, self.action(sess), buttons=buttons)
+
+    def _notify(self, sess):
+        """The one write in this flow: the buyer pressed the button, so we post their demand."""
+        from .demand import UNAVAILABLE_AR
+
+        payload = sess.slots.pop("_demand", None)
+        if not payload:
+            return self.bot._r(sess, ["مفيش طلب محفوظ أعرضه تاني. اكتب طلبك وأنا أدور من جديد."],
+                               state="search_buy")
+        if self.demands is None:
+            return self.bot._r(sess, [UNAVAILABLE_AR], state="search_buy")
+        result = self.demands.create(payload, token=sess.slots.get("_account_token"))
+        return self.bot._r(sess, [result.message_ar], state="search_buy")
 
     def _show(self, sess, result, relax, nothing=False):
         s = sess.slots
@@ -267,15 +304,25 @@ class BuyerFlow:
                                             fallback=lines, closest=closest)
             if composed.source == "model":
                 lines = [line for line in composed.text.splitlines() if line.strip()]
-        return self._stay(sess, lines, self.action(sess))
+        buttons = []
+        if nothing and self.demands is not None:
+            from .dialogue import btn  # deferred: dialogue imports this module
 
-    def _stay(self, sess, lines, action):
+            offer = self.demands.offer(getattr(result, "missing_demand", None), s)
+            if offer is not None:
+                payload, question, button = offer
+                s["_demand"] = payload
+                lines.append(question)
+                buttons = [btn(*button)]
+        return self._stay(sess, lines, self.action(sess), buttons=buttons)
+
+    def _stay(self, sess, lines, action, buttons=None):
         """Answer, keep the slots, and stay in search mode so a correction re-runs the search."""
         from .dialogue import Reply  # deferred: dialogue imports this module
 
         sess.step = None
         sess.options = []
-        return Reply(text=list(lines), buttons=[], action=action, state="search_buy")
+        return Reply(text=list(lines), buttons=list(buttons or []), action=action, state="search_buy")
 
     def _summary_text(self, sess):
         s = sess.slots

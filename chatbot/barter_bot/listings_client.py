@@ -72,6 +72,9 @@ class SearchResult:
     query: dict = field(default_factory=dict)
     detail: str | None = None
     filtered_out: int = 0
+    # The AI service's own read of what the buyer wanted and could not get. Carried through
+    # untouched so the demand alert can use it; nothing reads it unless that switch is on.
+    missing_demand: dict | None = None
 
     @property
     def ok(self) -> bool:
@@ -84,6 +87,7 @@ class SearchResult:
             "query": dict(self.query),
             "detail": self.detail,
             "filtered_out": self.filtered_out,
+            "missing_demand": dict(self.missing_demand) if self.missing_demand else None,
         }
 
 
@@ -329,8 +333,8 @@ class ListingsClient:
         return self._remember("listings", list(rows)) if rows is not None else None
 
     def _ai_search_rows(self, action: Mapping[str, Any],
-                        query: Mapping[str, Any]) -> list[dict] | None:
-        """Their listings, ranked by the AI service. None means it did not answer."""
+                        query: Mapping[str, Any]) -> tuple[list[dict], dict | None] | None:
+        """Their listings ranked by the AI service, with its missing_demand. None = no answer."""
         if not self.ai_search_url:
             return None
         text = _text(action.get("text")) or _text(query.get("q"))
@@ -359,7 +363,10 @@ class ListingsClient:
         exact = answer.get("exact_listing_ids") or []
         ids = exact or (answer.get("alternative_listing_ids") or [])
         chosen = {"exact_listing_ids": ids, "alternative_listing_ids": []}
-        return self._remember("ai:" + text, ordered_rows(chosen, rows))
+        missing = answer.get("missing_demand")
+        if not isinstance(missing, Mapping):
+            missing = None
+        return self._remember("ai:" + text, (ordered_rows(chosen, rows), dict(missing) if missing else None))
 
     def _headers(self) -> dict:
         headers = {"Accept": "application/json"}
@@ -399,9 +406,10 @@ class ListingsClient:
                 status=STATUS_UNKNOWN_MATERIAL,
                 detail="no material or catalogue item in the action",
             )
-        ai_rows = self._ai_search_rows(action, query)
-        if ai_rows is not None:
-            return self._finish(ai_rows, query, action)
+        ai = self._ai_search_rows(action, query)
+        if ai is not None:
+            ai_rows, missing = ai
+            return self._finish(ai_rows, query, action, missing_demand=missing)
         answered, rows = self._semantic_rows(action, query)
         if answered:
             return self._finish(rows, query, action)
@@ -431,7 +439,7 @@ class ListingsClient:
         return self._finish(rows, query, action)
 
     def _finish(self, rows: Iterable[Mapping[str, Any]], query: dict,
-                action: Mapping[str, Any]) -> SearchResult:
+                action: Mapping[str, Any], missing_demand: dict | None = None) -> SearchResult:
         quantity = action.get("quantity")
         wanted = _num(quantity.get("value")) if isinstance(quantity, Mapping) else _num(quantity)
         wanted_unit = _text(quantity.get("unit")) if isinstance(quantity, Mapping) else None
@@ -457,6 +465,7 @@ class ListingsClient:
             listings.append(item)
         if not listings:
             return SearchResult(status=STATUS_EMPTY, query=query, filtered_out=dropped,
+                                missing_demand=missing_demand,
                                 detail="no listing matched" if not dropped else
                                        "every match was short on quantity or above the asked minimum order")
         return SearchResult(status=STATUS_OK, listings=listings[: self.limit],

@@ -68,9 +68,9 @@ def btn(i, label):
 
 class Bot:
     def __init__(self, retriever: PriceRetriever, classifier: IntentClassifier, search=None,
-                 composer=None):
+                 composer=None, demands=None):
         self.ret, self.clf = retriever, classifier
-        self.buyer = BuyerFlow(self, search, composer)
+        self.buyer = BuyerFlow(self, search, composer, demands=demands)
 
     # ---------------------------------------------------------------- public
     def handle(self, sess: Session, text: str, button: str | None = None) -> Reply:

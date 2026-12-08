@@ -25,3 +25,23 @@ def tokens(text: str):
 def strip_al(tok: str) -> str:
     """Drop the definite article so 'الحديد' and 'حديد' match."""
     return tok[2:] if tok.startswith("ال") and len(tok) > 4 else tok
+
+
+_SUFFIXES = ("ات", "ين", "ون", "ها", "هم", "ه", "ي")
+
+
+def stem(tok: str) -> str:
+    """Strip the article and up to two common suffixes, so a cue never depends on one form.
+
+    "إحصائيات" -> "احصائ", "بياناتي" -> "بيان", "الشكاوى" -> "شكاو".
+    """
+    out = strip_al(tok)
+    for _ in range(2):
+        for suffix in _SUFFIXES:
+            if out.endswith(suffix) and len(out) - len(suffix) >= 3:
+                out = out[: -len(suffix)]
+                break
+        else:
+            break
+    # "إحصائيات" normalises to "احصاييات" and "إحصائيات" to "احصائيات"; fold both hamza spellings
+    return out.replace("اي", "ا").replace("ائ", "ا")

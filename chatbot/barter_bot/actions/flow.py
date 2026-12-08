@@ -125,7 +125,8 @@ class ActionFlow:
     def from_env(cls, find_listing: Callable[[str], Sequence[str]] | None = None) -> "ActionFlow":
         from .router import ModelIntent
         registry = Registry.load()
-        router = Router(registry, model=ModelIntent.from_env(), find_listing=find_listing)
+        router = Router(registry, model=ModelIntent.from_env(), find_listing=find_listing,
+                        compact=True)
         return cls(registry, router, Executor.from_env())
 
     # -- entry point -------------------------------------------------------

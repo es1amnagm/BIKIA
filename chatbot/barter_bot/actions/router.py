@@ -112,6 +112,9 @@ _TRUE_WORDS = ("اه", "ايوه", "نعم", "true", "yes", "1", "مفعل")
 _FALSE_WORDS = ("لا", "لأ", "false", "no", "0", "مقفول")
 
 
+from ..textnorm import stem, tokens as ar_tokens
+
+
 def normalise(text: str) -> str:
     """Lowercase, drop diacritics and tatweel, unify alef/ya/ta-marbuta, keep digits and spaces."""
     out = (text or "").translate(_AR_DIGITS).lower()
@@ -122,9 +125,29 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", out).strip()
 
 
+# Read-shaped phrasings real users type without a verb: "وريني إعلاناتي", "المحفظة",
+# "كام إشعار مش مقروء". Compared as stems, so "الرصيد" and "رصيد", "إحصائيات" and "إحصائية"
+# all match the same cue; a cue must never depend on one grammatical form of a word.
+_READ_CUES = (
+    "وريني", "اعرض", "عرض", "قولي", "بيانات", "عندي", "كام", "فاضل", "رصيد",
+    "محفظه", "اشعار", "اعلان", "اوردر", "طلب", "معاين", "اهتمام", "فلتر", "ارقام",
+    "رقم", "احصائ", "احصائيه", "داشبورد", "مستخدم", "نزاع", "شكوي", "شكاوي", "مراجعه", "مالي", "سجل",
+    "حاله", "تصنيف", "تقرير", "فاتوره", "شركه", "عضو", "دعوه", "كوين", "معامله",
+)
+
+# A buyer looking for goods is a search, not a command: it must not reach the model.
+_SEARCH_CUES = ("بكام", "بكم", "محتاج", "مطلوب", "اشتري", "بسعر", "سعر النهارده", "بدور علي")
+
+_READ_STEMS = frozenset(stem(word) for word in _READ_CUES)
+_COMMAND_STEMS = frozenset(stem(word) for word in COMMAND_VERBS)
+_SEARCH_STEMS = frozenset(stem(word) for word in _SEARCH_CUES)
+
+
 def looks_like_command(text: str) -> bool:
-    norm = normalise(text)
-    return any(verb in norm for verb in COMMAND_VERBS)
+    words = {stem(word) for word in ar_tokens(text)}
+    if words & _SEARCH_STEMS:
+        return False
+    return bool(words & (_READ_STEMS | _COMMAND_STEMS))
 
 
 def coerce_value(spec: Mapping[str, Any], raw: Any) -> Any:
@@ -210,6 +233,17 @@ MODEL_SYSTEM = """انت بتفهم طلب مستخدم على منصة خاما
 رجّع JSON بس بالشكل: {"action": "...", "params": {...}, "missing": ["..."], "candidates": ["..."]}"""
 
 
+COMPACT_SYSTEM = """انت بتختار الإجراء المناسب من قائمة مختصرة: اسم الإجراء ونطاقه بس.
+رجّع JSON بس بالشكل: {"candidates": ["اسم", "اسم"]} بحد أقصى ٣ أسماء من القائمة.
+لو مفيش إجراء مناسب للطلب، رجّع {"candidates": []} من غير أي كلام تاني."""
+
+
+def _scope(summary: str, limit: int = 7) -> str:
+    """A short scope line for the compact index: the summary without its parenthetical."""
+    text = re.sub(r"\([^)]*\)", " ", summary or "")
+    return " ".join(text.split()[:limit])
+
+
 class ModelIntent:
     """Asks the model to name an action, then filters its answer through the registry."""
 
@@ -221,6 +255,25 @@ class ModelIntent:
         from ..composer import Composer  # one key, one provider, already wired
         composer = Composer.from_env()
         return cls(composer.transport)
+
+    def classify_compact(self, text: str, actions: Sequence[Action]) -> list[str] | None:
+        """Stage 1: name only, from a compact index of every action the account may use."""
+        if self.transport is None or not actions:
+            return None
+        payload = {"message": text,
+                   "actions": [{"name": a.name, "scope": _scope(a.summary_ar)} for a in actions]}
+        try:
+            raw = self.transport({"system": COMPACT_SYSTEM,
+                                  "user": json.dumps(payload, ensure_ascii=False)})
+        except Exception:
+            return None
+        answer = _parse_model_answer(raw)
+        if not answer:
+            return None
+        names = list(answer.get("candidates") or ())
+        if answer.get("action"):
+            names.insert(0, answer["action"])
+        return [n for n in names if isinstance(n, str)][:3]
 
     def classify(self, text: str, actions: Sequence[Action]) -> dict[str, Any] | None:
         if self.transport is None or not actions:
@@ -276,9 +329,11 @@ def _field_in_text(action: Action, norm: str) -> str | None:
 
 class Router:
     def __init__(self, registry: Registry, model: ModelIntent | None = None,
-                 find_listing: Callable[[str], Sequence[str]] | None = None):
+                 find_listing: Callable[[str], Sequence[str]] | None = None,
+                 compact: bool = False):
         self.registry = registry
         self.model = model
+        self.compact = compact
         self.find_listing = find_listing
         self._compiled = tuple(
             (name, tuple(re.compile(pattern) for pattern in patterns))
@@ -310,7 +365,22 @@ class Router:
 
         if self.model is None or not looks_like_command(text):
             return None
-        answer = self.model.classify(text, self.registry.for_roles(account.roles))
+        pool = self.registry.for_roles(account.roles)
+        if self.compact:
+            shortlisted = self.model.classify_compact(text, pool)
+            if shortlisted:
+                picked = [self.registry.get(name) for name in shortlisted]
+                picked = [a for a in picked if a is not None and a.accepts_role(account.roles)]
+                if len(picked) == 1:
+                    return self._build(picked[0].name, text, norm, account, source="model")
+                if picked:
+                    # stage 2: the full descriptions, but only for the shortlist
+                    answer = self.model.classify(text, picked)
+                    if answer and answer.get("action"):
+                        return self._build(answer["action"], text, norm, account,
+                                           source="model", model_params=answer.get("params"))
+                    return Intent(action="", candidates=tuple(a.name for a in picked), source="model")
+        answer = self.model.classify(text, pool)
         if not answer:
             return None
         if not answer["action"]:

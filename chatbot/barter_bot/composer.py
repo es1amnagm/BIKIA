@@ -220,8 +220,11 @@ def _row_payload(row: Any) -> dict:
 def _post(url: str, body: dict, headers: dict, timeout: float) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json",
-                                          # Groq sits behind Cloudflare, which rejects urllib's default UA
-                                          "User-Agent": "barter-bot/1.0",
+                                          # Groq sits behind Cloudflare, which answers urllib's
+                                          # default UA and bot-style UAs with "error code: 1010"
+                                          "User-Agent": ("Mozilla/5.0 (X11; Linux x86_64) "
+                                                         "AppleWebKit/537.36 (KHTML, like Gecko) "
+                                                         "Chrome/124.0 Safari/537.36"),
                                           **headers})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode())

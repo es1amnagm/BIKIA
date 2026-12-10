@@ -1,7 +1,7 @@
 /* start bar */
 .bar {
     --lime-a: #7BBDE8;
-    --lime-b: #0A4174;
+    --lime-b: #0A0E14;
     --lime-ink: #001D39;
 
     --dock-accent: #7BBDE8;
@@ -33,15 +33,15 @@
 }
 
 :global([data-theme="light"]) .bar {
-    --lime-a: #0A4174;
+    --lime-a: #0A0E14;
     --lime-b: #49769F;
     --lime-ink: #FFFFFF;
-    --dock-accent: #0A4174;
+    --dock-accent: #0A0E14;
     --dock-accent-ink: #FFFFFF;
-    --dock-accent-glow: rgba(10, 65, 116, .2);
+    --dock-accent-glow: rgba(0, 29, 57, .2);
     --dock-panel: #FFFFFF;
     --dock-panel-edge: #DBE7F0;
-    --accent: #0A4174;
+    --accent: #0A0E14;
     --dock-ink: #001D39;
     --dock-mut: #49769F;
     --tint: #E2ECF5;
@@ -648,7 +648,7 @@
 
 :global([data-theme="light"]) .bar[data-surface="glass"],
 :global([data-theme="light"]) .bar[data-surface="solid"] {
-    --dock-accent-glow: rgba(10, 65, 116, .2);
+    --dock-accent-glow: rgba(0, 29, 57, .2);
     --dock-panel: #FFFFFF;
     --dock-panel-edge: #DBE7F0;
 }
@@ -657,7 +657,7 @@
 :global([data-theme="light"]) .bar[data-surface="clear"] {
     --dock-ink: #001D39;
     --dock-mut: #49769F;
-    --accent: #0A4174;
+    --accent: #0A0E14;
     --tint: #E2ECF5;
     --tint-soft: #EEF4F9;
     --tint-line: #DBE7F0;

@@ -34,7 +34,7 @@
     padding: 0 14px;
     border: 1px solid rgba(123, 189, 232, .3);
     border-radius: 10px;
-    background: rgba(10, 65, 116, .35);
+    background: rgba(10, 14, 20, .35);
     color: #E2EEF8;
     font-size: 13.5px;
     font-weight: 700;
@@ -44,7 +44,7 @@
 
 .auth-homeBtn:hover {
     border-color: #7BBDE8;
-    background: #0A4174;
+    background: #0A0E14;
 }
 
 [dir="rtl"] .auth-flip {
@@ -305,13 +305,13 @@
 [data-theme="light"] .stage:not(.is-3d) .lf {
     --field-bg: #FFFFFF;
     --field-bg-focus: #F8FBFF;
-    --field-line: rgba(10, 65, 116, .35);
-    --field-line-hover: #0A4174;
+    --field-line: rgba(10, 14, 20, .35);
+    --field-line-hover: #0A0E14;
     --ph: #5B7894;
     --ink: #081A2E;
     --ink-strong: #001D39;
     --mut: #33628A;
-    --icon: #0A4174
+    --icon: #0A0E14
 }
 
 .lf-panel .lf h2 {
@@ -795,8 +795,8 @@
 }
 
 [data-theme="light"] .stage:not(.is-3d) .lf-submit:not(.lf-back) {
-    --btn-bg: #0A4174;
-    --btn-line: #0A4174;
+    --btn-bg: #0A0E14;
+    --btn-line: #0A0E14;
     --btn-ink: #FFFFFF
 }
 

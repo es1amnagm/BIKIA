@@ -1,4 +1,4 @@
-﻿.root {
+.root {
   position: fixed;
   bottom: max(20px, env(safe-area-inset-bottom));
   right: max(20px, env(safe-area-inset-right));
@@ -45,7 +45,7 @@
 :global([data-theme='light']) .askPill {
   background: var(--dash-card-strong, rgba(255, 255, 255, 0.96));
   color: var(--ink-strong, #001D39);
-  border-color: color-mix(in srgb, var(--neon, #0A4174) 34%, var(--dash-line, rgba(10, 45, 80,0.14)));
+  border-color: color-mix(in srgb, var(--neon, #0A0E14) 34%, var(--dash-line, rgba(10, 45, 80,0.14)));
   box-shadow:
     0 14px 32px -14px rgba(10, 45, 80,0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -351,7 +351,7 @@
   --ff-border: var(--line, rgba(10, 45, 80,0.12));
   --ff-ink: var(--ink, #001D39);
   --ff-mut: var(--mut, #4d6d8a);
-  --ff-accent: var(--neon, #0A4174);
+  --ff-accent: var(--neon, #0A0E14);
   --ff-accent-ink: #ffffff;
   --ff-bubble-bot: rgba(10, 45, 80,0.055);
 

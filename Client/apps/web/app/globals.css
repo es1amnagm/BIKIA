@@ -55,8 +55,7 @@ html:has(header[data-surface="clear"]) {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 0.7s;
-    animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+    animation: none;
     mix-blend-mode: normal
 }
 
@@ -143,6 +142,15 @@ html[lang="ar"] .brand-mark::before {
     pointer-events: none
 }
 
+[data-theme="light"] .brand-mark {
+    background-image: url("/images/bikia-onecolor-light.svg")
+}
+
+[data-theme="light"] html[lang="ar"] .brand-mark::before {
+    background-image: url("/images/bikia-ar-light.png");
+    filter: none
+}
+
 [data-theme="dark"] html[lang="ar"] .brand-mark::before,
 html[lang="ar"][data-theme="dark"] .brand-mark::before {
     filter: brightness(.85) hue-rotate(115deg) saturate(1.1)
@@ -183,8 +191,8 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 [data-theme="light"] .brand-run path,
 [data-theme="light"] .brand-run-ar path {
-    stroke: #dcebf7;
-    filter: drop-shadow(0 0 5px #7BBDE8) drop-shadow(0 0 12px rgba(123, 189, 232, .7))
+    stroke: #0A0E14;
+    filter: drop-shadow(0 0 5px rgba(10, 14, 20, .45)) drop-shadow(0 0 12px rgba(10, 14, 20, .25))
 }
 
 @keyframes bikia-run {

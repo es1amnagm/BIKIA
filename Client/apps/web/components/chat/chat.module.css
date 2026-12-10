@@ -1,4 +1,4 @@
-﻿.page {
+.page {
     display: grid;
     gap: 18px;
     width: 100%;
@@ -352,7 +352,7 @@
     inline-size: 44px;
     block-size: 44px;
     border-radius: 50%;
-    background: #0A4174;
+    background: #0A0E14;
     color: #F4F8FC;
     font-weight: 800;
     font-size: 16px;

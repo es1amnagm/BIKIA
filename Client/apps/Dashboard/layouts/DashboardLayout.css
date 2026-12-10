@@ -1,4 +1,4 @@
-﻿.dashboard-layout {
+.dashboard-layout {
   --c-sales: #E8B64C;
   --c-purchases: #4E8EA2;
   --c-orders: #7BBDE8;
@@ -13,7 +13,7 @@
 .dashboard-layout[data-theme='light'] {
   --c-sales: #B45309;
   --c-purchases: #4E8EA2;
-  --c-orders: #0A4174;
+  --c-orders: #0A0E14;
 }
 
 .dashboard-content {

@@ -12,10 +12,10 @@
   --lt-text-2: #274a6d;
   --lt-muted: #5d7f9e;
 
-  --lt-brand: #0A4174;
+  --lt-brand: #0A0E14;
   --lt-brand-hover: #083558;
   --lt-brand-ink: #ffffff;
-  --lt-focus: rgba(10, 65, 116, 0.25);
+  --lt-focus: rgba(10, 14, 20, 0.25);
   --lt-shadow: 0 1px 2px rgba(10, 45, 80, 0.05), 0 1px 3px rgba(10, 45, 80, 0.04);
   --lt-shadow-hover: 0 4px 14px rgba(10, 45, 80, 0.08);
   --lt-radius: 14px;

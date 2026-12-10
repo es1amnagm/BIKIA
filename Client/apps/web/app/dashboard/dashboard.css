@@ -1,4 +1,4 @@
-﻿/* start root */
+/* start root */
 .db-root {
     --dash-shadow: var(--card-shadow);
     --dash-shadow-hover: 0 8px 24px -10px rgba(0, 29, 57, .35);
@@ -21,10 +21,10 @@
 [data-theme="light"] .db-root {
     --dash-surface-strong: #F4F7FB;
     --dash-shadow: var(--card-shadow);
-    --dash-shadow-hover: 0 10px 26px -12px rgba(10, 65, 116, .14);
+    --dash-shadow-hover: 0 10px 26px -12px rgba(10, 14, 20, .14);
     --c-sales: #C68416;
     --c-purchases: #0E7490;
-    --c-orders: #0A4174;
+    --c-orders: #0A0E14;
     --warn: #B45309;
     --bad: #C83222;
 }
@@ -1406,7 +1406,7 @@
     --dock-mut: #53687E;
     --dock-hover: #F1F6FB;
     --dock-active-bg: #E6F0F8;
-    --dock-active-ink: #0A4174;
+    --dock-active-ink: #0A0E14;
 }
 
 .db-sideToggle {

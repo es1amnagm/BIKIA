@@ -1,0 +1,45 @@
+
+# frontend-pr
+node_modules/
+.next/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# main - Dependencies
+node_modules/
+
+# Generated Prisma Client
+/src/generated/prisma/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+coverage/
+
+# Logs
+npm-debug.log*
+
+# Project files
+/src/generated/prisma
+prisma.txt
+explainForThem.js
+Docs/
+
+# Local runtime uploads & generated agent rules
+Server/uploads/
+Client/apps/web/AGENTS.md
+__pycache__/
+*.pyc
+
+# Seed documentation requested for the backend development fixtures
+!Server/docs/
+Server/docs/*
+!Server/docs/SEED_DATA.md
+!Server/docs/SEED_CREDENTIALS.md

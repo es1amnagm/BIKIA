@@ -1,0 +1,83 @@
+.gateBody {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.gateBody .gateActions {
+  margin-top: 0;
+}
+
+.termsCard {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 16px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  background: var(--card, rgba(255, 255, 255, 0.06));
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+}
+
+.terms {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.terms p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--mut, rgba(232, 236, 240, 0.75));
+  text-align: center;
+}
+
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.22));
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink, #E8ECF0);
+}
+
+.agree input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #5484A8;
+  flex: none;
+}
+
+.actionError {
+  margin: 0;
+  padding:4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e24040;
+  text-align: center;
+  max-width: 340px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.245);
+  background: #000000b1;
+}
+
+.walletLink {
+  color: var(--neon, #5484A8);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.addressSlot {
+  width: 100%;
+  max-width: 320px;
+}

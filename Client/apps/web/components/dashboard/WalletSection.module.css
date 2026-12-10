@@ -1,0 +1,587 @@
+﻿
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-content: start;
+  align-items: start;
+}
+
+.wrap > :nth-child(n+3) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 920px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: var(--dash-card-strong, var(--card));
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink-strong, var(--ink));
+}
+
+.modeBadge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--neon) 40%, var(--dash-line, var(--line)));
+  background: color-mix(in srgb, var(--neon) 12%, transparent);
+  color: var(--neon);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presetBtn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.presetBtnActive {
+  border-color: var(--accent2);
+  background: color-mix(in srgb, var(--accent2) 16%, transparent);
+  color: var(--accent2);
+}
+
+.formRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.amountInput {
+  flex: 1;
+  min-width: 180px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--field-line, var(--dash-line));
+  background: var(--field-bg, rgba(255, 255, 255, 0.04));
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+}
+
+.amountInput:focus {
+  border-color: var(--neon);
+}
+
+.primaryBtn {
+  padding: 10px 20px;
+  border-radius: 11px;
+  border: none;
+  background: var(--accent2);
+  color: var(--accent2-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dangerBtn {
+  padding: 9px 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 143, 122, 0.45);
+  background: rgba(255, 143, 122, 0.12);
+  color: var(--err, #ff8f7a);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelBtn {
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Mock Card Checkout Modal */
+.checkoutOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 430;
+  background: rgba(6, 10, 8, 0.74);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: start center;
+  align-content: start;
+  padding: 10px;
+  overflow: hidden;                 /* ط¨ط¯ظ„ overflow-y: auto */
+  overscroll-behavior: contain;
+}
+
+.checkoutCard {
+  width: min(400px, 100%);
+  border-radius: 16px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: var(--card, #121614);
+  color: var(--ink);
+  box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.78);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  
+}
+
+.checkoutHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--dash-line, var(--line));
+}
+
+.checkoutAmount {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardGrid {
+  display: grid;
+  gap: 8px;
+}
+
+.cardGridTwo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cardField {
+  display: grid;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.cardInput {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--field-line, var(--dash-line));
+  background: var(--field-bg, rgba(255, 255, 255, 0.04));
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.cardInput:focus {
+  border-color: var(--neon);
+}
+
+.cardInput {
+  font-size: 13.5px;
+}
+
+.mockActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.noticeOk {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.noticeErr {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--err, #ff8f7a);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: rgba(255, 255, 255, 0.02);
+  flex-wrap: wrap;
+}
+
+.rowTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rowSub {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.rowAmount {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowAmountSent {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--err, #ff8f7a);
+  font-variant-numeric: tabular-nums;
+}
+
+/* SPX wallet card (send-money style) */
+.spxCardWrap {
+  display: grid;
+   gap: 10px;  
+  align-content: start;
+}
+
+.spxCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: grid;
+  gap: 16px;
+  color: #F4F8FC;
+  background: #001D39;
+  border: 1px solid rgba(123, 189, 232, 0.25);
+  box-shadow: var(--card-shadow);
+}
+
+.spxCard::after {
+  display: none;
+}
+
+.spxCardTop,
+.spxCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.spxCardBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.spxChip {
+  width: 30px;
+  height: 22px;
+  border-radius: 5px;
+  background: #E8B64C;
+  box-shadow: inset 0 0 0 1px rgba(42, 28, 5, 0.25);
+  position: relative;
+}
+
+.spxChip::before,
+.spxChip::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.spxChip::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.spxChip::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.spxBadge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.spxCardTopActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.eyeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.eyeBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.spxCardBalanceHidden {
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.spxCardBody {
+  display: grid;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.spxCardLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.spxCardBalance {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.spxCardSub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.spxCardNumber {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.spxCardCompany {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.spxCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+}
+
+.memberAvatar {
+  width: 34px;
+  height: 34px;
+  margin-left: -10px;
+  border-radius: 50%;
+  border: 2px solid var(--dash-card-strong, var(--card));
+  background: color-mix(in srgb, var(--neon, #68A854) 22%, var(--dash-card-strong, var(--card)));
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+}
+
+.memberAvatar:first-child {
+  margin-left: 0;
+}
+
+.memberAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.memberAvatar:hover {
+  transform: translateY(-2px);
+}
+
+.memberMore {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+.spxCardActions {
+  display: flex;
+  gap: 10px;
+}
+
+.ghostBtn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--dash-line, var(--line));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghostBtn:hover {
+  border-color: var(--neon, #68A854);
+  color: var(--neon, #68A854);
+}
+
+.recipientRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.recipientRow .cardInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.recipientConfirm {
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--neon, #68A854) 45%, var(--dash-line, var(--line)));
+  background: color-mix(in srgb, var(--neon, #68A854) 10%, transparent);
+}
+
+.recipientConfirmLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.recipientConfirmName {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+@media (max-width: 680px) {
+  .spxCardMeta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.wskel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink, #1c1c1c) 7%, transparent);
+    min-height: 120px;
+}
+
+.wskel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--card, #fff) 55%, transparent) 50%, transparent 75%);
+    background-size: 220% 100%;
+    animation: wskelShimmer 1.4s linear infinite;
+}
+
+@keyframes wskelShimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}

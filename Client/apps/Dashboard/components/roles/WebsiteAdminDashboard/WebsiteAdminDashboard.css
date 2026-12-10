@@ -1,0 +1,645 @@
+﻿
+/* Website admin dashboard */
+
+.wad-intro {
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+.wad-overview {
+  display: grid;
+  gap: clamp(20px, 2.4vw, 28px);
+}
+
+.wad-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.wad-stats > * {
+  min-width: 0;
+}
+
+.wad-barsWrap {
+  display: grid;
+  gap: 14px;
+}
+
+.wad-barRow {
+  display: grid;
+  gap: 6px;
+}
+
+.wad-barHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.wad-barHead span {
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.wad-barHead b {
+  color: var(--ink-strong);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wad-barTrack {
+  block-size: 10px;
+  border-radius: 999px;
+  background: var(--field-bg-soft, rgba(123, 189, 232, 0.1));
+  overflow: hidden;
+}
+
+.wad-barFill {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.wad-walletStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.wad-walletStrip div {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--dash-soft, var(--panel, transparent));
+}
+
+.wad-walletStrip span {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wad-walletStrip strong {
+  color: var(--ink-strong);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wad-tileBtn {
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wad-groupTitle {
+  margin: 6px 0 12px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wad-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.wad-panel {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: clamp(18px, 2.2vw, 24px);
+  border: 1px solid var(--card-border, var(--line));
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+
+.wad-panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wad-note,
+.wad-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--neon-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wad-tone-good {
+  border-color: color-mix(in srgb, #5fb83a 55%, transparent);
+  background: color-mix(in srgb, #5fb83a 16%, transparent);
+  color: #5fb83a;
+}
+
+.wad-tone-warn {
+  border-color: color-mix(in srgb, #d9a84e 55%, transparent);
+  background: color-mix(in srgb, #d9a84e 16%, transparent);
+  color: #c9962f;
+}
+
+.wad-tone-bad {
+  border-color: color-mix(in srgb, #f06e6e 55%, transparent);
+  background: color-mix(in srgb, #f06e6e 14%, transparent);
+  color: #e05a5a;
+}
+
+.wad-tone-neutral {
+  color: var(--mut);
+}
+
+.wad-muted {
+  margin: 0;
+  color: var(--mut);
+}
+
+.wad-empty {
+  margin: 0;
+  padding: 36px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--mut);
+  text-align: center;
+}
+
+.wad-unavailable {
+  justify-items: start;
+  border-style: dashed;
+}
+
+.wad-unavailable h2 {
+  margin: 0;
+}
+
+.wad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--field-bg-soft, rgba(123, 189, 232, 0.05));
+}
+
+.wad-toolbar input,
+.wad-toolbar select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 10px;
+  background: var(--field-bg, transparent);
+  color: var(--ink);
+  font: inherit;
+}
+
+.wad-toolbar input {
+  flex: 1 1 220px;
+}
+
+.wad-toolbar input:focus-visible,
+.wad-toolbar select:focus-visible,
+.wad-btn:focus-visible,
+.wad-attention button:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wad-tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wad-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  text-align: start;
+}
+
+.wad-table th,
+.wad-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.wad-table th {
+  background: var(--surface-0, rgba(123, 189, 232, 0.06));
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wad-table td {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wad-table tbody tr:hover {
+  background: var(--panel, rgba(123, 189, 232, 0.06));
+}
+
+.wad-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.wad-cellId {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.wad-thActions {
+  text-align: end;
+}
+
+.wad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wad-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.wad-btn:hover:not(:disabled) {
+  border-color: var(--neon);
+  background: var(--panel, color-mix(in srgb, var(--neon) 10%, transparent));
+  transform: translateY(-1px);
+}
+
+.wad-btn-primary {
+  border-color: var(--neon-fill, var(--neon));
+  background: var(--neon-fill, var(--neon));
+  color: var(--neon-fill-ink, var(--bg));
+}
+
+.wad-btn-primary:hover:not(:disabled) {
+  border-color: var(--neon-fill, var(--neon));
+  background: var(--neon-fill, var(--neon));
+  color: var(--neon-fill-ink, var(--bg));
+  filter: brightness(1.06);
+}
+
+.wad-btn-danger {
+  border-color: color-mix(in srgb, #f06e6e 55%, transparent);
+  color: #e05a5a;
+}
+
+.wad-btn-danger:hover:not(:disabled) {
+  border-color: #f06e6e;
+  background: color-mix(in srgb, #f06e6e 12%, transparent);
+}
+
+.wad-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wad-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.wad-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #f06e6e 60%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #f06e6e 10%, transparent);
+  color: #e05a5a;
+}
+
+.wad-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.wad-skeleton span {
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--neon-soft) 6%, transparent) 25%,
+    color-mix(in srgb, var(--neon-soft) 14%, transparent) 50%,
+    color-mix(in srgb, var(--neon-soft) 6%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: wad-shimmer 1.4s linear infinite;
+}
+
+@keyframes wad-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.wad-feed,
+.wad-attention {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wad-feed li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.wad-feed li div {
+  display: grid;
+  gap: 2px;
+}
+
+.wad-feed time {
+  font-size: 13px;
+}
+
+.wad-attention button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wad-attention button:hover {
+  border-color: var(--neon);
+  background: color-mix(in srgb, var(--neon) 8%, transparent);
+}
+
+.wad-attention strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.wad-hot {
+  color: var(--warning, #d9a84e);
+}
+
+@media (max-width: 900px) {
+  .wad-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wad-skeleton span {
+    animation: none;
+  }
+}
+
+/* Website admin shell inherits .db-page / .db-shell / .db-rail tokens from dashboard.css */
+.wad-page .db-dashboardContent {
+  padding-top: 0;
+}
+
+.wad-shell {
+  color: var(--ink);
+}
+
+/* Company verification review */
+
+a.wad-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.wad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.wad-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.wad-facts div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wad-facts dt {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wad-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.wad-docGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.wad-docCard {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wad-docCard h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.wad-docHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wad-docNote {
+  margin: 0;
+  color: #e05a5a;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.wad-docActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wad-docFrame {
+  inline-size: 100%;
+  block-size: 440px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.wad-docImage {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 520px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.wad-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wad-decisionBox {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.wad-decisionBox p {
+  margin: 0;
+}
+
+.wad-reasonField {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wad-reasonField textarea {
+  inline-size: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.wad-reasonField textarea:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 1px;
+}
+
+.wad-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--neon);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wad-link:hover {
+  color: var(--neon-soft);
+}
+
+.wad-modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 8, 6, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wad-modal {
+  width: min(760px, 100%);
+  max-height: 80vh;
+  overflow: auto;
+  background: var(--dash-card, var(--card, #1b211d));
+  color: var(--ink, #eef0ea);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 18px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+}

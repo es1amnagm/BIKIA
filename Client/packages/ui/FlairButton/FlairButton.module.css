@@ -1,0 +1,55 @@
+/* start b2b button */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--btn-padding, 0.625rem 1rem);
+  border: 1px solid var(--btn-line, var(--btn-accent, var(--primary)));
+  border-radius: var(--btn-radius, 8px);
+  background: var(--btn-bg, transparent);
+  color: var(--btn-ink, var(--btn-accent, var(--primary)));
+  font-family: inherit;
+  font-size: var(--btn-font, 14px);
+  font-weight: var(--btn-weight, 600);
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-state, 120ms) var(--ease-state, ease-out),
+    border-color var(--dur-state, 120ms) var(--ease-state, ease-out),
+    color var(--dur-state, 120ms) var(--ease-state, ease-out),
+    box-shadow var(--dur-state, 120ms) var(--ease-state, ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--btn-hover-bg, color-mix(in srgb, var(--btn-accent, var(--primary)) 14%, transparent));
+  color: var(--btn-hover-ink, var(--btn-accent, var(--primary)));
+  border-color: var(--btn-hover-line, var(--btn-line, var(--btn-accent, var(--primary))));
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+/* end b2b button */

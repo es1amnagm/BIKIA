@@ -14,6 +14,7 @@ import {
 } from '@bikia/catalog/auctions';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { getSessionUser } from '@/lib/auth/client';
+import FlairButton from '@bikia/ui/FlairButton';
 import { getMyPreviews, previewRequestToInspection } from '@/api/previews';
 import AuctionBidAction from './AuctionBidAction';
 import AuctionInspectionAction from './AuctionInspectionAction';
@@ -142,9 +143,9 @@ export default function AuctionDetails({ auction }) {
 
   return (
     <main className={sharedStyles.page}>
-      <Link href="/auctions" className={styles.detailsBack}>
+      <FlairButton href="/auctions" className={styles.detailsBack}>
         ← {t('auctions.back')}
-      </Link>
+      </FlairButton>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
           <div className={styles.detailGallery}>

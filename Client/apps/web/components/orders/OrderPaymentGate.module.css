@@ -54,7 +54,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: #68a854;
+  accent-color: var(--neon);
   flex: none;
 }
 

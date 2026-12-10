@@ -91,7 +91,7 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
   }, [router, nextPath]);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
+    const mq = window.matchMedia('(max-width: 1160px)');
     const apply = () => setCompact(mq.matches);
     apply();
     mq.addEventListener('change', apply);

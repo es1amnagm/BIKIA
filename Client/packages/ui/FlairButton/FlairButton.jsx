@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import styles from './FlairButton.module.css';
@@ -76,6 +77,13 @@ export default function FlairButton(props) {
   );
 
   if (typeof href === 'string') {
+    if (href.startsWith('/')) {
+      return (
+        <Link ref={buttonRef} href={href} className={cls} {...rest}>
+          {content}
+        </Link>
+      );
+    }
     return (
       <a ref={buttonRef} href={href} className={cls} {...rest}>
         {content}

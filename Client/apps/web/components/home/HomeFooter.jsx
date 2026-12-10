@@ -30,6 +30,8 @@ const GUEST_ACCOUNT_LINKS = [
 
 const MEMBER_ACCOUNT_LINKS = [
   { href: '/dashboard?section=home', label: 'nav.dashboard' },
+  { href: '/dashboard?section=orders', label: 'ord.title', fallback: 'Orders' },
+  { href: '/dashboard?section=wallet', label: 'wallet.title', fallback: 'Wallet' },
   { href: '/dashboard?section=profile', label: 'nav.myProfile' },
 ];
 
@@ -69,11 +71,15 @@ export default async function HomeFooter() {
           <nav key={c.title} className={styles.footCol} aria-label={t(c.title)}>
             <h3>{t(c.title)}</h3>
             <ul>
-              {c.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href}>{t(l.label)}</Link>
-                </li>
-              ))}
+              {c.links.map((l) => {
+                const raw = t(l.label);
+                const text = raw && raw !== l.label ? raw : l.fallback || l.label;
+                return (
+                  <li key={l.href}>
+                    <Link href={l.href}>{text}</Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         ))}

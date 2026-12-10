@@ -266,9 +266,9 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
 
   return (
     <>
-      <FlairButton type="button" className={`${label ? styles.navBtnLabel : styles.navBtn} ${className}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t("support.widget.chat")}>
+      <FlairButton type="button" className={label ? `${styles.navBtnLabel} ${className}`.trim() : (className || styles.navBtn)} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t("support.widget.chat")}>
         {label || (
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
           </svg>

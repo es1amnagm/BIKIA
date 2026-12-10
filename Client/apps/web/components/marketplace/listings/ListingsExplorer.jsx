@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CATEGORIES,
   CONDITIONS,
@@ -23,8 +23,28 @@ import SearchForm from './filter-search/SearchForm';
 import ActiveFilters from './filter-search/ActiveFilters';
 import ListingsResults from './ListingsResults';
 import ListingSkeletons from './ListingSkeletons';
+import Pagination from './Pagination';
 import filterStyles from './filter-search/filter.module.css';
 import styles from './listings.module.css';
+
+const PAGE_SIZE = 12;
+
+function titleCase(str) {
+  return String(str ?? '')
+    .trim()
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function conditionChipLabel(t, condition) {
+  const raw = String(condition ?? '').trim();
+  const lower = raw.toLowerCase();
+  if (CONDITIONS.includes(lower)) {
+    const tr = t(`listings.cond.${lower}`);
+    if (tr && tr !== `listings.cond.${lower}`) return tr;
+  }
+  return titleCase(raw);
+}
 
 const toHistoryParams = (f, ceiling) => {
   const p = new URLSearchParams();
@@ -33,7 +53,7 @@ const toHistoryParams = (f, ceiling) => {
   if (f.category) p.set('category', f.category);
   if (f.type) p.set('type', f.type);
   if (f.minPrice > PRICE_MIN) p.set('minPrice', f.minPrice);
-  if (f.maxPrice < ceiling) p.set('maxPrice', f.maxPrice);
+  if (ceiling > 0 && f.maxPrice < ceiling) p.set('maxPrice', f.maxPrice);
   if (f.country) p.set('country', f.country);
   if (f.city) p.set('city', f.city);
   if (f.condition) p.set('condition', f.condition);
@@ -48,11 +68,11 @@ const toApiParams = (f, ceiling) => {
   if (f.category) p.set('categoryId', f.category);
   if (f.type) p.set('type', f.type);
   if (f.minPrice > PRICE_MIN) p.set('minPrice', String(f.minPrice));
-  if (f.maxPrice < ceiling) p.set('maxPrice', String(f.maxPrice));
+  if (ceiling > 0 && f.maxPrice < ceiling) p.set('maxPrice', String(f.maxPrice));
   if (f.country) p.set('governorate', f.country);
   if (f.city) p.set('city', f.city);
   if (f.condition) p.set('condition', f.condition);
-  if (f.sort) p.set('sort', f.sort);
+  if (f.sort && f.sort !== 'qty-desc') p.set('sort', f.sort);
   return p;
 };
 
@@ -67,35 +87,36 @@ const formToFilters = (formData, ceiling) => {
   const minPrice = Math.min(Math.max(num('minPrice') ?? PRICE_MIN, PRICE_MIN), bound);
   const maxRaw = num('maxPrice');
   const maxPrice = Math.min(Math.max(maxRaw ?? bound, PRICE_MIN), bound);
-  return parseFilters({
-    q: formData.get('q') ?? '',
-    image: formData.get('image') ?? '',
-    category: formData.get('category') ?? '',
-    type: formData.get('type') ?? '',
-    minPrice,
-    maxPrice,
-    country: formData.get('country') ?? '',
-    city: formData.get('city') ?? '',
-    condition: formData.get('condition') ?? '',
-    sort: formData.get('sort') ?? '',
-  }, ceiling);
+  return parseFilters(
+    {
+      q: formData.get('q') ?? '',
+      image: formData.get('image') ?? '',
+      category: formData.get('category') ?? '',
+      type: formData.get('type') ?? '',
+      minPrice,
+      maxPrice,
+      country: formData.get('country') ?? '',
+      city: formData.get('city') ?? '',
+      condition: formData.get('condition') ?? '',
+      sort: formData.get('sort') ?? '',
+    },
+    ceiling,
+  );
 };
 
-export default function ListingsExplorer({
-  initialResults = [],
-  initialFilters,
-  ceiling = 0,
-  options = null,
-  viewer,
-  locale,
-}) {
-  const { t } = usePreferences();
+const qtyValue = (item) => Number(item.availableQuantity ?? item.quantity ?? 0) || 0;
+
+export default function ListingsExplorer(props) {
+  const { initialResults = [], initialFilters, ceiling = 0, options = null, viewer, locale } = props;
+  const { t, lang } = usePreferences();
+  const isAr = lang === 'ar';
   const [f, setF] = useState(initialFilters);
   const [results, setResults] = useState(initialResults);
   const [loading, setLoading] = useState(false);
   const [panelEpoch, setPanelEpoch] = useState(0);
   const [opts, setOpts] = useState(options);
   const [ceilingState, setCeilingState] = useState(ceiling > 0 ? ceiling : 0);
+  const [page, setPage] = useState(1);
   const requestSeq = useRef(0);
   const mounted = useRef(false);
   const bound = ceilingState > 0 ? ceilingState : Number.MAX_SAFE_INTEGER;
@@ -103,32 +124,36 @@ export default function ListingsExplorer({
   const companyId = viewer?.companyId ?? null;
   const userId = viewer?.userId ?? null;
 
-  const loadResults = useCallback(async (safe, { silent = false } = {}) => {
-    const seq = ++requestSeq.current;
-    if (!silent) setLoading(true);
-    try {
-      const base = backendBase();
-      const api = toApiParams(safe, bound);
-      const response = base ? await fetch(`${base}/listings?${api}`, { cache: 'no-store' }) : null;
-      const body = response?.ok ? await response.json().catch(() => ({})) : {};
-      const items = (Array.isArray(body?.data) ? body.data : [])
-        .map(normalizeListing)
-        .filter((item) =>
-          !(companyId && item.companyId && String(item.companyId) === companyId) &&
-          !(userId && item.createdById && String(item.createdById) === userId)
-        );
-      if (seq === requestSeq.current) setResults(items);
-      return items;
-    } catch {
-      if (seq === requestSeq.current) setResults([]);
-      return [];
-    } finally {
-      if (seq === requestSeq.current) {
-        if (!silent) setLoading(false);
-        notifyDataRefreshEnd();
+  const loadResults = useCallback(
+    async (safe, { silent = false } = {}) => {
+      const seq = ++requestSeq.current;
+      if (!silent) setLoading(true);
+      try {
+        const base = backendBase();
+        const api = toApiParams(safe, ceilingState);
+        const response = base ? await fetch(`${base}/listings?${api}`, { cache: 'no-store' }) : null;
+        const body = response?.ok ? await response.json().catch(() => ({})) : {};
+        const items = (Array.isArray(body?.data) ? body.data : [])
+          .map(normalizeListing)
+          .filter(
+            (item) =>
+              !(companyId && item.companyId && String(item.companyId) === companyId) &&
+              !(userId && item.createdById && String(item.createdById) === userId),
+          );
+        if (seq === requestSeq.current) setResults(items);
+        return items;
+      } catch {
+        if (seq === requestSeq.current) setResults([]);
+        return [];
+      } finally {
+        if (seq === requestSeq.current) {
+          if (!silent) setLoading(false);
+          notifyDataRefreshEnd();
+        }
       }
-    }
-  }, [bound, companyId, userId]);
+    },
+    [ceilingState, companyId, userId],
+  );
 
   const fetchOptions = useCallback(async () => {
     if (options) return options;
@@ -140,13 +165,19 @@ export default function ListingsExplorer({
       const data = remote?.data ?? remote ?? {};
       const categories = [...(Array.isArray(data.categories) ? data.categories : [])];
       for (const id of CATEGORIES) {
-        if (!categories.some((category) => category.id === id)) {
-          categories.push({ id, name: listingCategoryName(id) });
-        }
+        const nm = listingCategoryName(id);
+        const exists = categories.some(
+          (c) => c.id === id || String(c.name ?? '').trim().toLowerCase() === nm.toLowerCase(),
+        );
+        if (!exists) categories.push({ id, name: nm });
       }
-      const conditions = [...(Array.isArray(data.conditions) ? data.conditions : [])];
-      for (const condition of CONDITIONS) {
-        if (!conditions.includes(condition)) conditions.push(condition);
+      const seenCond = new Set();
+      const conditions = [];
+      for (const raw of [...(Array.isArray(data.conditions) ? data.conditions : []), ...CONDITIONS]) {
+        const key = String(raw ?? '').trim().toLowerCase();
+        if (!key || seenCond.has(key)) continue;
+        seenCond.add(key);
+        conditions.push(CONDITIONS.includes(key) ? key : String(raw).trim());
       }
       const merged = { ...data, categories, conditions };
       setOpts(merged);
@@ -169,8 +200,7 @@ export default function ListingsExplorer({
       const next = Math.max(Number(optsData?.priceMax) || 0, displayedMax);
       setCeilingState(next > 0 ? next : PRICE_MAX);
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ceiling, fetchOptions, loadResults, f]);
 
   useEffect(() => {
     const onRefresh = () => loadResults(f);
@@ -181,9 +211,10 @@ export default function ListingsExplorer({
   const applyFilters = (next, { push = true, remountPanel = false, logName } = {}) => {
     const safe = parseFilters(next, bound);
     setF(safe);
+    setPage(1);
     if (remountPanel) setPanelEpoch((epoch) => epoch + 1);
 
-    const history = toHistoryParams(safe, bound);
+    const history = toHistoryParams(safe, ceilingState);
     const qs = history.toString();
     const url = qs ? `/listings?${qs}` : '/listings';
     if (push) {
@@ -201,6 +232,7 @@ export default function ListingsExplorer({
       const params = Object.fromEntries(new URLSearchParams(window.location.search));
       const safe = parseFilters(params, bound);
       setF(safe);
+      setPage(1);
       setPanelEpoch((epoch) => epoch + 1);
       loadResults(safe);
     };
@@ -212,6 +244,19 @@ export default function ListingsExplorer({
     event.preventDefault();
     applyFilters(formToFilters(new FormData(event.currentTarget), bound), { logName });
   };
+
+  const visibleAll = useMemo(() => {
+    let items = results;
+    if (f.sort === 'qty-desc') items = [...items].sort((a, b) => qtyValue(b) - qtyValue(a));
+    return items;
+  }, [results, f.sort]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleAll.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = useMemo(
+    () => visibleAll.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [visibleAll, safePage],
+  );
 
   const filtered = isFiltered(f, bound);
   const num = (n) => Number(n).toLocaleString(locale);
@@ -226,49 +271,102 @@ export default function ListingsExplorer({
   }
   if (f.type) activeFilters.push({ label: t(`listings.type.${f.type}`), onClear: clearPatch({ type: '' }) });
   if (f.minPrice > PRICE_MIN) {
-    activeFilters.push({ label: `${t('listings.filter.minPrice')}: ${num(f.minPrice)}`, onClear: clearPatch({ minPrice: PRICE_MIN }) });
+    const lbl = `${t('listings.filter.minPrice')}: ${num(f.minPrice)}`;
+    activeFilters.push({ label: lbl, onClear: clearPatch({ minPrice: PRICE_MIN }) });
   }
   if (maxActive) {
-    activeFilters.push({ label: `${t('listings.filter.maxPrice')}: ${num(f.maxPrice)}`, onClear: clearPatch({ maxPrice: bound }) });
+    const lbl = `${t('listings.filter.maxPrice')}: ${num(f.maxPrice)}`;
+    activeFilters.push({ label: lbl, onClear: clearPatch({ maxPrice: bound }) });
   }
-  if (f.country) activeFilters.push({ label: `${t('listings.filter.country')}: ${f.country}`, onClear: clearPatch({ country: '' }) });
-  if (f.city) activeFilters.push({ label: `${t('listings.filter.city')}: ${f.city}`, onClear: clearPatch({ city: '' }) });
-  if (f.condition) activeFilters.push({ label: f.condition, onClear: clearPatch({ condition: '' }) });
+  if (f.country) {
+    activeFilters.push({ label: `${t('listings.filter.gov')}: ${f.country}`, onClear: clearPatch({ country: '' }) });
+  }
+  if (f.city) {
+    activeFilters.push({ label: `${t('listings.filter.city')}: ${f.city}`, onClear: clearPatch({ city: '' }) });
+  }
+  if (f.condition) {
+    activeFilters.push({ label: conditionChipLabel(t, f.condition), onClear: clearPatch({ condition: '' }) });
+  }
   if (f.sort !== DEFAULT_SORT) {
     activeFilters.push({ label: t(`listings.sort.${f.sort}`), onClear: clearPatch({ sort: DEFAULT_SORT }) });
   }
 
+  const resetAll = () => {
+    applyFilters(parseFilters({}, bound), { push: false, remountPanel: true });
+  };
+
+  const totalCount = visibleAll.length;
+  const shownCount = pageItems.length;
+
   return (
-    <div className={styles.layout}>
-      <header className={styles.head}>
-        <h1 className={styles.title}>
-          {t('listings.title')
-            .split(' ')
-            .map((word, index) =>
-              index === 0 ? (
-                word + ' '
-              ) : (
-                <span key={index} className={styles.highlight}>
-                  {word}
-                </span>
-              ),
-            )}
-        </h1>
-        <p className={styles.sub}>{t('listings.sub')}</p>
+    <div className={styles.workspace}>
+      <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} />
 
-        <div className={filterStyles.searchRow}>
-          <SearchForm key={f.q} f={f} ceiling={bound} onSubmit={onFormSubmit('listings.search')} />
-          <CreateListingButton className={filterStyles.createBtn} />
-          <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} />
-          <FilterToggle label={t('listings.filters')} />
-        </div>
-      </header>
+      <div className={styles.mainGrid}>
+        <FilterPanel key={panelEpoch} f={f} options={opts ?? { categories: [], conditions: [], priceMax: 0 }} ceiling={ceilingState} onApply={onFormSubmit('listings.filters')} onReset={resetAll} />
 
-      <FilterPanel key={panelEpoch} f={f} options={opts ?? { categories: [], conditions: [], priceMax: 0 }} ceiling={bound} onApply={onFormSubmit('listings.filters')} onReset={() => applyFilters(parseFilters({}, bound), { push: false, remountPanel: true })} />
+        <section className={styles.results} aria-busy={loading} aria-label={t('listings.title')}>
+          <section className={styles.head}>
+            <div className={styles.headTop}>
+              <div className={styles.headText}>
+                <h1 className={styles.title}>
+                  {t('listings.title')
+                    .split(' ')
+                    .map((word, index) =>
+                      index === 0 ? (
+                        word + ' '
+                      ) : (
+                        <span key={index} className={styles.highlight}>
+                          {word}
+                        </span>
+                      ),
+                    )}
+                </h1>
+                <p className={styles.sub}>{t('listings.sub')}</p>
+              </div>
+              <div className={styles.headActions}>
+                <CreateListingButton className={filterStyles.createBtn} />
+              </div>
+            </div>
 
-      <div className={styles.results} aria-busy={loading}>
-        {activeFilters.length > 0 && <ActiveFilters items={activeFilters} label={t('listings.filter.active')} />}
-        {loading ? <ListingSkeletons count={8} /> : <ListingsResults results={results} filtered={filtered} filters={f} />}
+            <div className={styles.searchCard}>
+              <div className={styles.searchBar}>
+                <SearchForm key={`${f.q}-${f.image}`} f={f} ceiling={bound} bare onSubmit={onFormSubmit('listings.search')} />
+                <FilterToggle label={t('listings.filters')} />
+              </div>
+            </div>
+          </section>
+
+          {activeFilters.length > 0 && <ActiveFilters items={activeFilters} label={t('listings.filter.active')} />}
+
+          {loading ? (
+            <ListingSkeletons count={PAGE_SIZE} />
+          ) : (
+            <>
+              <ListingsResults results={pageItems} filtered={filtered} filters={f} />
+              <div className={styles.pagerBar}>
+                <Pagination
+                  page={safePage}
+                  totalPages={totalPages}
+                  onChange={setPage}
+                  status={
+                    <p className={styles.statusText}>
+                      {isAr ? (
+                        <>
+                          عرض <span className={styles.monoNum}>{num(shownCount)}</span> من أصل <span className={styles.monoNum}>{num(totalCount)}</span> عرض منشور
+                        </>
+                      ) : (
+                        <>
+                          Showing <span className={styles.monoNum}>{num(shownCount)}</span> of <span className={styles.monoNum}>{num(totalCount)}</span> published listings
+                        </>
+                      )}
+                    </p>
+                  }
+                />
+              </div>
+            </>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -1,29 +1,19 @@
 ﻿.dashboard-layout {
-  --dashboard-overlay: rgba(0, 0, 0, 0.42);
-  --c-sales: #e0a94d;
-  --c-purchases: #b06a3c;
-  --c-orders: #e0a94d;
+  --c-sales: #E8B64C;
+  --c-purchases: #4E8EA2;
+  --c-orders: #7BBDE8;
   position: relative;
   isolation: isolate;
   display: flex;
   min-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px));
-  background-image: linear-gradient(var(--dashboard-overlay), var(--dashboard-overlay)),
-    url('/images/dashboard/background.webp');
-  background-position: center;
-  background-size: cover;
-  background-attachment: fixed;
-  color: var(--neon-soft);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .dashboard-layout[data-theme='light'] {
-  --dashboard-overlay: rgba(255, 255, 255, 0.48);
-  --c-sales: #b87e1b;
-  --c-purchases: #8a4f26;
-  --c-orders: #b87e1b;
-}
-
-.dashboard-layout[data-theme='dark'] {
-  --dashboard-overlay: rgba(0, 0, 0, 0.42);
+  --c-sales: #B45309;
+  --c-purchases: #4E8EA2;
+  --c-orders: #0A4174;
 }
 
 .dashboard-content {
@@ -38,7 +28,7 @@
 
 .dashboard-page-header h1 {
   margin: 0;
-  color: var(--neon-soft);
+  color: var(--ink-strong);
   font-size: clamp(24px, 3vw, 34px);
 }
 
@@ -52,7 +42,7 @@
 
 .dashboard-page-subtitle {
   margin: 0 0 8px;
-  color: var(--neon-soft);
+  color: var(--mut);
   font-size: 12px;
   font-weight: 700;
 }
@@ -61,8 +51,9 @@
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--dash-card);
-  color: var(--neon-soft);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
 }
 
 .seller-overview {
@@ -81,8 +72,9 @@
   min-width: 0;
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--dash-card);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
 }
 
 .seller-metric-card {
@@ -93,19 +85,19 @@
 .seller-metric-card span,
 .seller-performance p,
 .seller-field > span {
-  color: var(--neon-soft);
+  color: var(--mut);
   font-size: 13px;
 }
 
 .seller-metric-card strong {
-  color: var(--neon-soft);
+  color: var(--ink-strong);
   font-size: clamp(26px, 4vw, 36px);
 }
 
 .seller-performance h2,
 .seller-panel h2 {
   margin: 0;
-  color: var(--neon-soft);
+  color: var(--ink-strong);
   font-size: 18px;
 }
 
@@ -177,12 +169,12 @@
 }
 
 .bikia-stat-card {
-  --stat-accent: #e0a94d;
-  --stat-surface: #121518;
-  --stat-ink: #e5e7eb;
-  --stat-title: #f8fafc;
-  --stat-mut: #94a3b8;
-  --stat-line: rgba(255, 255, 255, 0.08);
+  --stat-accent: var(--accent2, #E8B64C);
+  --stat-surface: var(--card, #0E2A48);
+  --stat-ink: var(--ink, #E2EEF8);
+  --stat-title: var(--ink-strong, #F4F8FC);
+  --stat-mut: var(--mut, #8FB0C9);
+  --stat-line: var(--line, rgba(73, 118, 159, 0.28));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -191,24 +183,29 @@
   padding: 16px;
   overflow: hidden;
   border: 1px solid var(--stat-line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--stat-surface);
   color: var(--stat-ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--card-shadow);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 [data-theme='light'] .bikia-stat-card {
-  --stat-accent: #b87e1b;
-  --stat-surface: #ffffff;
-  --stat-ink: #1e293b;
-  --stat-title: #0f172a;
-  --stat-mut: #64748b;
-  --stat-line: rgba(15, 23, 42, 0.1);
-  box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16);
+  --stat-accent: var(--accent2, #C68416);
+  --stat-surface: var(--card, #FFFFFF);
+  --stat-ink: var(--ink, #13253B);
+  --stat-title: var(--ink-strong, #0A1B30);
+  --stat-mut: var(--mut, #53687E);
+  --stat-line: var(--line, rgba(15, 45, 78, 0.11));
+  box-shadow: var(--card-shadow);
+}
+
+.bikia-stat-card[data-tone='blue'],
+.bikia-stat-card[data-tone='slate'] {
+  --stat-accent: var(--neon);
 }
 
 .bikia-stat-card:hover,
@@ -223,17 +220,7 @@
 }
 
 .bikia-stat-glow {
-  position: absolute;
-  top: -50%;
-  left: 50%;
-  width: 240px;
-  height: 240px;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--stat-accent) 9%, transparent);
-  filter: blur(48px);
-  pointer-events: none;
-  transition: background-color 0.6s ease;
+  display: none;
 }
 
 .bikia-stat-card:hover .bikia-stat-glow,
@@ -368,7 +355,7 @@
 .bikia-stat-spark {
   position: relative;
   width: 100%;
-  height: 60px;
+  height: 52px;
 }
 
 .bikia-stat-svg {

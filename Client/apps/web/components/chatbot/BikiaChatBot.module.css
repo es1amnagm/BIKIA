@@ -44,10 +44,10 @@
 
 :global([data-theme='light']) .askPill {
   background: var(--dash-card-strong, rgba(255, 255, 255, 0.96));
-  color: var(--ink-strong, #0f180f);
-  border-color: color-mix(in srgb, var(--neon, #3d7d25) 34%, var(--dash-line, rgba(20, 32, 20, 0.14)));
+  color: var(--ink-strong, #001D39);
+  border-color: color-mix(in srgb, var(--neon, #0A4174) 34%, var(--dash-line, rgba(10, 45, 80,0.14)));
   box-shadow:
-    0 14px 32px -14px rgba(20, 32, 20, 0.22),
+    0 14px 32px -14px rgba(10, 45, 80,0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -147,7 +147,7 @@
   width: 34px;
   height: 26px;
   border-radius: 9px 9px 7px 7px;
-  background: linear-gradient(160deg, var(--lime-a, #cff77a), var(--lime-b, #98e442));
+  background: linear-gradient(160deg, var(--lime-a, #7BBDE8), var(--lime-b, #49769F));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,7 +160,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #0c2417;
+  background: #0a1c33;
 }
 
 .robotBody {
@@ -344,20 +344,20 @@
 }
 
 :global([data-theme='light']) .foldDevice {
-  --ff-bezel: #dfe6da;
-  --ff-bezel-edge: var(--dash-line, rgba(20, 32, 20, 0.16));
+  --ff-bezel: #dbe7f2;
+  --ff-bezel-edge: var(--dash-line, rgba(10, 45, 80,0.16));
   --ff-screen: #ffffff;
-  --ff-screen-2: var(--panel-b, #eef2ea);
-  --ff-border: var(--line, rgba(20, 32, 20, 0.12));
-  --ff-ink: var(--ink, #142014);
-  --ff-mut: var(--mut, #556255);
-  --ff-accent: var(--neon, #3d7d25);
+  --ff-screen-2: var(--panel-b, #eef4f9);
+  --ff-border: var(--line, rgba(10, 45, 80,0.12));
+  --ff-ink: var(--ink, #001D39);
+  --ff-mut: var(--mut, #4d6d8a);
+  --ff-accent: var(--neon, #0A4174);
   --ff-accent-ink: #ffffff;
-  --ff-bubble-bot: rgba(20, 32, 20, 0.055);
+  --ff-bubble-bot: rgba(10, 45, 80,0.055);
 
-  background: linear-gradient(145deg, #e7ede3 0%, #d4ded0 55%, #e2e8de 100%);
+  background: linear-gradient(145deg, #e8f0f7 0%, #cfdeee 55%, #e2ecf5 100%);
   box-shadow:
-    0 30px 65px -20px rgba(20, 32, 20, 0.28),
+    0 30px 65px -20px rgba(10, 45, 80,0.28),
     inset 0 1px 1px rgba(255, 255, 255, 0.85);
 }
 

@@ -26,7 +26,7 @@
     <clipPath id="cA"><use href="#sA" clip-rule="evenodd"/></clipPath>
 
     <!-- riveted plate used as dot / bridge -->
-    <g id="rivet"><circle r="4.2" fill="#05100a" stroke="#bbf7d0" stroke-width="1.6"/></g>
+    <g id="rivet"><circle r="4.2" fill="#001D39" stroke="#E8B64C" stroke-width="1.6"/></g>
   </defs>
 
   
@@ -36,70 +36,70 @@
 
     <!-- ===== B ===== -->
     <g transform="translate(0 0)">
-      <use href="#sB" fill="#2D4A1C" filter="url(#blur)" opacity="0.5" fill-rule="evenodd"/>
-      <g clip-path="url(#cB)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,0 96,0 76,92 0,118" fill="#2D4A1C"/>
-        <polygon points="96,0 160,0 160,126 76,92" fill="#2D4A1C"/>
-        <polygon points="0,118 76,92 160,126 160,158 54,166 0,176" fill="#2D4A1C"/>
-        <polygon points="0,176 54,166 160,158 160,240 0,240" fill="#2D4A1C"/>
-        <g fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
+      <use href="#sB" fill="#0A4174" filter="url(#blur)" opacity="0.5" fill-rule="evenodd"/>
+      <g clip-path="url(#cB)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,0 96,0 76,92 0,118" fill="#0A4174"/>
+        <polygon points="96,0 160,0 160,126 76,92" fill="#0A4174"/>
+        <polygon points="0,118 76,92 160,126 160,158 54,166 0,176" fill="#0A4174"/>
+        <polygon points="0,176 54,166 160,158 160,240 0,240" fill="#0A4174"/>
+        <g fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
           <polyline points="0,118 76,92 96,0"/>
           <polyline points="76,92 160,126"/>
           <polyline points="0,176 54,166 160,158"/>
         </g>
       </g>
-      <use href="#sB" fill="none" stroke="#04100a" stroke-width="4" />
+      <use href="#sB" fill="none" stroke="#001D39" stroke-width="4" />
       <use href="#rivet" x="19" y="22"/><use href="#rivet" x="19" y="120"/><use href="#rivet" x="19" y="218"/>
       
     </g>
 
     <!-- ===== i (1) ===== -->
     <g transform="translate(152 0)">
-      <use href="#sI" fill="#2D4A1C" filter="url(#blur)" opacity="0.5"/>
-      <g clip-path="url(#cI)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,60 40,60 40,140 0,152" fill="#2D4A1C"/>
-        <polygon points="0,152 40,140 40,240 0,240" fill="#2D4A1C"/>
-        <polyline points="0,152 40,140" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75"/>
+      <use href="#sI" fill="#0A4174" filter="url(#blur)" opacity="0.5"/>
+      <g clip-path="url(#cI)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,60 40,60 40,140 0,152" fill="#0A4174"/>
+        <polygon points="0,152 40,140 40,240 0,240" fill="#0A4174"/>
+        <polyline points="0,152 40,140" fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75"/>
       </g>
-      <use href="#sI" fill="none" stroke="#04100a" stroke-width="4"/>
+      <use href="#sI" fill="none" stroke="#001D39" stroke-width="4"/>
       <use href="#rivet" x="20" y="100"/><use href="#rivet" x="20" y="214"/>
       <!-- dot plate -->
-      <polygon points="0,12 40,4 40,48 0,48" fill="#2D4A1C" stroke="#04100a" stroke-width="4"/>
-      <rect x="5" y="14" width="30" height="28" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8" transform="rotate(-4 20 28)"/>
+      <polygon points="0,12 40,4 40,48 0,48" fill="#0A4174" stroke="#001D39" stroke-width="4"/>
+      <rect x="5" y="14" width="30" height="28" fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8" transform="rotate(-4 20 28)"/>
       <use href="#rivet" x="20" y="27"/>
     </g>
 
     <!-- ===== k ===== -->
     <g transform="translate(196 0)">
-      <use href="#sK" fill="#2D4A1C" filter="url(#blur)" opacity="0.5"/>
-      <g clip-path="url(#cK)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,0 60,0 60,120 0,100" fill="#2D4A1C"/>
-        <polygon points="60,0 160,0 160,120 60,120" fill="#2D4A1C"/>
-        <polygon points="0,100 60,120 160,120 160,170 90,190 0,176" fill="#2D4A1C"/>
-        <polygon points="0,176 90,190 160,170 160,240 0,240" fill="#2D4A1C"/>
-        <g fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
+      <use href="#sK" fill="#0A4174" filter="url(#blur)" opacity="0.5"/>
+      <g clip-path="url(#cK)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,0 60,0 60,120 0,100" fill="#0A4174"/>
+        <polygon points="60,0 160,0 160,120 60,120" fill="#0A4174"/>
+        <polygon points="0,100 60,120 160,120 160,170 90,190 0,176" fill="#0A4174"/>
+        <polygon points="0,176 90,190 160,170 160,240 0,240" fill="#0A4174"/>
+        <g fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
           <polyline points="0,100 60,120 60,0"/>
           <polyline points="60,120 160,120"/>
           <polyline points="0,176 90,190 160,170"/>
         </g>
       </g>
-      <use href="#sK" fill="none" stroke="#04100a" stroke-width="4"/>
+      <use href="#sK" fill="none" stroke="#001D39" stroke-width="4"/>
       <use href="#rivet" x="20" y="22"/><use href="#rivet" x="20" y="110"/><use href="#rivet" x="20" y="218"/>
       <use href="#rivet" x="124" y="86"/>
     </g>
 
     <!-- ===== i (2) ===== -->
     <g transform="translate(318 0)">
-      <use href="#sI" fill="#2D4A1C" filter="url(#blur)" opacity="0.5"/>
-      <g clip-path="url(#cI)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,60 40,60 40,120 0,132" fill="#2D4A1C"/>
-        <polygon points="0,132 40,120 40,240 0,240" fill="#2D4A1C"/>
-        <polyline points="0,132 40,120" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75"/>
+      <use href="#sI" fill="#0A4174" filter="url(#blur)" opacity="0.5"/>
+      <g clip-path="url(#cI)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,60 40,60 40,120 0,132" fill="#0A4174"/>
+        <polygon points="0,132 40,120 40,240 0,240" fill="#0A4174"/>
+        <polyline points="0,132 40,120" fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75"/>
       </g>
-      <use href="#sI" fill="none" stroke="#04100a" stroke-width="4"/>
+      <use href="#sI" fill="none" stroke="#001D39" stroke-width="4"/>
       <use href="#rivet" x="20" y="96"/><use href="#rivet" x="20" y="214"/>
-      <polygon points="0,12 40,4 40,48 0,48" fill="#2D4A1C" stroke="#04100a" stroke-width="4"/>
-      <rect x="5" y="14" width="30" height="28" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8" transform="rotate(-4 20 28)"/>
+      <polygon points="0,12 40,4 40,48 0,48" fill="#0A4174" stroke="#001D39" stroke-width="4"/>
+      <rect x="5" y="14" width="30" height="28" fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8" transform="rotate(-4 20 28)"/>
       <use href="#rivet" x="20" y="27"/>
     </g>
 
@@ -107,19 +107,19 @@
 <g clip-path="url(#armClip)">
 
     <g transform="translate(196 0)">
-      <use href="#sK" fill="#2D4A1C" filter="url(#blur)" opacity="0.5"/>
-      <g clip-path="url(#cK)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,0 60,0 60,120 0,100" fill="#2D4A1C"/>
-        <polygon points="60,0 160,0 160,120 60,120" fill="#2D4A1C"/>
-        <polygon points="0,100 60,120 160,120 160,170 90,190 0,176" fill="#2D4A1C"/>
-        <polygon points="0,176 90,190 160,170 160,240 0,240" fill="#2D4A1C"/>
-        <g fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
+      <use href="#sK" fill="#0A4174" filter="url(#blur)" opacity="0.5"/>
+      <g clip-path="url(#cK)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,0 60,0 60,120 0,100" fill="#0A4174"/>
+        <polygon points="60,0 160,0 160,120 60,120" fill="#0A4174"/>
+        <polygon points="0,100 60,120 160,120 160,170 90,190 0,176" fill="#0A4174"/>
+        <polygon points="0,176 90,190 160,170 160,240 0,240" fill="#0A4174"/>
+        <g fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
           <polyline points="0,100 60,120 60,0"/>
           <polyline points="60,120 160,120"/>
           <polyline points="0,176 90,190 160,170"/>
         </g>
       </g>
-      <use href="#sK" fill="none" stroke="#04100a" stroke-width="4"/>
+      <use href="#sK" fill="none" stroke="#001D39" stroke-width="4"/>
       <use href="#rivet" x="20" y="22"/><use href="#rivet" x="20" y="110"/><use href="#rivet" x="20" y="218"/>
       <use href="#rivet" x="124" y="86"/>
     </g>
@@ -128,19 +128,19 @@
 
     <!-- ===== a ===== -->
     <g transform="translate(352 0)">
-      <use href="#sA" fill="#2D4A1C" filter="url(#blur)" opacity="0.5" fill-rule="evenodd"/>
-      <g clip-path="url(#cA)" stroke="#04100a" stroke-width="3">
-        <polygon points="0,60 80,60 60,140 0,150" fill="#2D4A1C"/>
-        <polygon points="80,60 160,60 160,150 60,140" fill="#2D4A1C"/>
-        <polygon points="0,150 60,140 160,150 160,196 0,212" fill="#2D4A1C"/>
-        <polygon points="0,212 160,196 160,240 0,240" fill="#2D4A1C"/>
-        <g fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
+      <use href="#sA" fill="#0A4174" filter="url(#blur)" opacity="0.5" fill-rule="evenodd"/>
+      <g clip-path="url(#cA)" stroke="#001D39" stroke-width="3">
+        <polygon points="0,60 80,60 60,140 0,150" fill="#0A4174"/>
+        <polygon points="80,60 160,60 160,150 60,140" fill="#0A4174"/>
+        <polygon points="0,150 60,140 160,150 160,196 0,212" fill="#0A4174"/>
+        <polygon points="0,212 160,196 160,240 0,240" fill="#0A4174"/>
+        <g fill="none" stroke="#7BBDE8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.75">
           <polyline points="0,150 60,140 80,60"/>
           <polyline points="60,140 160,150"/>
           <polyline points="0,212 160,196"/>
         </g>
       </g>
-      <use href="#sA" fill="none" stroke="#04100a" stroke-width="4"/>
+      <use href="#sA" fill="none" stroke="#001D39" stroke-width="4"/>
       <use href="#rivet" x="130" y="118"/><use href="#rivet" x="130" y="222"/>
       <use href="#rivet" x="20" y="226"/>
     </g>

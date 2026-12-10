@@ -96,6 +96,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const authenticated = initialAuthenticated || clientAuthed;
   const { t, lang } = usePreferences();
   const isSupportOnly = resolvedRole === 'SUPPORT';
+  const isWebsiteAdmin = resolvedRole === 'PLATFORM_ADMIN';
   const notifItems = notifications.items.slice(0, 8).map((n) => {
     const isSupportNotif = isSupportNotification(n);
     const support = isSupportNotif && !isSupportOnly;
@@ -240,6 +241,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const close = () => setOpen(false);
 
   if (AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null;
+  if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return null;
 
   return (
     <>
@@ -275,20 +277,27 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </div>
             {isSupportOnly && authenticated && (
               <div className={styles.wideOnly} data-tour="nav-account">
-                <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
+                <FlairButton href="/dashboard" className={`${styles.bubble} ${styles.supportHeadset}`} aria-label={t('dash.title') || 'Dashboard'}>
                   <Icon name="headset" size={22} />
-                </Link>
+                </FlairButton>
               </div>
             )}
-            {!isSupportOnly && (
+            {isWebsiteAdmin && authenticated && (
+              <div className={styles.wideOnly} data-tour="nav-account">
+                <FlairButton href="/dashboard" className={`${styles.bubble} ${styles.avatar}`} aria-label={t('dash.title') || 'Dashboard'}>
+                  {resolvedAvatar ? <img className={styles.triggerAvatar} src={resolvedAvatar} alt="" /> : <Icon name="user" size={22} />}
+                </FlairButton>
+              </div>
+            )}
+            {!isSupportOnly && !isWebsiteAdmin && (
               <>
                 <span className={styles.chatWrap}>
-                  <FlairButton href="/dashboard/chats" className={styles.navChat} aria-label={t('chat.title')}>
+                  <FlairButton href="/dashboard/chats" className={`${styles.bubble} ${styles.navChat}`} aria-label={t('chat.title')}>
                     <Icon name="chat" size={22} />
                   </FlairButton>
                   {chatUnread > 0 && <span className={styles.chatDot}>{chatUnread > 9 ? '9+' : chatUnread}</span>}
                 </span>
-                <SupportChatWidget />
+                <SupportChatWidget className={styles.bubble} />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (
                     <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />
@@ -324,7 +333,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </ul>
           </nav>
 
-          {!isSupportOnly && (
+          {!isSupportOnly && !isWebsiteAdmin && (
           <div className={styles.sheetAccount}>
             <button
               type="button"
@@ -390,8 +399,16 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
           </div>
           )}
 
-          {isSupportOnly && (
+          {(isSupportOnly || isWebsiteAdmin) && (
             <div className={styles.sheetAccount}>
+              {isWebsiteAdmin && authenticated && (
+                <Link href="/dashboard" className={styles.sheetLink} onClick={close}>
+                  <span className={styles.sheetIcon}>
+                    <Icon name="dashboard" />
+                  </span>
+                  {t('nav.dashboard')}
+                </Link>
+              )}
               <button
                 type="button"
                 className={styles.sheetLink}

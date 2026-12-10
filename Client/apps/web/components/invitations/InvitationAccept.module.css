@@ -9,7 +9,7 @@
     padding: 48px 16px 88px;
     overflow: hidden;
     background:
-        radial-gradient(900px 520px at 12% -10%, rgba(104, 168, 84, .16), transparent 62%),
+        radial-gradient(900px 520px at 12% -10%, rgba(var(--neon-rgb),.16), transparent 62%),
         radial-gradient(760px 520px at 92% 112%, rgba(212, 175, 55, .10), transparent 60%),
         radial-gradient(640px 420px at 82% -6%, rgba(30, 80, 52, .55), transparent 70%),
         linear-gradient(180deg, #0a0f0c 0%, #0d1511 52%, #070b09 100%);
@@ -36,7 +36,7 @@
     height: 420px;
     left: -120px;
     top: -120px;
-    background: radial-gradient(circle, rgba(104, 168, 84, .22), transparent 70%);
+    background: radial-gradient(circle, rgba(var(--neon-rgb),.22), transparent 70%);
 }
 
 .glowB {
@@ -50,7 +50,7 @@
 .particle {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(226, 240, 214, .9), rgba(104, 168, 84, .12) 72%);
+    background: radial-gradient(circle, rgba(222, 235, 247, .9), rgba(var(--neon-rgb),.12) 72%);
     opacity: .45;
     animation-name: drift, twinkle;
     animation-timing-function: ease-in-out, ease-in-out;
@@ -333,7 +333,7 @@
     color: #0d140e;
     background: linear-gradient(135deg, #93d483 0%, #57a35e 55%, #3f8a4b 100%);
     box-shadow:
-        0 14px 34px -10px rgba(104, 168, 84, .75),
+        0 14px 34px -10px rgba(var(--neon-rgb),.75),
         inset 0 1px 0 rgba(255, 255, 255, .4);
     transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
 }
@@ -342,7 +342,7 @@
     transform: translateY(-2px);
     filter: brightness(1.06);
     box-shadow:
-        0 18px 42px -10px rgba(104, 168, 84, .85),
+        0 18px 42px -10px rgba(var(--neon-rgb),.85),
         inset 0 1px 0 rgba(255, 255, 255, .4);
 }
 

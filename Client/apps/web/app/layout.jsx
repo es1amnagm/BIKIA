@@ -11,6 +11,7 @@ import BootSplash from '@/components/loading/BootSplash';
 import SiteTour from '@/components/onboarding/SiteTour';
 import BikiaChatBot from '@/components/chatbot/BikiaChatBot';
 import RefreshButton from '@/components/shared/RefreshButton';
+import BackToTop from '@/components/shared/BackToTop';
 import FlairHover from '@/components/shared/FlairHover';
 import HomeFooter from '@/components/home/HomeFooter';
 import SiteFooter from '@/components/shared/SiteFooter';
@@ -18,7 +19,7 @@ import AppToaster from '@/components/shared/AppToaster';
 import NotificationToastBridge from '@/components/providers/NotificationToastBridge';
 
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
-export const viewport = { themeColor: '#0e1210', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport = { themeColor: '#081a2e', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 const THEME_INIT = `(function(){
 try{
@@ -34,6 +35,12 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={lang} dir={DIRS[lang]} data-theme={theme ?? undefined} suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
       <body>
@@ -53,6 +60,7 @@ export default async function RootLayout({ children }) {
             </SiteFooter>
             <SiteTour />
             <BikiaChatBot />
+            <BackToTop />
             <Suspense fallback={null}>
               <RefreshButton />
             </Suspense>

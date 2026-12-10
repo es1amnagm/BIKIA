@@ -27,8 +27,8 @@
 }
 
 .button:hover {
-  border-color: rgba(104, 168, 84, 0.6);
-  box-shadow: 0 0 0 1px rgba(104, 168, 84, 0.2), 0 8px 26px rgba(104, 168, 84, 0.18);
+  border-color: color-mix(in srgb, var(--flair, #6EB2DE) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--flair, #6EB2DE) 20%, transparent), 0 8px 26px color-mix(in srgb, var(--flair, #6EB2DE) 18%, transparent);
 }
 
 .button:disabled {
@@ -74,7 +74,7 @@
   width: 170%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: var(--flair, #68A854);
+  background: var(--flair, #E2AE4B);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -82,7 +82,7 @@
 /* start hover */
 @media (hover: hover) {
   .button:hover {
-    color: #0b0d0b;
+    color: var(--flair-ink, #0b0d0b);
   }
 
   .button:hover .label {
@@ -94,9 +94,9 @@
 /* start touch */
 @media (hover: none) {
   .button:active:not(:disabled) {
-    background: var(--flair, #68A854);
-    border-color: rgba(104, 168, 84, 0.6);
-    color: #0b0d0b;
+    background: var(--flair, #6EB2DE);
+    border-color: color-mix(in srgb, var(--flair, #6EB2DE) 60%, transparent);
+    color: var(--flair-ink, #0b0d0b);
   }
 }
 /* end touch */
@@ -108,7 +108,7 @@
   }
 
   .button:hover {
-    background: rgba(104, 168, 84, 0.2);
+    background: color-mix(in srgb, var(--flair, #6EB2DE) 20%, transparent);
     color: var(--ink);
   }
 }

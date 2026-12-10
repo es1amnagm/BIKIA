@@ -67,7 +67,7 @@
     gap: 12px;
     padding: 14px 16px;
     background: linear-gradient(135deg, var(--neon, #98e442), color-mix(in srgb, var(--neon, #98e442) 60%, #000));
-    color: #0c2417;
+    color: #0a1c33;
 }
 
 .headAvatar {
@@ -177,7 +177,7 @@
 .bubbleMine {
     justify-self: end;
     border-radius: 14px 14px 4px 14px;
-    background: color-mix(in srgb, var(--neon, #98e442) 22%, #1c2a1e);
+    background: color-mix(in srgb, var(--neon, #98e442) 22%, #0e2438);
     border-color: color-mix(in srgb, var(--neon, #98e442) 35%, transparent);
 }
 
@@ -237,7 +237,7 @@
     border: 0;
     border-radius: 999px;
     background: var(--neon, #98e442);
-    color: #0c2417;
+    color: #0a1c33;
     font: inherit;
     font-size: 14px;
     font-weight: 800;
@@ -250,7 +250,7 @@
     border: 0;
     border-radius: 999px;
     background: var(--neon, #98e442);
-    color: #0c2417;
+    color: #0a1c33;
     font: inherit;
     font-size: 14px;
     font-weight: 800;
@@ -309,11 +309,11 @@
 .ticketBtnPrimary {
     background: var(--neon, #98e442);
     border-color: var(--neon, #98e442);
-    color: #0c2417;
+    color: #0a1c33;
 }
 
 .ticketBtnPrimary:hover:not(:disabled) {
-    color: #0c2417;
+    color: #0a1c33;
     filter: brightness(1.05);
 }
 

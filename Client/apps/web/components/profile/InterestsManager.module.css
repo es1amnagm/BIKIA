@@ -26,7 +26,7 @@
   padding-inline: 12px;
   border-radius: 999px;
   border: 1px solid var(--neon, #6fcf3f);
-  background: rgba(111, 207, 63, 0.14);
+  background: rgba(var(--glow-rgb), 0.14);
   color: var(--ink, #18324a);
   font-size: 13px;
 }

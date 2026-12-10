@@ -11,7 +11,6 @@ import BootSplash from '@/components/loading/BootSplash';
 import SiteTour from '@/components/onboarding/SiteTour';
 import BikiaChatBot from '@/components/chatbot/BikiaChatBot';
 import RefreshButton from '@/components/shared/RefreshButton';
-import BackToTop from '@/components/shared/BackToTop';
 import FlairHover from '@/components/shared/FlairHover';
 import HomeFooter from '@/components/home/HomeFooter';
 import SiteFooter from '@/components/shared/SiteFooter';
@@ -60,7 +59,6 @@ export default async function RootLayout({ children }) {
             </SiteFooter>
             <SiteTour />
             <BikiaChatBot />
-            <BackToTop />
             <Suspense fallback={null}>
               <RefreshButton />
             </Suspense>

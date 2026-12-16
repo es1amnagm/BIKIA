@@ -583,26 +583,7 @@ const updateListingService = async (
 
             /////////////////////////// UPDATE PENDING REQUESTS ///////////////////////////
 
-            if (
-                isPriceChanged &&
-                activeRequests.length > 0
-            ) {
-                // Pending buyers must accept the new price
-                await tx.purchaseRequest.updateMany({
-                    where: {
-                        listingId,
-                        status: {
-                            in: [
-                                "PENDING",
-                                "PRICE_CHANGE_PENDING",
-                            ],
-                        },
-                    },
-                    data: {
-                        status: "PRICE_CHANGE_PENDING",
-                    },
-                });
-            }
+            // Requests stay PENDING when the listing price changes
 
             // Return edited listing back to review queue
             finalUpdateData.status = "PENDING_AI_REVIEW";

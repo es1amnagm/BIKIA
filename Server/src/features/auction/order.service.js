@@ -63,6 +63,27 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
         throw generateError("An active member of this company is required", 403);
     }
 
+    // Lazily expire unpaid orders whose payment deadline has passed
+    const now = new Date();
+    await db.order.updateMany({
+        where: {
+            status: "AWAITING_PAYMENT",
+            OR: [
+                { auction: { winnerPaymentDeadline: { lt: now } } },
+                { purchaseRequest: { paymentDeadline: { lt: now } } },
+            ],
+        },
+        data: { status: "CANCELLED" },
+    }).catch(() => {});
+    await db.purchaseRequest.updateMany({
+        where: {
+            status: "APPROVED",
+            paymentDeadline: { lt: now },
+            order: { status: "CANCELLED" },
+        },
+        data: { status: "EXPIRED", inventoryReserved: false },
+    }).catch(() => {});
+
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
     const canSeeBuyerOrders = roles.some((role) => ["BUYER", "OWNER", "ADMIN"].includes(role));
@@ -513,7 +534,101 @@ const confirmOrderDelivery = async ({
     return updated;
 });
 
+const adminCompletePlatformOrder = async ({
+    orderId,
+    actorUserId,
+    db = prisma,
+    now = new Date(),
+}) => db.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+            listing: {
+                select: {
+                    shippingResponsibility: true,
+                    createdById: true,
+                    managerId: true,
+                },
+            },
+        },
+    });
+
+    if (!order) {
+        throw generateError("Order not found", 404);
+    }
+    if (order.listing?.shippingResponsibility !== "PLATFORM") {
+        throw generateError("Only platform-shipped orders can be completed this way", 409);
+    }
+    if (order.status !== "ESCROW") {
+        throw generateError("Only escrow orders can be shipped", 409);
+    }
+    if (order.shippingStatus === "DELIVERED") {
+        throw generateError("Order is already delivered", 409);
+    }
+
+    const settlement = order.escrowAmount.greaterThan(0)
+        ? await settleEscrowToSeller(tx, { order, actorUserId })
+        : null;
+
+    const updated = await tx.order.update({
+        where: { id: order.id },
+        data: {
+            shippingStatus: "DELIVERED",
+            shippedAt: order.shippedAt ?? now,
+            deliveredAt: now,
+            ...(settlement && { status: "COMPLETED", escrowAmount: 0, completedAt: now }),
+        },
+    });
+
+    await purgeConversationForOrder(tx, order.id);
+
+    await writeAdminAudit(tx, {
+        actorId: actorUserId,
+        action: "ORDER_PLATFORM_SHIPPED",
+        resourceType: "Order",
+        resourceId: order.id,
+        details: { orderId: order.id, settlement: settlement ? settlement.sellerAmount.toString() : null },
+    });
+
+    await notifyCompanyMembers(tx, order.buyerCompanyId, {
+        eventKey: `order-platform-shipped:${order.id}`,
+        type: "ORDER_SHIPPING_UPDATED",
+        message: "The platform marked your order as shipped and completed.",
+        resourceType: "Order",
+        resourceId: order.id,
+        payload: { shippingStatus: "DELIVERED" },
+    });
+    await notifyCompanyMembers(tx, order.sellerCompanyId, {
+        eventKey: `order-platform-shipped:${order.id}`,
+        type: "ORDER_COMPLETED",
+        message: "The platform shipped the order and the funds were released to your wallet.",
+        resourceType: "Order",
+        resourceId: order.id,
+        payload: settlement ? { amount: settlement.sellerAmount.toString() } : {},
+    });
+    await notifyUser(tx, order.buyerUserId, {
+        eventKey: `order-platform-shipped:${order.id}`,
+        type: "ORDER_COMPLETED",
+        message: "Your order was shipped by the platform and completed.",
+        resourceType: "Order",
+        resourceId: order.id,
+    });
+    if (settlement) {
+        await notifySiteAdmins(tx, {
+            eventKey: `order-escrow-released:${order.id}`,
+            type: "ESCROW_RELEASED",
+            message: "Platform shipping completed an order and released its escrow to the seller.",
+            resourceType: "Order",
+            resourceId: order.id,
+        });
+    }
+
+    return updated;
+});
+
 export {
+    adminCompletePlatformOrder,
     confirmOrderDelivery,
     getCompanyOrder,
     getCompanyOrders,

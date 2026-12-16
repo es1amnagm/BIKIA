@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import gsap from 'gsap';
@@ -16,7 +17,6 @@ const HIDE_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password
 const BLOCKED_ROLES = ['PLATFORM_ADMIN', 'SITE_ADMIN', 'ADMIN_WEBSITE', 'SUPPORT', 'SUPPORT_TEAM'];
 const FAB_W = 96;
 const FAB_H = 40;
-const SUPPORT_SLOT = 160;
 const ARABIC_RE = /[\u0600-\u06FF]/;
 
 const CHAT_COPY = {
@@ -76,7 +76,7 @@ function renderInline(line, onNavigate) {
   const parts = String(line).split(tokenRe);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return <strong key={i} style={{ fontWeight: 700, color: '#142633' }}>{part.slice(2, -2)}</strong>;
+      return <strong key={i} style={{ fontWeight: 700 }}>{part.slice(2, -2)}</strong>;
     }
     const linkMatch = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
     if (linkMatch) {
@@ -248,11 +248,11 @@ export default function BikoAssistant() {
     };
   }, []);
 
-  const clampTraveler = useCallback((x, y) => {
+  const clampTraveler = useCallback((x, y, w = FAB_W, h = FAB_H) => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const safeX = Math.max(18, Math.min(vw - FAB_W - 20, x));
-    const safeY = Math.max(92, Math.min(vh - FAB_H - 20, y));
+    const safeX = Math.max(18, Math.min(vw - w - 20, x));
+    const safeY = Math.max(92, Math.min(vh - h - 20, y));
     return { x: safeX, y: safeY };
   }, []);
 
@@ -267,8 +267,10 @@ export default function BikoAssistant() {
       const fabW = rect.width || FAB_W;
       const fabH = rect.height || FAB_H;
       const { x: safeX, y: safeY } = clampTraveler(
-        manual ? manual.x : Math.max(24, vw - SUPPORT_SLOT - fabW),
+        manual ? manual.x : Math.max(24, vw - 20 - fabW),
         manual ? manual.y : Math.max(92, vh - 20 - fabH),
+        fabW,
+        fabH,
       );
       if (immediate) gsap.set(traveler, { x: safeX, y: safeY });
       else if (xToRef.current && yToRef.current) {
@@ -284,6 +286,12 @@ export default function BikoAssistant() {
     if (!traveler) return undefined;
     xToRef.current = gsap.quickTo(traveler, 'x', { duration: 0.55, ease: 'power3.out' });
     yToRef.current = gsap.quickTo(traveler, 'y', { duration: 0.55, ease: 'power3.out' });
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('biko-fab-pos') ?? 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) manualPosRef.current = saved;
+    } catch {
+      /* ignore */
+    }
     placeFab(true);
     return undefined;
   }, [placeFab, panelMode]);
@@ -314,7 +322,7 @@ export default function BikoAssistant() {
     }
   }, [messages, typing, panelMode]);
 
-  if (hiddenRoute || roleBlocked) return null;
+  if (hiddenRoute || roleBlocked || typeof document === 'undefined') return null;
 
   const handleDragStart = (event) => {
     const traveler = travelerRef.current;
@@ -336,7 +344,7 @@ export default function BikoAssistant() {
         if (Math.hypot(dx, dy) < 6) return;
         dragging = true;
       }
-      const { x, y } = clampTraveler(baseX + dx, baseY + dy);
+      const { x, y } = clampTraveler(baseX + dx, baseY + dy, rect.width, rect.height);
       gsap.set(traveler, { x, y });
     };
 
@@ -347,6 +355,11 @@ export default function BikoAssistant() {
       if (dragging) {
         const r = traveler.getBoundingClientRect();
         manualPosRef.current = { x: r.left, y: r.top };
+        try {
+          window.localStorage.setItem('biko-fab-pos', JSON.stringify(manualPosRef.current));
+        } catch {
+          /* ignore */
+        }
         didDragRef.current = true;
       }
     };
@@ -443,7 +456,7 @@ export default function BikoAssistant() {
     sendText(input);
   };
 
-  return (
+  return createPortal(
     <div className={styles.layer} dir={DIRS[locale]} lang={locale}>
       {panelMode === 'closed' && (
         <div ref={travelerRef} className={styles.traveler} onPointerDown={handleDragStart}>
@@ -592,6 +605,7 @@ export default function BikoAssistant() {
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

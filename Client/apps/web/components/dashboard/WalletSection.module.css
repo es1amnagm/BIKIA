@@ -150,9 +150,8 @@
   background: rgba(6, 10, 8, 0.74);
   backdrop-filter: blur(8px);
   display: grid;
-  place-items: start center;
-  align-content: start;
-  padding: 10px;
+  place-items: center;
+  padding: 20px;
   overflow: hidden;                 /* ط¨ط¯ظ„ overflow-y: auto */
   overscroll-behavior: contain;
 }

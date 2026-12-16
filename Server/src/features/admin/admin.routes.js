@@ -33,6 +33,7 @@ import {
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
+    shipPlatformOrderController,
     updateInspectionReportController,
     updateUserStatusController,
     upsertShippingRateController,
@@ -69,6 +70,7 @@ router.post("/auctions/:auctionId/cancel", adminOnly, cancelAuctionController);
 
 router.get("/orders", staff, listOrdersController);
 router.get("/orders/:orderId", staff, getOrderController);
+router.post("/orders/:orderId/ship", staff, shipPlatformOrderController);
 router.get("/purchase-requests", staff, listPurchaseRequestsController);
 router.get("/disputes", staff, listDisputesController);
 router.get("/shipping/orders", staff, listPlatformShippingController);

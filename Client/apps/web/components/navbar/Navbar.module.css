@@ -145,6 +145,59 @@
 }
 /* end clear-on-hero surface */
 
+/* Dropdown panels floating under the clear-on-hero bar must look identical to
+   the panels on every other page — re-pin the material tokens the hero ink
+   overrides shadowed, so menus follow the active theme instead of the hero. */
+.bar[data-surface="clear"] .panel {
+    --surface: #0A0E14;
+    --on-surface: #E2E8F0;
+    --surface-lowest: #0A0E14;
+    --surface-low: #111720;
+    --surface-container: #1D2532;
+    --surface-high: #242E3D;
+    --on-surface-variant: #94A3B8;
+    --outline: #94A3B8;
+    --outline-variant: rgba(148, 163, 184, .14);
+    --primary: #6EB2DE;
+    --on-primary: #0A0E14;
+    --primary-container: #164978;
+    --on-primary-container: #D9E9F7;
+    --secondary: #E2AE4B;
+    --on-secondary: #241805;
+    --secondary-container: #4A3512;
+    --on-secondary-container: #F3D9A4;
+    --error: #F28B7D;
+    --on-error: #2B0D0B;
+    --error-container: #4A1D18;
+    --on-error-container: #F5CFC8;
+    --card-shadow-hover: 0 4px 14px -2px rgba(0, 0, 0, .55), 0 12px 28px -12px rgba(0, 0, 0, .65);
+}
+
+:global([data-theme="light"]) .bar[data-surface="clear"] .panel {
+    --surface: #F8FBFE;
+    --on-surface: #0D1D29;
+    --surface-lowest: #FFFFFF;
+    --surface-low: #EEF4F8;
+    --surface-container: #E0E9F0;
+    --surface-high: #BDD8E9;
+    --on-surface-variant: #394856;
+    --outline: #697988;
+    --outline-variant: #DCE5ED;
+    --primary: #001D39;
+    --on-primary: #FFFFFF;
+    --primary-container: #BDD8E9;
+    --on-primary-container: #001D39;
+    --secondary: #0A0E14;
+    --on-secondary: #FFFFFF;
+    --secondary-container: #7BBDE8;
+    --on-secondary-container: #001D39;
+    --error: #BA1A1A;
+    --on-error: #FFFFFF;
+    --error-container: #FFDAD5;
+    --on-error-container: #410002;
+    --card-shadow-hover: 0 4px 12px -2px rgba(0, 29, 57, .08), 0 12px 24px -10px rgba(0, 29, 57, .12);
+}
+
 .row {
     max-width: var(--shell-max, 1360px);
     width: 100%;
@@ -578,7 +631,9 @@
     padding: 8px;
     border: 1px solid var(--outline-variant);
     border-radius: 14px;
-    background: var(--surface-low);
+    background: var(--surface-container);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
     color: var(--on-surface);
     box-shadow: var(--card-shadow-hover);
     pointer-events: none;
@@ -593,6 +648,22 @@
 
 :global([data-theme="light"]) .panel {
     background: var(--surface-lowest);
+}
+
+/* Notifications panel stays dark navy with light content in light theme */
+:global([data-theme="light"]) .panelNotifications {
+    --on-surface: #E2EEF8;
+    --on-surface-variant: #9DB8CE;
+    --outline-variant: rgba(143, 176, 201, .28);
+    --surface-container: rgba(255, 255, 255, .09);
+    --surface-low: rgba(255, 255, 255, .07);
+    --primary-container: rgba(123, 189, 232, .22);
+    --on-primary-container: #9CCBF2;
+    --secondary: #7BBDE8;
+    --on-secondary: #001D39;
+    background: #0D1D39;
+    border-color: rgba(123, 189, 232, .25);
+    color: #E2EEF8;
 }
 
 .panel[data-open] {
@@ -693,9 +764,11 @@
 
 .headIdentity {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
+    flex-wrap: wrap;
 }
 
 .headName {
@@ -717,7 +790,6 @@
 
 .headRole {
     display: inline-flex;
-    margin-top: 2px;
 }
 
 .menuList {
@@ -934,7 +1006,8 @@
 
 .notifList [data-unread] .notifItem {
     background: color-mix(in srgb, var(--primary) 8%, transparent);
-    border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+    border-color: transparent;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--primary) 16%, transparent);
 }
 
 .notifIcon {
@@ -1002,7 +1075,7 @@
     height: 8px;
     margin-top: 6px;
     border-radius: 50%;
-    background: var(--primary);
+    background: var(--error, #E5484D);
     flex: none;
 }
 

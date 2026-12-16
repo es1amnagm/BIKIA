@@ -10,8 +10,8 @@
 
 .traveler {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
+    top: 0;
+    left: 0;
     display: flex;
     align-items: center;
     will-change: transform;
@@ -23,14 +23,14 @@
     align-items: center;
     justify-content: center;
     height: 40px;
-    padding-inline: 18px;
-    border: 1.5px solid rgba(226, 174, 75, 0.58);
-    border-radius: 999px;
-    background: radial-gradient(circle at 35% 28%, rgba(22, 73, 120, 0.96), rgba(5, 14, 28, 0.98));
-    box-shadow:
-        0 18px 36px -14px rgba(0, 10, 24, 0.85),
-        0 0 22px rgba(123, 189, 232, 0.25);
-    color: #F6D896;
+    padding-inline: 14px;
+    border: 1px solid var(--btn-line, var(--btn-accent, var(--primary)));
+    border-radius: 10px;
+    background: transparent;
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: none;
+    color: var(--btn-ink, var(--btn-accent, var(--primary)));
     font-family: "Spline Sans Mono", "IBM Plex Sans Arabic", monospace;
     font-size: 13px;
     font-weight: 800;
@@ -41,15 +41,16 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease, filter 200ms ease;
 }
 
 .robotFab:hover {
     transform: translateY(-2px) scale(1.04);
-    border-color: #E2AE4B;
-    box-shadow:
-        0 22px 42px -12px rgba(0, 10, 24, 0.92),
-        0 0 0 5px rgba(226, 174, 75, 0.22);
+    border-color: var(--btn-hover-line, var(--btn-accent, var(--primary)));
+    background: var(--btn-hover-bg, color-mix(in srgb, var(--btn-accent, var(--primary)) 14%, transparent));
+    color: var(--btn-hover-ink, var(--btn-accent, var(--primary)));
+    filter: none;
+    box-shadow: none;
 }
 
 .thrusterGlow {
@@ -83,7 +84,8 @@
 .chatHost {
     position: fixed;
     bottom: max(20px, env(safe-area-inset-bottom));
-    inset-inline-end: max(20px, env(safe-area-inset-right));
+    right: max(20px, env(safe-area-inset-right));
+    left: auto;
     z-index: 365;
     pointer-events: auto;
 }
@@ -148,7 +150,7 @@
     background: none;
     border: none;
     padding: 0;
-    color: #1f6f43;
+    color: var(--ff-accent, var(--neon, #6EB2DE));
     font-weight: 600;
     text-decoration: underline;
     cursor: pointer;
@@ -171,7 +173,7 @@
 }
 
 .bulletDot {
-    color: #2e7d32;
+    color: var(--ff-accent, var(--neon, #6EB2DE));
     font-weight: 700;
     line-height: 1.5;
 }
@@ -182,15 +184,15 @@
     gap: 6px;
     margin-top: 10px;
     padding-top: 8px;
-    border-top: 1px solid rgba(31, 111, 67, 0.12);
+    border-top: 1px solid var(--ff-border, rgba(255, 255, 255, 0.09));
 }
 
 .msgActionBtn {
     padding: 6px 13px;
     border-radius: 999px;
-    border: 1px solid rgba(31, 111, 67, 0.35);
-    background: #ffffff;
-    color: #173A54;
+    border: 1px solid var(--ff-border, rgba(255, 255, 255, 0.14));
+    background: var(--ff-screen-2, #121416);
+    color: var(--ff-ink, #EAEDF0);
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
@@ -205,8 +207,8 @@
     gap: 6px;
     padding: 6px 12px;
     overflow-x: auto;
-    border-top: 1px solid rgba(31, 111, 67, 0.12);
-    background: #F5F8FA;
+    border-top: 1px solid var(--ff-border, rgba(255, 255, 255, 0.09));
+    background: var(--ff-screen-2, #F5F8FA);
 }
 
 .attachedChip {
@@ -215,10 +217,10 @@
     gap: 4px;
     padding: 2px 6px;
     border-radius: 8px;
-    background: #ffffff;
-    border: 1px solid #CED8E4;
+    background: var(--ff-screen, #ffffff);
+    border: 1px solid var(--ff-border, #CED8E4);
     font-size: 0.75rem;
-    color: #173A54;
+    color: var(--ff-ink, #173A54);
     flex-shrink: 0;
 }
 
@@ -240,7 +242,7 @@
     margin-inline-start: auto;
     border: none;
     background: transparent;
-    color: #b71c1c;
+    color: var(--error, #b71c1c);
     font-weight: 700;
     cursor: pointer;
     font-size: 0.8rem;
@@ -250,9 +252,9 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid rgba(31, 111, 67, 0.25);
-    background: #ffffff;
-    color: #1f6f43;
+    border: 1px solid var(--ff-border, rgba(255, 255, 255, 0.14));
+    background: var(--ff-screen, #ffffff);
+    color: var(--ff-accent, var(--neon, #6EB2DE));
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -1182,7 +1182,7 @@ const listAdminOrders = async ({ status, page, limit, db = prisma }) => {
         db.order.findMany({
             where,
             include: {
-                listing: { select: { id: true, title: true } },
+                listing: { select: { id: true, title: true, shippingResponsibility: true } },
                 buyerCompany: { select: { id: true, name: true } },
                 sellerCompany: { select: { id: true, name: true } },
                 dispute: true,

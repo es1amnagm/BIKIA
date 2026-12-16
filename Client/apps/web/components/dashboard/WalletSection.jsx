@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { confirmMockPayment, createCoinPurchase, createWalletTransfer, getWalletSummary, lookupTransferRecipient } from '@/api/payments';
 import { getMe } from '@/api/auth';
@@ -76,6 +77,8 @@ const COPY = {
     insufficient: 'Amount exceeds your available balance',
     hideBalance: 'Hide balance',
     showBalance: 'Show balance',
+    txTitle: 'Transaction History',
+    txEmpty: 'No transactions yet.',
   },
   ar: {
     available: 'رصيد SPX المتاح',
@@ -133,6 +136,8 @@ const COPY = {
     insufficient: 'المبلغ أكبر من رصيدك المتاح',
     hideBalance: 'إخفاء الرصيد',
     showBalance: 'إظهار الرصيد',
+    txTitle: 'سجل المعاملات',
+    txEmpty: 'لا توجد معاملات بعد.',
   },
 };
 
@@ -153,6 +158,63 @@ const EyeOffIcon = () => (
 );
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const TX_DEBIT = new Set([
+  'DEPOSIT_PAYMENT',
+  'AUCTION_PAYMENT',
+  'FIXED_PRICE_PAYMENT',
+  'ADMIN_DEBIT',
+  'INSPECTION_FEE_DEBIT',
+  'TRANSFER_SENT',
+  'TRANSFER_FEE',
+]);
+
+const TX_LABELS = {
+  en: {
+    PURCHASE_CREDIT: 'Wallet top-up',
+    PURCHASE_REFUND: 'Top-up refund',
+    DEPOSIT_PAYMENT: 'Auction deposit',
+    DEPOSIT_REFUND: 'Deposit refund',
+    DEPOSIT_FORFEITURE: 'Deposit compensation',
+    DEPOSIT_RELEASE: 'Deposit release',
+    ADMIN_CREDIT: 'Admin credit',
+    ADMIN_DEBIT: 'Admin debit',
+    AUCTION_PAYMENT: 'Auction payment',
+    FIXED_PRICE_PAYMENT: 'Order payment',
+    ESCROW_LOCK: 'Escrow lock',
+    ESCROW_RELEASE: 'Escrow release',
+    ESCROW_REFUND: 'Escrow refund',
+    INSPECTION_FEE_DEBIT: 'Inspection fee',
+    INSPECTION_FEE_CREDIT: 'Inspection fee refund',
+    TRANSFER_SENT: 'Transfer sent',
+    TRANSFER_RECEIVED: 'Transfer received',
+    TRANSFER_FEE: 'Transfer fee',
+    PLATFORM_FEE: 'Platform fee',
+    SHIPPING_FEE: 'Shipping fee',
+  },
+  ar: {
+    PURCHASE_CREDIT: 'شحن المحفظة',
+    PURCHASE_REFUND: 'استرداد شحن',
+    DEPOSIT_PAYMENT: 'تأمين مزاد',
+    DEPOSIT_REFUND: 'استرداد تأمين',
+    DEPOSIT_FORFEITURE: 'تعويض تأمين',
+    DEPOSIT_RELEASE: 'تحرير تأمين',
+    ADMIN_CREDIT: 'إيداع إداري',
+    ADMIN_DEBIT: 'خصم إداري',
+    AUCTION_PAYMENT: 'دفع مزاد',
+    FIXED_PRICE_PAYMENT: 'دفع أوردر',
+    ESCROW_LOCK: 'حجز ضمان',
+    ESCROW_RELEASE: 'تحرير ضمان',
+    ESCROW_REFUND: 'استرداد ضمان',
+    INSPECTION_FEE_DEBIT: 'رسوم معاينة',
+    INSPECTION_FEE_CREDIT: 'استرداد رسوم معاينة',
+    TRANSFER_SENT: 'تحويل صادر',
+    TRANSFER_RECEIVED: 'تحويل وارد',
+    TRANSFER_FEE: 'رسوم تحويل',
+    PLATFORM_FEE: 'عمولة المنصة',
+    SHIPPING_FEE: 'رسوم شحن',
+  },
+};
 
 const initialsOf = (name = '') =>
   name
@@ -500,7 +562,7 @@ export default function WalletSection() {
         )}
       </form>
 
-      {mockPending && (
+      {mockPending && createPortal(
         <div className={s.checkoutOverlay} role="dialog" aria-modal="true" aria-label={c.checkoutTitle}>
           <form className={s.checkoutCard} onSubmit={(e) => { e.preventDefault(); handleMockConfirm('success'); }}>
             <div className={s.checkoutHead}>
@@ -548,10 +610,11 @@ export default function WalletSection() {
               </button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {transferOpen && (
+      {transferOpen && createPortal(
         <div className={s.checkoutOverlay} role="dialog" aria-modal="true" aria-label={c.sendTitle}>
           <form className={s.checkoutCard} onSubmit={handleTransfer}>
             <div className={s.checkoutHead}>
@@ -643,7 +706,8 @@ export default function WalletSection() {
               </button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
 
       <section className={s.panel}>
@@ -700,6 +764,39 @@ export default function WalletSection() {
                 <span className={s.rowAmount}>+{fmt(p.spxAmount)} SPX</span>
               </div>
             ))}
+          </div>
+        )}
+      </section>
+
+      <section className={s.panel}>
+        <h3 className={s.panelTitle}>{c.txTitle}</h3>
+        {(wallet.recentTransactions?.length ?? 0) === 0 ? (
+          <p className={s.rowSub}>{c.txEmpty}</p>
+        ) : (
+          <div className={s.list}>
+            {wallet.recentTransactions.map((tx) => {
+              const isDebit = TX_DEBIT.has(tx.type);
+              return (
+                <div key={tx.id} className={s.row}>
+                  <div>
+                    <div className={s.rowTitle}>
+                      {TX_LABELS[isAr ? 'ar' : 'en'][tx.type] ?? tx.type}
+                    </div>
+                    <div className={s.rowSub}>
+                      {tx.description ? `${tx.description} · ` : ''}
+                      {new Date(tx.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </div>
+                  </div>
+                  <span className={isDebit ? s.rowAmountSent : s.rowAmount}>
+                    {isDebit ? '−' : '+'}{fmt(tx.amount)} SPX
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

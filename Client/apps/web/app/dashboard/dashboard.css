@@ -663,7 +663,7 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.3;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .db-tileValue {
@@ -672,7 +672,7 @@
     font-size: 18px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .db-tileValue strong span {
@@ -680,6 +680,10 @@
     color: var(--mut);
     font-size: .62em;
     font-weight: 600;
+}
+
+.bk-ana .db-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 /* end tiles */
 
@@ -1973,6 +1977,10 @@
 @media (max-width: 768px) {
     .db-shell {
         padding: 0;
+    }
+
+    .db-main {
+        padding: 0 16px 48px;
     }
 }
 

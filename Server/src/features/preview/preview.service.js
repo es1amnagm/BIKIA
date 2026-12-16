@@ -344,6 +344,7 @@ const uploadPreviewVideo = async ({ listingId, requestId, file, actorUserId, db 
                         userId: request.requestedById,
                         subject: `Preview video — ${listing.title}`,
                         description: message,
+                        status: "RESOLVED",
                     },
                 });
                 ticketId = ticket.id;

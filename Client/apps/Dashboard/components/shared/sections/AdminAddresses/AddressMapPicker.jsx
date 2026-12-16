@@ -121,8 +121,7 @@ export default function AddressMapPicker({ s, latitude, longitude, onPick, onCan
     );
   };
 
-  const search = async (event) => {
-    event.preventDefault();
+  const search = async () => {
     const term = query.trim();
     if (!term) return;
     setBusy(true);
@@ -160,15 +159,27 @@ export default function AddressMapPicker({ s, latitude, longitude, onPick, onCan
     <div className="adr-map">
       <p className="adr-mapHint">{s('map.hint')}</p>
 
-      <form className="adr-mapSearch" onSubmit={search}>
-        <input type="text" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={s('map.search')} aria-label={s('map.search')} />
-        <FlairButton type="submit" className="ux-btnFlair ux-btnFlairSm" disabled={busy || !ready}>
+      <div className="adr-mapSearch">
+        <input
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              search();
+            }
+          }}
+          placeholder={s('map.search')}
+          aria-label={s('map.search')}
+        />
+        <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" disabled={busy || !ready} onClick={search}>
           {s('map.searchBtn')}
         </FlairButton>
         <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairSoft" disabled={busy || !ready} onClick={locateMe}>
           {s('map.myLocation')}
         </FlairButton>
-      </form>
+      </div>
 
       {message && <p className="db-notice" role="alert">{message}</p>}
       {failed && <p className="db-notice db-notice_error" role="alert">{s('map.loadError')}</p>}

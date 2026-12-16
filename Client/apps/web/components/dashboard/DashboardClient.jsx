@@ -1608,19 +1608,20 @@ function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport,
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState('');
   const shipped = order.shippingStatus === 'SHIPPED';
+  const platformShips = String(order?.shippingResponsibility ?? '').toUpperCase() === 'PLATFORM';
 
   useEffect(() => {
-    if (mode !== 'seller' || !order?.orderId) return;
+    if (mode !== 'seller' || platformShips || !order?.orderId) return;
     if ((order.shippingStatus ?? 'NOT_STARTED') !== 'NOT_STARTED') return;
     if (autoPreparingOrders.has(order.orderId)) return;
     autoPreparingOrders.add(order.orderId);
     onShip?.(order, 'PROCESSING');
-  }, [mode, order, onShip]);
+  }, [mode, order, onShip, platformShips]);
 
   return (
     <div className="so-ship">
       <OrderShippingBadge status={order.shippingStatus} t={t} />
-      {mode === 'seller' && order.shippingStatus !== 'DELIVERED' && (
+      {mode === 'seller' && !platformShips && order.shippingStatus !== 'DELIVERED' && (
         shipped ? (
           <FlairButton type="button" className="so-ghost" disabled>
             {t('ord.ship_shipped')}
@@ -1693,7 +1694,7 @@ function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport,
 
 function OrderSupportAction({ orderId, t }) {
   if (!orderId) return null;
-  return <SupportChatWidget orderId={orderId} label={t('orders.contactSupport')} />;
+  return <SupportChatWidget orderId={orderId} label={t('orders.contactSupport')} buttonClassName="so-primary" />;
 }
 
 function OrderShippingEditor({ order, busy, onShip, t }) {
@@ -1727,7 +1728,7 @@ function OrderToneBadge({ statusKey, label }) {
 }
 
 
-function OrdersBoardView({ orders, mode, available, loading = false, notice, busyId, now = 0, onPay, onRespond, onAcceptPrice, onShip, onConfirm, onReport }) {
+function OrdersBoardView({ orders, mode, available, loading = false, notice, busyId, now = 0, onPay, onRespond, onShip, onConfirm, onReport }) {
   const { t, lang, money, number, date } = useFormat();
   const searchPlaceholder = mode === 'buyer'
     ? (lang === 'ar' ? 'ابحث بالمنتج أو البائع…' : 'Search by product or seller…')
@@ -1880,6 +1881,11 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                         {date(order.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}
                       </OrderField>
                     )}
+                    {order.status === 'accepted' && order.deadline && (
+                      <OrderField label={t('ord.timeLeft')}>
+                        <b dir="ltr">{formatCountdown(order.deadline, now)}</b>
+                      </OrderField>
+                    )}
                     {order.shippingStatus && (
                       <OrderField label={t('ord.shippingStatus')}>
                         <OrderShippingBadge status={order.shippingStatus} t={t} />
@@ -1903,17 +1909,12 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                     </div>
                   )}
                   <div className="so-actions">
-                    {mode === 'buyer' && order.status === 'price_change' && (
-                      <button type="button" className="so-primary" disabled={busyId === order.id} onClick={() => onAcceptPrice?.(order)}>
-                        {busyId === order.id ? t('bd.req.working') : t('orders.acceptPrice')}
-                      </button>
-                    )}
                     {mode === 'buyer' && order.status === 'accepted' && !expired && (
                       <button type="button" className="so-primary" disabled={busyId === order.id} onClick={() => onPay?.(order)}>
                         {busyId === order.id ? t('bd.req.working') : t('orders.pay')}
                       </button>
                     )}
-                    {mode === 'seller' && order.kind === 'listing' && ['pending', 'price_change'].includes(order.status) && (
+                    {mode === 'seller' && order.kind === 'listing' && order.status === 'pending' && (
                       <>
                         <button type="button" className="so-primary" disabled={busyId === order.id} onClick={() => onRespond?.(order, 'accept')}>
                           {busyId === order.id ? t('bd.req.working') : t('bd.req.approve')}
@@ -2030,7 +2031,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
             <>
               <h3 className="so-sub">{t('ord.shippingStatus')}</h3>
               <OrderShippingControls order={detail} mode={mode} busy={busyId === detail.id} onShip={onShip} onConfirm={onConfirm} onReport={onReport} t={t} />
-              {mode === 'seller' && detail.shippingStatus !== 'DELIVERED' && (
+              {mode === 'seller' && detail.shippingStatus !== 'DELIVERED' && String(detail.shippingResponsibility ?? '').toUpperCase() !== 'PLATFORM' && (
                 <OrderShippingEditor order={detail} busy={busyId === detail.id} onShip={onShip} t={t} />
               )}
             </>
@@ -2055,28 +2056,6 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [hasDeadline]);
-
-  const acceptPrice = async (order) => {
-    setBusyId(order.id);
-    setNotice('');
-    try {
-      const response = await fetch('/api/purchase-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-        body: JSON.stringify({ action: 'accept_price', requestId: order.sourceId }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setNotice(payload?.error || t('bd.req.failed'));
-        return;
-      }
-      refreshDashboardStats();
-    } catch {
-      setNotice(t('bd.req.failed'));
-    } finally {
-      setBusyId('');
-    }
-  };
 
   const confirmDelivery = async (order) => {
     if (!order?.orderId) return;
@@ -2111,7 +2090,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
 
   return (
     <>
-      <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={setPendingPay} onAcceptPrice={acceptPrice} onConfirm={confirmDelivery} onReport={reportNotReceived} />
+      <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={setPendingPay} onConfirm={confirmDelivery} onReport={reportNotReceived} />
       <OrderPaymentGate
         open={Boolean(pendingPay)}
         kind={pendingPay?.kind === 'auction' ? 'auction' : 'purchase'}

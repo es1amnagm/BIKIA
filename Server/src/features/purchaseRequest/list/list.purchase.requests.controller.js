@@ -1,5 +1,36 @@
 import asyncWrapper from "../../../middlewares/async.wrapper.js";
 import { prisma } from "../../../config/db.js";
+import { notifyUser } from "../../notifications/user.notification.service.js";
+
+const expireOverdueRequests = async () => {
+    const now = new Date();
+    const overdue = await prisma.purchaseRequest.findMany({
+        where: {
+            status: "APPROVED",
+            paymentDeadline: { lt: now },
+            order: { status: "AWAITING_PAYMENT" },
+        },
+        select: { id: true, buyerUserId: true, order: { select: { id: true } } },
+    });
+    for (const request of overdue) {
+        await prisma.$transaction(async (tx) => {
+            await tx.purchaseRequest.update({
+                where: { id: request.id },
+                data: { status: "EXPIRED", inventoryReserved: false },
+            });
+            if (request.order?.id) {
+                await tx.order.update({ where: { id: request.order.id }, data: { status: "CANCELLED" } });
+            }
+            await notifyUser(tx, request.buyerUserId, {
+                eventKey: `purchase-request-payment-expired:${request.id}`,
+                type: "PURCHASE_REQUEST_EXPIRED",
+                message: "The payment deadline passed, so your purchase request expired.",
+                resourceType: "PurchaseRequest",
+                resourceId: request.id,
+            });
+        });
+    }
+};
 
 const serializePurchaseRequest = (req) => ({
     id: req.id,
@@ -40,6 +71,7 @@ const serializePurchaseRequest = (req) => ({
 
 const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
     const { userId, companyId, roles = [] } = req.userData;
+    await expireOverdueRequests().catch(() => {});
     const isOwnerOrAdmin = roles.some((role) => ["OWNER", "ADMIN"].includes(role));
     const personal = req.query.scope === "personal";
     const canSell = isOwnerOrAdmin || roles.includes("SELLER");

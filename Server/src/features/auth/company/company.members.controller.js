@@ -225,7 +225,6 @@ const removeCompanyMember = asyncWrapper(async (req, res) => {
     data: {
       status: "INACTIVE",
       refreshToken: null,
-      companyId: null,
       ...(ownerRole ? { roles: { set: [{ id: ownerRole.id }] } } : {}),
     },
   });

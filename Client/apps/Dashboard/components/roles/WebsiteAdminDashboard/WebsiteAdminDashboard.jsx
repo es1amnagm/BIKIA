@@ -2295,6 +2295,18 @@ function buildAdminContent({
           ["escrowRelease", "Auto-release", (r) => <EscrowCountdown order={r} />],
           ["status", "Status"],
         ]}
+        actions={(row) =>
+          row.status === "ESCROW" &&
+          String(row.listing?.shippingResponsibility ?? "").toUpperCase() === "PLATFORM" &&
+          row.shippingStatus !== "DELIVERED"
+            ? [
+                {
+                  label: "Shipped",
+                  run: () => post(`/admin/orders/${row.id}/ship`, {}),
+                },
+              ]
+            : []
+        }
       />
     ),
     auctions: (

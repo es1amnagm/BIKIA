@@ -569,7 +569,7 @@
 .feedThumb img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
 }
 
@@ -1037,6 +1037,48 @@
     .feedThumb {
         width: 76px;
         height: 58px;
+    }
+
+    .subFilterList,
+    .heatmapPeriods {
+        flex-wrap: wrap;
+    }
+
+    .teamGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .heatmapScroll {
+        overflow-x: visible;
+    }
+
+    .heatmapBody {
+        min-width: 0;
+    }
+
+    .heatmapGridWrap {
+        gap: 5px;
+    }
+
+    .heatmapDayCol {
+        width: 24px;
+    }
+
+    .heatmapDaySpacer {
+        width: 24px;
+    }
+
+    .heatmapWeeksGrid,
+    .heatmapWeekCol {
+        gap: 2px;
+    }
+
+    .heatmapCell {
+        min-width: 0;
+    }
+
+    .heatmapMonthLabel {
+        font-size: 9px;
     }
 }
 

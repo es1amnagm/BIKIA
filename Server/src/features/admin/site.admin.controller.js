@@ -1,5 +1,6 @@
 import asyncWrapper from "../../middlewares/async.wrapper.js";
 import generateError from "../../utils/generate.error.js";
+import { adminCompletePlatformOrder } from "../auction/order.service.js";
 import { getCompanyVerificationDocument } from "../auth/companyVerification/company.verification.document.service.js";
 import {
     assignInspection,
@@ -234,6 +235,14 @@ const getOrderController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const shipPlatformOrderController = asyncWrapper(async (req, res) => {
+    const data = await adminCompletePlatformOrder({
+        orderId: requireUuid(req.params.orderId, "orderId"),
+        actorUserId: req.userData.userId,
+    });
+    res.status(200).json({ success: true, data });
+});
+
 const listPlatformShippingController = asyncWrapper(async (req, res) => {
     const data = await listPlatformShippingOrders({
         shippingStatus: enumValue(
@@ -451,6 +460,7 @@ export {
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
+    shipPlatformOrderController,
     updateInspectionReportController,
     updateUserStatusController,
     upsertShippingRateController,

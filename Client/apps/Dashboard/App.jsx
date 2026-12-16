@@ -77,6 +77,18 @@ function section_for_role(id, role) {
   return found && found.roles.includes(role) ? found : null;
 }
 
+const SECTION_STORAGE_PREFIX = 'bikia-dashboard-section:';
+
+function readStoredSection(role) {
+  try {
+    const stored = window.localStorage.getItem(SECTION_STORAGE_PREFIX + role);
+    if (stored && (section_for_role(stored, role) || SHARED_SECTIONS.includes(stored) || ADMIN_PAGES.includes(stored) || MIGRATED_SECTIONS.includes(stored))) {
+      return stored;
+    }
+  } catch {}
+  return 'overview';
+}
+
 function normalizeRole(role) {
   const value = String(role ?? '').trim().toUpperCase();
 
@@ -178,10 +190,16 @@ export default function DashboardApp({
 }) {
   const sourceRole = role ?? data?.role ?? data?.user?.role ?? data?.user?.roles ?? 'SELLER';
   const sourceLanguage = language ?? lang ?? 'en';
-  const [activeSection, setActiveSection] = useState('overview');
+  const dashboardRole = getDashboardRole(sourceRole);
+  const [activeSection, setActiveSectionState] = useState(() => readStoredSection(dashboardRole));
+  const setActiveSection = (id) => {
+    setActiveSectionState(id);
+    try {
+      window.localStorage.setItem(SECTION_STORAGE_PREFIX + dashboardRole, id);
+    } catch {}
+  };
   const [activeTheme, setActiveTheme] = useState(theme);
   const [currentLanguage, setCurrentLanguage] = useState(sourceLanguage);
-  const dashboardRole = getDashboardRole(sourceRole);
   const dashboard = ROLE_DASHBOARDS[dashboardRole];
   const Page = dashboard.Component;
   const t = (key) => translate(currentLanguage, key);
@@ -201,6 +219,10 @@ export default function DashboardApp({
   useEffect(() => {
     setCurrentLanguage(sourceLanguage);
   }, [sourceLanguage]);
+
+  useEffect(() => {
+    setActiveSectionState(readStoredSection(dashboardRole));
+  }, [dashboardRole]);
 
   const changeTheme = (nextTheme, event) => {
     const next = nextTheme === 'light' ? 'light' : 'dark';

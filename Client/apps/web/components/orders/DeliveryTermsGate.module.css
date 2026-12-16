@@ -10,7 +10,7 @@
 .receiptTitle {
   margin: 0 0 10px;
   color: var(--mut);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -22,7 +22,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 4px 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .receiptRow span {
@@ -36,7 +36,7 @@
 .receiptCalc {
   padding: 2px 0 2px 12px;
   color: var(--mut);
-  font-size: 12px;
+  font-size: 14px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
@@ -47,7 +47,7 @@
   margin-top: 8px;
   padding-top: 10px;
   border-top: 1px dashed var(--tint-line, rgba(128, 128, 128, 0.35));
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
 }
 
@@ -63,8 +63,8 @@
 
 .terms p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 16.5px;
+  line-height: 1.8;
 }
 
 .agree {
@@ -75,7 +75,7 @@
   border: 1px solid var(--tint-line, rgba(128, 128, 128, 0.25));
   border-radius: 12px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1.5;
 }

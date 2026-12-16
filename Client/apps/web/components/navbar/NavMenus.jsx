@@ -170,6 +170,7 @@ export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPend
                   </span>
                   {n.text && <span className={styles.notifText}>{n.text}</span>}
                 </span>
+                {n.unread && <span className={styles.notificationDot} aria-label={t('ntf.newBadge')} />}
               </>
             );
             const handleSupport = () => {
@@ -184,15 +185,11 @@ export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPend
                   </button>
                 ) : n.href ? (
                   <Link href={n.href} role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
-                    <span className={styles.notificationIcon}><Icon name="bell" size={18} /></span>
                     {inner}
-                    {n.unread && <span className={styles.notificationDot} aria-label={t('ntf.newBadge')} />}
                   </Link>
                 ) : (
                   <button type="button" role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
-                    <span className={styles.notificationIcon}><Icon name="bell" size={18} /></span>
                     {inner}
-                    {n.unread && <span className={styles.notificationDot} aria-label={t('ntf.newBadge')} />}
                   </button>
                 )}
               </li>
@@ -223,7 +220,7 @@ export function NotificationsMenu({ open, onToggle, items = [], extra = null, on
       icon="bell"
       triggerClass={styles.notificationTrigger}
       hasUnread={unreadCount > 0}
-      panelClass={styles.panelWide}
+      panelClass={`${styles.panelWide} ${styles.panelNotifications}`}
       extra={extra}
     >
       <NotificationsBody

@@ -19,6 +19,7 @@ const POLL_MS = 10000;
 const WIDGET_SUBJECT = "Support chat";
 const OPEN_STATUSES = new Set(["OPEN", "IN_PROGRESS", "WAITING_FOR_USER"]);
 const HIDE_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
+const STAFF_ROLES = new Set(["SUPPORT", "SUPPORT_TEAM", "SITE_ADMIN", "PLATFORM_ADMIN", "ADMIN_WEBSITE"]);
 
 const toBubble = (message, meId) => ({
   id: message.id,
@@ -27,7 +28,7 @@ const toBubble = (message, meId) => ({
   createdAt: message.createdAt,
 });
 
-export default function SupportChatWidget({ className = "", orderId = null, label = "" }) {
+export default function SupportChatWidget({ className = "", buttonClassName = "", orderId = null, label = "" }) {
   const { t, lang } = usePreferences();
   const pathname = usePathname();
   const hidden = HIDE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -306,10 +307,14 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
 
   const bubbles = messages;
 
+  const sessionRoles = getSessionUser()?.roles ?? user?.roles ?? [];
+  const roleList = Array.isArray(sessionRoles) ? sessionRoles : [sessionRoles];
+  const isStaff = roleList.some((role) => STAFF_ROLES.has(String(role ?? "").trim().toUpperCase()));
+
   return (
     <>
-      {authed && !hidden && (
-      <FlairButton type="button" className={label ? `${styles.navBtnLabel} ${className}`.trim() : (className || styles.navBtn)} onClick={toggleWidget} aria-expanded={open} aria-label={t("support.widget.chat")}>
+      {authed && !hidden && !isStaff && (
+      <FlairButton type="button" className={buttonClassName || (label ? `${styles.navBtnLabel} ${className}`.trim() : (className || styles.navBtn))} onClick={toggleWidget} aria-expanded={open} aria-label={t("support.widget.chat")}>
         {label || (
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
@@ -319,7 +324,7 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
       </FlairButton>
       )}
 
-      {open && !hidden && typeof document !== "undefined" && createPortal(
+      {open && !hidden && !isStaff && typeof document !== "undefined" && createPortal(
         <div className={styles.panel} role="dialog" aria-label={t("support.widget.title")}>
           <div className={styles.head}>
             <span className={styles.headAvatar} aria-hidden="true">B</span>

@@ -64,11 +64,10 @@ export default function OrderPaymentGate({
     };
   }, [open, id, kind, addressId]);
 
-  useEffect(() => {
-    if (!open || quote?.walletBalance == null) return;
-    const totalDue = Number(quote?.total ?? fallbackAmount ?? 0);
-    setInsufficient(Number.isFinite(totalDue) && totalDue > Number(quote.walletBalance));
-  }, [open, quote, fallbackAmount]);
+  const insufficientNow =
+    quote?.walletBalance != null &&
+    Number.isFinite(Number(quote?.total ?? fallbackAmount ?? 0)) &&
+    Number(quote.total ?? fallbackAmount ?? 0) > Number(quote.walletBalance);
 
   if (!open) return null;
 

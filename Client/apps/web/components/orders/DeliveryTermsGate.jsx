@@ -22,6 +22,7 @@ export default function DeliveryTermsGate({ open, busy = false, confirmLabel, on
 
   return (
     <Modal
+      wide
       title={t('orders.terms.title')}
       onClose={onClose}
       closeLabel={t('orders.terms.cancel')}

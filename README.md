@@ -4,10 +4,6 @@
 
 **A B2B Marketplace for Industrial Surplus Materials**
 
-<p align="center">
-  <img src="./doc/Infographic/Bikia_infographic.png" width="100%" alt="BIKIA Infographic"/>
-</p>
-
 <p align="center"> <b>Turning Industrial Surplus into Business Opportunities.</b> </p>
 
 ---
